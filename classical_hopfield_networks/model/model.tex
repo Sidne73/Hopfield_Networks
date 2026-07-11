@@ -1,0 +1,330 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+
+% Code snippet styling
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codeblue}{rgb}{0.1,0.2,0.8}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.95}
+
+\lstset{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codeblue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{purple},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=4,
+    language=Python
+}
+
+\title{\textbf{Mathematical Foundations, Capacity Limits, and Code Architecture of Hopfield Networks}}
+\author{\textbf{Theoretical Machine Learning Exposition}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This document provides a rigorous mathematical analysis of the classical discrete Hopfield Network. We formalize its topological architecture, derive the energy minimization properties that guarantee convergence, analytically calculate its storage capacity limits via Signal-to-Noise Ratio (SNR) approximations, and map these mathematical formulations directly to practical implementation components.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Network Architecture and Dynamics}
+A discrete Hopfield Network is a recurrent, fully connected neural network containing $N$ mutually interconnected nodes. The state of the network at any discrete time step $t$ is represented by a vector:
+\begin{equation}
+\mathbf{S}(t) = \left[ S_1(t), S_2(t), \dots, S_N(t) \right]^T \in \{-1, 1\}^N
+\end{equation}
+where each neuron $S_i(t)$ takes a bipolar value of either $+1$ (active) or $-1$ (inactive).
+
+The connections between neurons are represented by a weight matrix $\mathbf{W} \in \mathbb{R}^{N \times N}$. To ensure stable convergence properties, the matrix must satisfy two fundamental structural constraints:
+\begin{enumerate}
+    \item \textbf{Symmetry:} $W_{ij} = W_{ji}, \quad \forall i, j$.
+    \item \textbf{No Self-Connections:} $W_{ii} = 0, \quad \forall i$.
+\end{enumerate}
+
+\subsection{The Activation Update Rule}
+The network evolves dynamically through an update rule. The total net input (local field) acting on neuron $i$ is given by:
+\begin{equation}
+h_i(t) = \sum_{j=1}^N W_{ij} S_j(t) - \theta_i
+\end{equation}
+where $\theta_i$ represents the internal activation threshold of neuron $i$. Setting $\theta_i = 0$ for all $i$, the subsequent state $S_i(t+1)$ is determined by the deterministic activation function:
+\begin{equation}
+S_i(t+1) = \text{sgn}\left( h_i(t) \right) = \text{sgn}\left( \sum_{j=1}^N W_{ij} S_j(t) \right)
+\end{equation}
+where the signum function is defined as:
+\begin{equation}
+\text{sgn}(x) = \begin{cases} 
+1 & \text{if } x \geq 0 \\
+-1 & \text{if } x < 0 
+\end{cases}
+\end{equation}
+
+Updates can be applied in two modes:
+\begin{itemize}
+    \item \textbf{Asynchronous Update:} Only one neuron $S_i$ is selected at random and updated at each time step.
+    \item \textbf{Synchronous Update:} All neurons compute their local fields simultaneously and update their states at once: $\mathbf{S}(t+1) = \text{sgn}\left( \mathbf{W}\mathbf{S}(t) \right)$.
+\end{itemize}
+
+\section{Energy Minimization and Stability Proof}
+To guarantee that the network always converges to a stable state (a memory recall), John Hopfield introduced a scalar Lyapunov function, known as the network \textbf{Energy function}:
+\begin{equation}
+E = -\frac{1}{2} \sum_{i=1}^N \sum_{j=1}^N W_{ij} S_i S_j
+\end{equation}
+
+\subsection{Step-by-Step Monotonic Convergence Derivation}
+We must prove that under \textit{asynchronous updates}, the energy $E$ is a non-increasing function of time ($\Delta E \leq 0$).
+
+Let a single neuron $k$ change its state at time step $t$, transitioning from $S_k^{\text{old}}$ to $S_k^{\text{new}}$. The states of all other neurons remain unchanged ($\Delta S_j = 0$ for all $j \neq k$). The change in state is defined as:
+\begin{equation}
+\Delta S_k = S_k^{\text{new}} - S_k^{\text{old}} \in \{-2, 0, 2\}
+\end{equation}
+
+Let us separate the energy expression into parts depending on $S_k$ and parts independent of $S_k$:
+\begin{equation}
+E = -\frac{1}{2} \left[ \sum_{i \neq k} \sum_{j \neq k} W_{ij} S_i S_j + \sum_{j \neq k} W_{kj} S_k S_j + \sum_{i \neq k} W_{ik} S_i S_k + W_{kk} S_k^2 \right]
+\end{equation}
+
+Applying the structural constraints ($W_{kk} = 0$ and $W_{kj} = W_{ji}$), the second and third terms collapse into an identical sum:
+\begin{equation}
+E = -\frac{1}{2} \sum_{i \neq k} \sum_{j \neq k} W_{ij} S_i S_j - \sum_{j \neq k} W_{kj} S_k S_j
+\end{equation}
+
+The change in energy $\Delta E = E_{\text{new}} - E_{\text{old}}$ evaluates exclusively over the terms dependent on $S_k$:
+\begin{equation}
+\Delta E = -\left( \sum_{j \neq k} W_{kj} S_k^{\text{new}} S_j - \sum_{j \neq k} W_{kj} S_k^{\text{old}} S_j \right)
+\end{equation}
+Factoring out the shared inner product:
+\begin{equation}
+\Delta E = -\left( S_k^{\text{new}} - S_k^{\text{old}} \right) \sum_{j \neq k} W_{kj} S_j = -\Delta S_k \sum_{j=1}^N W_{kj} S_j
+\end{equation}
+Since $W_{kk}=0$, $\sum_{j \neq k} W_{kj} S_j = \sum_{j=1}^N W_{kj} S_j = h_k$. Thus, we obtain:
+\begin{equation}
+\Delta E = -\Delta S_k h_k
+\end{equation}
+
+Now, let us analyze the signs of $\Delta S_k$ and $h_k$ under the update dynamic $S_k^{\text{new}} = \text{sgn}(h_k)$:
+\begin{enumerate}
+    \item If $h_k > 0$, then $S_k^{\text{new}} = +1$.
+    \begin{itemize}
+        \item If $S_k^{\text{old}} = -1$, then $\Delta S_k = 1 - (-1) = +2$. Thus, $\Delta E = -(+2)(h_k) < 0$.
+        \item If $S_k^{\text{old}} = +1$, then $\Delta S_k = 1 - 1 = 0$. Thus, $\Delta E = 0$.
+    \end{itemize}
+    \item If $h_k < 0$, then $S_k^{\text{new}} = -1$.
+    \begin{itemize}
+        \item If $S_k^{\text{old}} = +1$, then $\Delta S_k = -1 - 1 = -2$. Thus, $\Delta E = -(-2)(h_k) = 2 h_k < 0$ (since $h_k$ is negative).
+        \item If $S_k^{\text{old}} = -1$, then $\Delta S_k = 0$. Thus, $\Delta E = 0$.
+    \end{itemize}
+\end{enumerate}
+
+In all cases, $\Delta E \leq 0$. Because the system has a finite number of states ($2^N$) and the energy function is bounded from below, the network is mathematically guaranteed to converge to a local energy minimum (stable fixed point).
+
+\section{Theoretical Storage Capacity Derivation}
+Suppose we want to store a set of $M$ binary prototype patterns $\mathbf{\xi}^{\mu} = \left[ \xi_1^{\mu}, \xi_2^{\mu}, \dots, \xi_N^{\mu} \right]^T$ for $\mu = 1, 2, \dots, M$, where each component $\xi_i^{\mu} \in \{-1, 1\}$.
+
+The weights are configured via the classical unsupervised \textbf{Hebbian Learning rule}:
+\begin{equation}
+W_{ij} = \frac{1}{N} \sum_{\mu=1}^M \xi_i^{\mu} \xi_j^{\mu} \quad (i \neq j), \quad W_{ii} = 0
+\end{equation}
+
+\subsection{Stability Analysis of Stored States}
+Assume the network's current state is exactly equal to one of the stored target memories, say pattern $\nu$ (i.e., $\mathbf{S} = \mathbf{\xi}^{\nu}$). For this pattern to remain perfectly stable, the update rule must reproduce the same pattern: $\text{sgn}(h_i) = \xi_i^{\nu}$ for all $i$.
+
+Let us examine the local field $h_i$ under this condition:
+\begin{equation}
+h_i = \sum_{j \neq i} W_{ij} \xi_j^{\nu} = \sum_{j \neq i} \left( \frac{1}{N} \sum_{\mu=1}^M \xi_i^{\mu} \xi_j^{\mu} \right) \xi_j^{\nu}
+\end{equation}
+Isolating the specific pattern index $\mu = \nu$ from the pattern summation:
+\begin{equation}
+h_i = \frac{1}{N} \sum_{j \neq i} \xi_i^{\nu} \xi_j^{\nu} \xi_j^{\nu} + \frac{1}{N} \sum_{j \neq i} \sum_{\mu \neq \nu}^M \xi_i^{\mu} \xi_j^{\mu} \xi_j^{\nu}
+\end{equation}
+
+Since $\xi_j^{\nu} \in \{-1, 1\}$, its square evaluates to unity: $(\xi_j^{\nu})^2 = 1$. The expression simplifies to:
+\begin{equation}
+h_i = \frac{1}{N} \sum_{j \neq i} \xi_i^{\nu} + \frac{1}{N} \sum_{\mu \neq \nu}^M \sum_{j \neq i} \xi_i^{\mu} \xi_j^{\mu} \xi_j^{\nu}
+\end{equation}
+The first summation runs over $N-1$ elements. Hence:
+\begin{equation}
+h_i = \left(\frac{N-1}{N}\right) \xi_i^{\nu} + \underbrace{\frac{1}{N} \sum_{\mu \neq \nu}^M \sum_{j \neq i} \xi_i^{\mu} \xi_j^{\mu} \xi_j^{\nu}}_{C_i^{\nu}}
+\end{equation}
+where $\left(\frac{N-1}{N}\right) \xi_i^{\nu} \approx \xi_i^{\nu}$ represents the designated \textbf{Signal term}, and $C_i^{\nu}$ represents the \textbf{Crosstalk (noise) term} resulting from interference with the other $M-1$ stored patterns.
+
+\subsection{Statistical Signal-to-Noise Ratio (SNR) Analysis}
+Assume that the components of the stored vectors $\mathbf{\xi}^{\mu}$ are independent and identically distributed (i.i.d.) random variables chosen with equal probability:
+\begin{equation}
+P(\xi_i^{\mu} = +1) = 0.5, \quad P(\xi_i^{\mu} = -1) = 0.5
+\end{equation}
+This guarantees that $\mathbb{E}[\xi_i^{\mu}] = 0$ and $\text{Var}(\xi_i^{\mu}) = 1$. 
+
+The crosstalk term $C_i^{\nu}$ is a sum of $(M-1)(N-1) \approx MN$ random variables. Let us compute its expected value and variance:
+\begin{equation}
+\mathbb{E}[C_i^{\nu}] = \frac{1}{N} \sum_{\mu \neq \nu}^M \sum_{j \neq i} \mathbb{E}[\xi_i^{\mu} \xi_j^{\mu} \xi_j^{\nu}] = 0
+\end{equation}
+Because the individual elements are independent across different pattern indices ($\mu \neq \nu$) and different neuron coordinates ($j \neq i$), the variance is the sum of the variances:
+\begin{equation}
+\text{Var}(C_i^{\nu}) = \frac{1}{N^2} \sum_{\mu \neq \nu}^M \sum_{j \neq i} \mathbb{E}\left[ (\xi_i^{\mu})^2 (\xi_j^{\mu})^2 (\xi_j^{\nu})^2 \right]
+\end{equation}
+Since every squared factor evaluates identically to $1$:
+\begin{equation}
+\text{Var}(C_i^{\nu}) = \frac{1}{N^2} \sum_{\mu \neq \nu}^M \sum_{j \neq i} (1) = \frac{(M-1)(N-1)}{N^2} \approx \frac{M}{N}
+\end{equation}
+
+By invoking the \textbf{Central Limit Theorem}, as $N \to \infty$, the crosstalk distribution converges to a Gaussian distribution:
+\begin{equation}
+C_i^{\nu} \sim \mathcal{N}\left(0, \frac{M}{N}\right)
+\end{equation}
+
+\subsection{Derivation of the Absolute Scale Boundaries ($0.138N$)}
+A bit bit error occurs if the noise term acts in direct opposition to the signal and manages to overpower it. Mathematically, this condition translates to:
+\begin{equation}
+\xi_i^{\nu} C_i^{\nu} < -1
+\end{equation}
+Since the distribution of $C_i^{\nu}$ is symmetric around $0$, the transformed variable $Z = \xi_i^{\nu} C_i^{\nu}$ also follows the distribution $\mathcal{N}(0, M/N)$. The standardized value is $Z / \sqrt{M/N} \sim \mathcal{N}(0,1)$. The probability of an individual bit flipping is:
+\begin{equation}
+P_{\text{error}} = P\left( Z < -1 \right) = \Phi\left( \frac{-1}{\sigma} \right) = \Phi\left( -\sqrt{\frac{N}{M}} \right)
+\end{equation}
+where $\Phi(x)$ is the cumulative distribution function of the standard normal distribution:
+\begin{equation}
+\Phi(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{x} e^{-\frac{u^2}{2}} \, du
+\end{equation}
+
+If we demand a strict threshold where less than $1\%$ of the bits are recalled incorrectly ($P_{\text{error}} < 0.01$), we evaluate using standard normal tables:
+\begin{equation}
+\sqrt{\frac{N}{M}} \geq 2.33 \implies \frac{M}{N} \leq \frac{1}{2.33^2} \approx 0.18
+\end{equation}
+
+A precise statistical physics derivation by Amit, Gutfreund, and Sompolinsky (1985) utilizing the \textit{Replica Method} proved that at a critical ratio $\alpha_c = \frac{M}{N} \approx 0.138$, the system undergoes a sharp first-order phase transition. Above $\alpha_c = 0.138N$, the noise term completely overwhelms the signal, causing the network's energy minima to become uncorrelated with the stored memories (spurious states dominate).
+
+\newpage
+\section{Code Mapping and Implementation Highlights}
+This section maps the mathematical principles derived above directly to their implementations in Python.
+
+\subsection{Hebbian Learning Matrix Generation}
+The outer product code creates the complete associative matrix.
+\begin{lstlisting}
+def train(self, data):
+    num_patterns = data.shape[0]
+    for p in data:
+        # Computes the outer product matrix: xi_i * xi_j
+        self.W += np.outer(p, p)
+        
+    # Enforces the structural condition W_ii = 0
+    np.fill_diagonal(self.W, 0)
+    
+    # Normalizes the weights relative to data volume: 1 / N
+    self.W /= num_patterns
+\end{lstlisting}
+
+\subsubsection{Mathematical Mapping}
+\begin{itemize}
+    \item \lstinline|np.outer(p, p)| directly evaluates the matrix operation $\mathbf{\xi}^{\mu} (\mathbf{\xi}^{\mu})^T$, which fills every cell $(i,j)$ with $\xi_i^{\mu}\xi_j^{\mu}$.
+    \item \lstinline|np.fill_diagonal(self.W, 0)| explicitly satisfies the analytical constraint $W_{ii} = 0$, ensuring the network does not establish feedback loops with itself, which would invalidate the energy minimization proof.
+\end{itemize}
+
+\subsection{Delta Learning Rule (Error-Correction)}
+To overcome Hebbian crosstalk when storing highly correlated memories (such as MNIST digits), we implement the Delta learning rule. The weight matrix $\mathbf{W}$ is updated iteratively over multiple training epochs. For each prototype pattern $\mathbf{\xi}^{\mu}$, the network evaluates the prediction error $\mathbf{e}^{\mu} = \mathbf{\xi}^{\mu} - \mathbf{W}\mathbf{\xi}^{\mu}$ and adjusts the connections:
+\begin{equation}
+W_{ij} \leftarrow W_{ij} + \frac{\eta}{N} \left( e_i^{\mu} \xi_j^{\mu} + e_j^{\mu} \xi_i^{\mu} \right) \quad (i \neq j), \quad W_{ii} = 0
+\end{equation}
+where $\eta$ is the learning rate. This formulation ensures that the weight matrix remains symmetric throughout the training process.
+
+\begin{lstlisting}
+def train_delta(self, data, lr=0.1, epochs=30, test_corrupted_patterns=None):
+    self.W = np.zeros((self.num_neurons, self.num_neurons))
+    N = self.num_neurons
+    history = []
+    
+    for epoch in range(epochs):
+        for p in data:
+            h = np.dot(self.W, p)
+            e = p - h
+            # Symmetric update to maintain W_ij = W_ji
+            dW = (lr / N) * (np.outer(e, p) + np.outer(p, e))
+            self.W += dW
+            np.fill_diagonal(self.W, 0)
+        
+        if test_corrupted_patterns is not None:
+            accuracies = []
+            for orig, corr in zip(data, test_corrupted_patterns):
+                recovered = self.predict(corr, steps=5)
+                acc = np.dot(recovered, orig) / N
+                accuracies.append(acc)
+            history.append(np.mean(accuracies))
+            
+    return history
+\end{lstlisting}
+
+\subsubsection{Mathematical Mapping}
+\begin{itemize}
+    \item \lstinline|e = p - h| computes the network's local error vector $\mathbf{e}^{\mu}$ for pattern $\mu$.
+    \item \lstinline|np.outer(e, p) + np.outer(p, e)| implements the symmetric update term $\mathbf{e}^{\mu} (\mathbf{\xi}^{\mu})^T + \mathbf{\xi}^{\mu} (\mathbf{e}^{\mu})^T$. Summing these two outer products guarantees the weight update maintains symmetry ($\mathbf{W} = \mathbf{W}^T$).
+\end{itemize}
+
+\subsection{State Evolution and Vectorized Prediction}
+The iterative retrieval process evaluates the network field synchronously over several iterations.
+\begin{lstlisting}
+def predict(self, initial_state, steps=5):
+    state = initial_state.copy()
+    for _ in range(steps):
+        # Synchronous field evaluation: h = W * S
+        raw_input = np.dot(self.W, state)
+        
+        # Applies the deterministic signum rule: S(t+1) = sgn(h)
+        state = np.sign(raw_input)
+        
+        # Corrects values where raw_input was exactly 0 to default to 1
+        state[state == 0] = 1 
+    return state
+\end{lstlisting}
+
+\subsubsection{Mathematical Mapping}
+\begin{itemize}
+    \item \lstinline|np.dot(self.W, state)| computes the linear algebra vector product $\mathbf{W}\mathbf{S}(t)$. This performs the summation $\sum_{j=1}^N W_{ij} S_j$ simultaneously for all neurons $i$.
+    \item \lstinline|np.sign(raw_input)| maps to the activation update rule $\text{sgn}(h_i)$. This forces elements back to the stable bipolar domain $\{-1, 1\}^N$, driving the system down its energy landscape toward a stable local minimum.
+\end{itemize}
+
+\subsection{Assessment of Learning: Normalized Dot Product}
+To quantify whether the Hopfield Network has successfully retrieved a memory from a corrupted input, we measure the overlap between the recovered state $\mathbf{S}_{\text{recovered}}$ and the original uncorrupted prototype state $\mathbf{\xi}^{\nu}$. This is evaluated using the normalized dot product:
+\begin{equation}
+\text{Accuracy} = \frac{\mathbf{S}_{\text{recovered}} \cdot \mathbf{\xi}^{\nu}}{N} = \frac{1}{N} \sum_{i=1}^N S_{\text{recovered}, i} \xi^{\nu}_i
+\end{equation}
+An accuracy of $+1.0$ indicates perfect recall, $0.0$ indicates zero correlation, and $-1.0$ indicates perfect inversion. Plotting this metric against the training epochs shows a monotonic increase in retrieval performance, demonstrating that the network is iteratively reducing overlap interference and establishing the prototype states as deep basins of attraction (stable local minima).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{../plots/mnist_reconstruction.png}
+    \caption{Multi-digit Hopfield Network retrieval results under the Delta learning rule. The grid displays original stored prototype memories (left column), inputs corrupted with 40\% random bipolar noise (center column), and the network's reconstructed states after convergence (right column).}
+    \label{fig:mnist_reconstruction}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{../plots/learning_curve.png}
+    \caption{Comparison of retrieval accuracy (normalized dot product) over training epochs between the classical Hebbian learning baseline (dashed gray line) and the iterative Delta learning rule (solid purple line). The dataset contains 10 highly correlated MNIST prototype states.}
+    \label{fig:learning_curve}
+\end{figure}
+
+\end{document}
