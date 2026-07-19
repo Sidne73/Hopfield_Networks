@@ -1,0 +1,239 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usepackage{geometry}
+\usepackage{cite}
+\usepackage{hyperref}
+
+\geometry{margin=25mm}
+\usetikzlibrary{arrows.meta, positioning, shapes}
+
+\title{\textbf{Teoria Quântica de Redes de Hopfield e o Armazenamento de Informação Coerente em Redes Quânticas de Atratores}}
+\author{\textbf{Análise Avançada e Modelagem Formal}}
+\date{\the\year}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este documento apresenta uma formulação teórica rigorosa das Redes de Hopfield Quânticas (QHN) e das Memórias Associativas Quânticas (QAM). Analisamos as limitações estruturais do paradigma clássico e detalhamos a taxonomia emergente de modelos abertos e fechados, incluindo abordagens baseadas em caminhadas estocásticas quânticas, variáveis contínuas e eletrodinâmica quântica de cavidades. Adicionalmente, resolvemos os problemas de renderização das tabelas comparativas originais e integramos diagramas de blocos para o protocolo de recuperação de estados sem colapso da função de onda.
+\end{abstract}
+
+\tableofcontents
+\pagebreak
+
+\section{Introdução e Limitações do Paradigma Clássico}
+A emersão da computação quântica e do processamento de informação quântica reconfigurou os limites da aprendizagem automática e da física estatística, estabelecendo pontes entre a dinâmica de muitos corpos e a teoria de redes neurais artificiais~\cite{arxiv_2411_02883v2}. O arquétipo clássico de rede neural recorrente de atratores é a Rede de Hopfield clássica (HNN), concebida em 1982 por J. J. Hopfield como um sistema de vidros de spin em grafos completamente ligados onde os neurónios individuais assumem valores binários discretos~\cite{arxiv_2411_02883v2}. Na HNN clássica, o armazenamento de padrões de memória baseia-se na regra hebbiana de plasticidade sináptica, mapeando os dados para mínimos locais de uma função de energia de Ising~\cite{arxiv_2411_02883v2}.
+
+Contudo, as arquiteturas clássicas sofrem de limitações estruturais severas. O fenómeno de interferência mútua (\textit{cross-talk}) entre múltiplos padrões armazenados provoca a proliferação rápida de memórias espúrias, reduzindo a capacidade crítica de armazenamento a uma escala estritamente linear em relação ao número de neurónios físicos, tipicamente $\alpha_c \approx 0.138 N$~\cite{arxiv_2408_14272v1}.
+
+Nas últimas três décadas, os teóricos procuraram fundir a mecânica quântica com a teoria de redes neurais de atratores para formular redes neurais quânticas e memórias associativas quânticas (QAM) capazes de realizar tarefas de reconhecimento e restauração de padrões com vantagens de capacidade e tempo de processamento~\cite{arxiv_2408_14272v1}. O desafio nuclear desta linha de investigação reside no dilema de conciliar a natureza inerentemente não-linear, dissipativa e irreversível dos processos biológicos e neuronais com a dinâmica unitária, linear e reversível da mecânica quântica de sistemas fechados~\cite{semanticscholar_2ee20a92}. A resolução deste impasse passa por modelar as redes neurais quânticas como canais abertos, onde a dissipação, em cooperação com as flutuações quânticas e simetrias do sistema, é engenheirada para estabilizar dinâmicas de atratores e proteger a coerência de superposições quânticas~\cite{arxiv_2408_14272v1}.
+
+\section{Taxonomia e Modelos de Redes de Hopfield Quânticas (QHN)}
+As arquiteturas de Redes de Hopfield Quânticas propostas na literatura subdividem-se em formulações de sistemas fechados com hamiltonianos estendidos e sistemas abertos governados por equações mestre de Lindblad~\cite{arxiv_2411_02883v2}.
+
+\subsection{Formalismo de Caminhada Estocástica Quântica (QSW)}
+A recuperação de padrões pode ser descrita matematicamente como uma caminhada estocástica quântica de tempo contínuo que se desenrola sobre o espaço de Hilbert de dimensão $\mathcal{H} = \mathbb{C}^{2^N}$ correspondente a um registo de $N$ qubits~\cite{emergentmind_qhn}. Nesta formulação, proposta originalmente por Tang et al. (2019), o grafo de transição é ditado pela adjacência $A_{ij}$ entre cadeias de bits com distância de Hamming vizinha~\cite{emergentmind_qhn}. A evolução do operador densidade $\rho(t)$ do sistema é dada pela equação mestre:
+\begin{equation}
+\frac{d\rho}{dt} = -(1-\omega) i[H, \rho] + \omega \sum L_{ij}\rho L_{ij}^\dagger - \frac{1}{2}\{L_{ij}^\dagger L_{ij}, \rho\}
+\end{equation}
+Onde o parâmetro $\omega$ parametriza a transição contínua entre a evolução unitária sob o hamiltoniano do grafo $H = -\sum_{i,j} A_{ij} \vert i \rangle \langle j \vert$ e a dinâmica dissipativa mediada pelos operadores de salto de Lindblad $L_{ij} = \vert \xi_i \rangle \langle \xi_j \vert$~\cite{emergentmind_qhn}. Estes últimos guiam irreversivelmente o sistema para os estados sumidouro (\textit{sink states}) que representam os padrões memorizados, mitigando os efeitos do bloqueio do sistema em mínimos locais de energia através de efeitos estocásticos quânticos~\cite{arxiv_2411_02883v2}.
+
+\subsection{Codificação de Amplitude e Otimização Quântica}
+Introduzida por Rebentrost et al. (2018), esta abordagem codifica vetores de características clássicas diretamente nas amplitudes de probabilidade de estados quânticos, permitindo mapear dados de dimensão $M$ num registo ultra-compacto de apenas $\log_2 M$ qubits~\cite{emergentmind_qhn}. O processo de recuperação de informação a partir de sondas parciais ou ruidosas é traduzido num problema de minimização quadrática com restrições lineares~\cite{emergentmind_qhn}. Ao resolver este sistema através de algoritmos de álgebra linear quântica de alta velocidade, como o algoritmo HHL de inversão de matrizes quânticas, obtém-se uma aceleração exponencial no tempo de processamento comparativamente aos métodos clássicos~\cite{emergentmind_qhn}.
+
+\subsection{Redes de Hopfield Modernas e de Alta Ordem Quânticas}
+As redes de Hopfield modernas, propostas por Krotov e Hopfield, introduzem termos de interação de ordem superior para estender a capacidade de armazenamento de forma polinomial ou mesmo exponencial com o tamanho do sistema~\cite{arxiv_2411_02883v2}. A transposição deste paradigma para o domínio quântico adota uma função de energia generalizada com uma potência inteira $n$ sob a forma:
+\begin{equation}
+E = -\sum_{\mu=1}^M \left( \frac{1}{N} \sum_{i=1}^N \xi_i^\mu s_i \right)^n
+\end{equation}
+Onde $\xi_i^\mu$ são os bits dos padrões e $s_i$ as configurações de spin~\cite{arxiv_2411_02883v1}. Demonstra-se que modelos quânticos abertos de redes modernizadas exibem fases qualitativamente distintas quando $n \ge 3$, atenuando a formação de estados de vidro de spin e facilitando a transição para atratores puros através de campos transversais que atuam como flutuações quânticas microscópicas~\cite{arxiv_2411_02883v2}.
+
+\subsection{Redes de Hopfield Vetoriais Quânticas (QVHN)}
+Ao contrário dos esquemas que introduzem flutuações quânticas artificialmente via perturbações hamiltonianas externas, a Rede de Hopfield Vetorial Quântica (QVHN) promove as componentes tridimensionais de spins vetoriais clássicos contínuos a operadores mecânico-quânticos intrinsecamente não-comutativos~\cite{arxiv_2606_06597v1}. A dinâmica decorre diretamente das relações de comutação do momento angular, exercendo um efeito surpreendente de estabilização térmica~\cite{arxiv_2606_06597v1}. A QVHN exibe tanto uma temperatura de transição crítica para recuperação como um overlap final com o padrão pretendido significativamente superiores aos registados nas redes clássicas correspondentes de spins contínuos~\cite{arxiv_2606_06597v1}.
+
+\section{O Armazenamento de Dados Quânticos Genuínos em Redes de Canais Quânticos}
+Um avanço marcante nas fronteiras da computação neural quântica é a viabilidade de armazenar estados quânticos genuínos — contendo superposições arbitrárias e correlações de entrelaçamento não-locais — como padrões estáveis no seio de redes físicas~\cite{arxiv_2408_14272v1}. Isto reconfigura a memória associativa como um elemento funcional de uma rede quântica ativa, capaz de custodiar a integridade de qubits de informação sem recorrer a medições destrutivas~\cite{arxiv_2408_14272v1}.
+
+\begin{landscape}
+\subsection{Tabela Comparativa de Características de Armazenamento}
+\begin{table}[htbp]
+\small
+\caption{Mapeamento Taxonómico de Redes de Hopfield Clássicas e Quânticas}
+\label{tab:comparativa}
+\vspace{3mm}
+\begin{tabularx}{\linewidth}{p{3.5cm}XXXX}
+\toprule
+\textbf{Característica} & \textbf{Redes Clássicas (HNN)} & \textbf{Redes Quânticas (Canais CPTP)} & \textbf{Redes Quânticas de Osciladores CV} & \textbf{Redes de Neurónios em Estados Críticos} \\ \midrule
+\textbf{Natureza dos Padrões} & Padrões binários discretos clássicos $\{\pm 1\}^N$~\cite{arxiv_2411_02883v2}. & Estados quânticos arbitrários (puros, mistos, entrelaçados)~\cite{researchgate_345788529}. & Estados coerentes ou esmagados no espaço de fase analógico~\cite{royalsociety_light}. & Configurações de excitação de muitos corpos densas~\cite{arxiv_1711_09079}. \\ \addlinespace
+\textbf{Capacidade Crítica de Armazenamento} & Limitação linear rigorosa de $\alpha_c \approx 0.138N$~\cite{arxiv_2408_14272v1}. & Capacidade exponencial de $O(2^n)$ para sistemas físicos de $n$ qubits~\cite{researchgate_345788529}. & Capacidade estendida baseada na dimensionalidade infinita do espaço de Fock~\cite{openaire_oscillator}. & Escala exponencial de padrões armazenados num intervalo de energia ultra-estreito~\cite{arxiv_1711_09079}. \\ \addlinespace
+\textbf{Mecanismo de Aprendizagem} & Regra hebbiana clássica para matriz de pesos sinápticos~\cite{arxiv_2411_02883v2}. & Engenharia do canal quântico quimicamente reconfigurável~\cite{arxiv_2011_06113}. & Ajuste contínuo da amplitude de forças de bombeamento/amortecimento~\cite{openaire_oscillator}. & Excitação coletiva sem dependência direta de plasticidade sináptica~\cite{arxiv_1711_09079}. \\ \addlinespace
+\textbf{Mecanismo de Recuperação} & Relaxamento assíncrono via minimização local de energia~\cite{arxiv_2411_02883v2}. & Convergência assintótica para estados estacionários invariantes~\cite{researchgate_345788529}. & Separação de escalas temporais induzida por fendas espectrais do Liouviliano~\cite{openaire_oscillator}. & Resposta linear perfeita e rápida a estímulos externos ultra-suaves~\cite{arxiv_1711_09079}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{landscape}
+
+\subsection{Teoria das Redes Neurais Quânticas Baseadas em Mapas CPTP}
+O enquadramento teórico desenvolvido por Lewenstein et al. (2020) descreve as redes neurais quânticas através do formalismo de mapas lineares completamente positivos que preservam o traço (CPTP), atuando num espaço de Hilbert $d$-dimensional~\cite{researchgate_345788529}. Os atratores de memória correspondem aos estados fixos estacionários do canal, ou seja, $\Lambda(\rho) = \rho$~\cite{researchgate_345788529}. Esta formulação estabelece que:
+\begin{itemize}
+\item É matematicamente viável armazenar de forma estável até $d$ estados quânticos puros linearmente independentes numa rede neural quântica~\cite{researchgate_345788529}.
+\item Atendendo a que um registo físico composto por $N$ qubits físicos abrange um espaço de Hilbert de dimensão quântica $2^N$, a rede de canais quânticos consegue hospedar uma quantidade exponencial de memórias quânticas simultâneas ($M \sim O(2^N)$), ultrapassando substancialmente a barreira linear clássica~\cite{researchgate_345788529}.
+\item Empregando uma generalização analítica do formalismo estatístico de Gardner para sistemas quânticos, demonstra-se que o volume fracionário de mapas CPTP funcionais diminui de forma estritamente exponencial à medida que a carga de padrões aumenta, colapsando para zero de modo descontínuo e irreversível no limite rígido onde $\alpha > \alpha_c$~\cite{arxiv_2011_06113}.
+\end{itemize}
+
+\subsection{O Papel de Simetrias Fortes e Subespaços Livres de Decoerência}
+A fundamentação matemática para a preservação de dados quânticos coerentes em ambientes ruidosos e dissipativos apoia-se na teoria das dinâmicas abertas em redes complexas quânticas~\cite{arxiv_2408_14272v1}. De acordo com a análise estrutural unificada para memórias associativas quânticas delineada por Labay-Mora, Fiorelli, Zambrini e Giorgi (2024/2025), a preservação de fases e sobreposições quânticas exige o estabelecimento de simetrias fortes na dinâmica da rede neurónica~\cite{arxiv_2408_14272v1}.
+
+Se denotarmos os padrões de interesse ortogonais como $\vert \psi_\mu \rangle$, associados a bacias de atração quânticas $\mathcal{B}_\mu$, a dinâmica pode ser desenhada para possuir um conjunto de geradores de simetria que comutam com o hamiltoniano global $H$ e com os operadores de salto $L_k$ da equação mestre GKSL~\cite{arxiv_2408_14272v1}. Esta comutação rigorosa garante a existência de grandezas físicas conservadas e gera subespaços estáveis não-degenerados ou subespaços livres de decoerência (DFS), denotados como $\mathcal{H}_{DFS}$~\cite{arxiv_2408_14272v1}.
+
+No interior dos subespaços livres de decoerência estáveis, a rede consegue reter de forma assintótica a informação contida em padrões não-ortogonais $\vert \phi_\mu \rangle$~\cite{arxiv_2408_14272v1}. Sob a influência de simetrias fortes, as perturbações induzidas pelo ambiente que trazem flutuações de fase ou dissipação de energia preservam a paridade estrutural dos estados originais~\cite{arxiv_2408_14272v1}. Consequentemente, o sistema quântico converge de modo autónomo para o estado coerente estável de paridade correspondente, um fenómeno que se assemelha a um código passivo de correção de erros quânticos e que se apoia na quebra espontânea de simetria em fases metaestáveis~\cite{ifisc_bosonic}.
+
+\section{Memória Associativa Quântica em Variáveis Contínuas (CV) e Cavidades QED}
+A exploração do infinito dimensional de espaços de Fock em sistemas óticos e de estado sólido permitiu conceber memórias associativas em variáveis contínuas (CV)~\cite{ifisc_bosonic}. Estes sistemas utilizam o espaço de fase analógico em detrimento do registo discreto de qubits~\cite{royalsociety_light}.
+
+\subsection{Memória Associativa com um Oscilador Quântico Não-Linear Único}
+Uma das descobertas mais notáveis no campo das memórias associativas quânticas é o modelo proposto por Labay-Mora, Zambrini e Giorgi (2023), que demonstra que é possível implementar uma memória associativa plenamente funcional e de elevada capacidade de armazenamento tirando partido dos infinitos graus de liberdade de um único oscilador quântico não-linear sujeito a bombeamento e dissipação paramétrica de ordem superior~\cite{openaire_oscillator}.
+
+Neste modelo de variáveis contínuas, a dinâmica de atratores e bacias de convergência é induzida pela competição de processos não-lineares de injeção e perda de fotões, regulados por uma equação de Lindblad para um oscilador acionado por $n$ fotões~\cite{researchgate_oscillator}:
+\begin{equation}
+\frac{\partial\rho}{\partial t} = -i[H, \rho] + \gamma_1 \mathcal{D}[a]\rho + \gamma_n \mathcal{D}[a^n]\rho
+\end{equation}
+Onde os coeficientes de amortecimento linear e não-linear são representados por $\gamma_1$ e $\gamma_n$, respetivamente~\cite{researchgate_oscillator}. Sob a condição de acionamentos de ordem superior ($n \ge 3$), a quebra espontânea da simetria rotacional discreta $\mathbb{Z}_n$ gera um conjunto de $n$ estados metaestáveis que correspondem a lóbulos de Wigner de estados coerentes quase-ortogonais no espaço de fase analógico~\cite{researchgate_oscillator}.
+
+Este arranjo físico exibe propriedades cruciais para a recuperação de memória:
+\begin{itemize}
+\item \textbf{Fenda Espectral e Metaestabilidade}: A capacidade do sistema de atuar como memória associativa deriva da emergência de uma separação marcante de escalas temporais na dinâmica do superoperador de Liouville $\mathcal{L}$~\cite{openaire_oscillator}. A existência de uma fenda espectral significativa entre o bloco de autovalores de relaxação rápidos e os modos de decaimento ultra-lentos estabelece um platô metaestável onde os estados quânticos permanecem congelados e utilizáveis antes da sua eventual decadência para o estado estacionário trivial único~\cite{openaire_oscillator}.
+\item \textbf{Efeito de Squeezing}: A introdução de forças de esmagamento (\textit{squeezing}) perpendicularmente à orientação do bombeamento externo otimiza substancialmente a resiliência a flutuações e ruído térmico de medição~\cite{royalsociety_light}. Isto permite que o processamento e a recuperação ocorram mesmo quando a amplitude do campo médio do reservatório quântico é zero, codificando as bacias de atração diretamente nas flutuações estatísticas da matriz de covariância quântica~\cite{royalsociety_light}.
+\end{itemize}
+
+\subsection{Sistemas de Eletrodinâmica Quântica de Cavidades (QED) de Muitos Corpos}
+Uma rota física complementar consiste no acoplamento de condensados de Bose-Einstein ou conjuntos de spins atómicos superradiantes no interior de cavidades óticas multimodais degradadas ou confocais~\cite{stanford_qed}. Nesta classe de plataformas, proposta por Strack e Sachdev e expandida no contexto de redes neurais cavitárias, os modos fotónicos degenerados atuam como as sinapses óticas programáveis da rede, ligando os aglomerados de átomos que funcionam como os neurónios quânticos~\cite{stanford_qed}.
+
+Nas cavidades QED multimodais, a matriz de interação hebbiana é codificada diretamente na matriz de acoplamento espacial entre os átomos e os perfis espaciais das ondas eletromagnéticas~\cite{stanford_qed}. Uma vantagem computacional extraordinária deste sistema quântico de muitos corpos assenta no facto de o relaxamento ocorrer através de uma dinâmica dissipativa quântica de descida mais rápida determinística (\textit{steepest-descent}), que se afasta e supera a dinâmica estocástica de Glauber que limita os vidros de spin clássicos~\cite{stanford_qed}. Esta dinâmica permite que o sistema recupere com sucesso as memórias pretendidas mesmo quando carregado profundamente na fase caótica de vidro de spins clássico, onde as redes clássicas colapsam inevitavelmente em estados desordenados~\cite{stanford_qed}.
+
+\section{Alternativas Teóricas Disruptivas e Biologia Quântica}
+
+\subsection{Mecanismo de Estados Críticos Inspirado em Buracos Negros}
+Dvali et al. (2017) propuseram um mecanismo de armazenamento quântico baseado numa analogia matemática profunda com a física da entropia de Bekenstein e a elevada capacidade de retenção de informação observada em buracos negros~\cite{arxiv_1711_09079}. O modelo consiste numa rede de $N$ neurónios quânticos bosónicos (qudits) com interações atrativas fracamente acopladas e pesos sinápticos estáticos (``congelados'')~\cite{arxiv_1711_09079}.
+
+Sob o efeito de bombeamento externo, quando um subconjunto específico de neurónios quânticos atinge um limiar crítico de excitação quântica, o limiar de excitação de energia para os restantes constituintes colapsa para valores quase nulos~\cite{arxiv_1711_09079}. Este fenómeno físico permite que o sistema acomode um número exponencialmente grande de padrões distintos de excitação espacial no interior de um intervalo de energia arbitrariamente estreito, prescindindo de processos biofísicos complexos de plasticidade sináptica para o registo de dados~\cite{arxiv_1711_09079}. Estes estados de excitação quântica crítica comportam-se como memórias de ultra-baixo custo energético capazes de realizar a recuperação associativa perfeita de imagens a partir de estímulos mecânico-quânticos ultra-suaves~\cite{arxiv_1711_09079}.
+
+\subsection{Memórias Associativas Quânticas Difusas}
+Neste modelo, as sinapses físicas da rede de Hopfield são substituídas por variáveis lógicas difusas quânticas (\textit{fuzzy variables}), cujos perfis de densidade de probabilidade temporal obedecem a soluções diretas da equação de difusão de Schrödinger~\cite{researchgate_fuzzy}. Em vez das dinâmicas hebbianas discretas convencionais, as atualizações dos pesos sinápticos realizam-se por meio de inferências difusas que satisfazem os postulados de sobreposição linear e rotações unitárias da mecânica quântica~\cite{researchgate_fuzzy}. A matriz de pesos pode ser expressa como uma sobreposição coerente de matrizes de memórias associativas independentes associadas por transformações unitárias, aumentando a capacidade global do sistema por um fator de escala quântico de $2^N$ para sistemas de dimensão $N$~\cite{researchgate_fuzzy}.
+
+\subsection{Modelagem de Microtúbulos Cerebrais como Redes de Qudits}
+Inspirados pela teoria Orch-OR de Penrose e Hameroff sobre a física quântica da consciência e da perceção neural, teóricos como Pyari Srivastava et al. (2015) simularam a dinâmica vibracional dos microtúbulos localizados no citoesqueleto dos neurónios biológicos~\cite{arxiv_1505_00774}. Enquanto as primeiras tentativas aproximavam as estruturas de tubulina a sistemas elementares de qubits de dois níveis, os desenvolvimentos modernos estendem os graus de liberdade internos dos dímeros celulares a qudits $d$-dimensionais~\cite{arxiv_1505_00774}. A modelagem dos filamentos microtubulares como redes quânticas de Hopfield de muitos níveis indica uma densidade de codificação informacional e uma resiliência térmica de coerência superiores às anteriormente calculadas na biologia quântica~\cite{arxiv_1505_00774}.
+
+\subsection{Vidros de Spins com Spin Superior e Redes de Qutrits}
+A substituição de qubits bidimensionais clássicos por unidades de qutrits de três níveis ($d=3$) permite tirar partido do espectro de spins quânticos com acoplamentos aleatórios de longo alcance para estender a dimensionalidade do espaço de memória quântica~\cite{arxiv_1906_08445}. Em substituindo sistemas baseados no modelo de vidro de spin quântico XY monodimensional de interações de Hebb, o registo de superposições e o processo de leitura associativa são levados a cabo através da aplicação de protocolos de recozimento adiabático quântico (\textit{quantum annealing})~\cite{arxiv_1906_08445}. O recurso a hamiltonianos auxiliares sintonizáveis durante a evolução adiabática permite contrariar a dispersão de probabilidades, igualando a taxa de recuperação entre diferentes padrões da sobreposição quântica quimicamente codificada~\cite{arxiv_1906_08445}.
+
+\section{Desafios Fundamentais, Estratégias de Snapshot e Hardware}
+A transposição prática das memórias associativas quânticas para o hardware real de computadores quânticos enfrenta constrangimentos severos, o mais desafante dos quais é o conflito entre a observação de estados e o colapso da função de onda~\cite{arxiv_2504_21250}.
+
+\subsection{O Dilema do Colapso de Estado e as Soluções QRAM}
+Nas redes de Hopfield quânticas primitivas operadas no paradigma de circuitos, a leitura da resposta associativa a partir de uma sonda provoca o colapso projetivo irreversível do estado de superposição da rede para um dos autoestados de medição~\cite{arxiv_2504_21250}. Este fenómeno impossibilita a reutilização de dados na mesma execução de computação quântica~\cite{arxiv_2504_21250}. A introdução de Memórias de Acesso Aleatório Quânticas (QRAM) baseadas em estruturas de amplitude visa resolver este problema de destruição, permitindo a leitura rápida e paralela de dados através de superposições de endereços e transferências assistidas por qubits de controle óticos ou eletrostáticos~\cite{pmc_qram}.
+
+\subsection{Protocolo de Instantâneo Quântico Dinâmico (QSDC)}
+Uma alternativa disruptiva de software-hardware é o protocolo de Instantâneo Quântico com Circuito Dinâmico (QSDC)~\cite{arxiv_2504_14459v1}. O QSDC adota uma metodologia adaptativa de ``tentativa e erro'' para capturar estados mecânico-quânticos sem destruir a sua coerência~\cite{arxiv_2504_14459v1}:
+\begin{enumerate}
+\item \textbf{Geração de Candidatos}: Um modelo generativo baseado em redes neuronais profundas clássicas ou algoritmos evolutivos sem gradiente gera propostas para a matriz densidade do estado quântico~\cite{arxiv_2504_14459v1}.
+\item \textbf{Avaliação Não-Destrutiva}: Utiliza-se um teste SWAP mediado por um qubit ancila intermédio e medições de meio de circuito (\textit{mid-circuit measurements}) para determinar o grau de fidelidade e sobreposição sem colapsar o circuito principal do qubit de dados~\cite{arxiv_2504_14459v1}.
+\item \textbf{Reconstrução e Recarregamento}: O sinal de fidelidade alimenta o otimizador clássico para refinar de forma iterativa os estados candidatos até que a fidelidade atinja valores de convergência $F \sim 1.0$~\cite{arxiv_2504_14459v1}. O estado é guardado sob a forma de vetores clássicos no computador anfitrião e pode ser recarregado de modo não-volátil a jusante~\cite{arxiv_2504_14459v1}.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance = 1.2cm and 1.5cm,
+    block/.style = {rectangle, draw, fill=blue!5, text width=2.5cm, text centered, rounded corners, minimum height=1.2cm, font=\small},
+    line/.style = {draw, -Stealth, thick},
+    title/.style = {font=\bfseries\small}
+]
+    % Nodes
+    \node [title] (loop) {[ LOOP DE REALIMENTAÇÃO ]};
+    \node [block, below=0.6cm of loop] (ml) {ML \\ Model};
+    \node [block, left=1.5cm of ml] (swap) {SWAP Test \\ Circuit};
+    \node [block, left=1.5cm of swap] (target) {Target State \\ $\vert\psi_{\text{tar}}\rangle$};
+    \node [block, right=1.5cm of ml] (recon) {Reconstructed \\ State $\vert\psi_{\text{rec}}\rangle$};
+    \node [block, below=1.2cm of swap] (ancilla) {Ancilla Qubit \\ Measurement};
+
+    % Links
+    \path [line] (loop) -- (ml);
+    \path [line] (target) -- (swap);
+    \path [line] (swap) -- (ml);
+    \path [line] (ml) -- node[above, font=\scriptsize] {No-Collapse} (recon);
+    \path [line] (swap) -- (ancilla);
+    \path [line] (ancilla) -| node[left, pos=0.8, font=\scriptsize] {Fidelity Feedback ($F \sim 1.0$)} (ml);
+\end{tikzpicture}
+\caption{Fluxograma funcional do laço de realimentação e do circuito dinâmico QSDC.}
+\label{fig:feedback_loop}
+\end{figure}
+
+\begin{landscape}
+\section{Modelos Teóricos e a sua Correspondência Matemática}
+\begin{table}[htbp]
+\small
+\caption{Formalismo Matemático dos Modelos e Operadores Dinâmicos de Evolução}
+\label{tab:matematica}
+\vspace{3mm}
+\begin{tabularx}{\linewidth}{p{4.5cm}XXX}
+\toprule
+\textbf{Modelo Quântico} & \textbf{Operadores e Hamiltonianos} & \textbf{Variáveis de Estado} & \textbf{Equações de Evolução e Mapas} \\ \midrule
+\textbf{QHN de Caminhada Estocástica (QSW)}~\cite{emergentmind_qhn} & $H = -\sum_{i,j} A_{ij} \vert i \rangle \langle j \vert$\newline $L_{ij} = \vert \xi_i \rangle \langle \xi_j \vert$ & Vetor densidade $\rho(t)$ em $\mathcal{H} = \mathbb{C}^{2^N}$ & $\frac{d\rho}{dt} = -(1-\omega) i[H, \rho] + \omega \sum L_{ij}\rho L_{ij}^\dagger - \frac{1}{2}\{L_{ij}^\dagger L_{ij}, \rho\}$ \\ \addlinespace
+\textbf{QHN Baseada em Canais CPTP}~\cite{arxiv_2011_06113} & Operadores de Kraus $V_k$, com $\sum_k V_k^\dagger V_k = I$ & Matriz densidade de spins $\rho$ (Dimensão $N$) & $\Lambda(\rho) = \sum_k V_k \rho V_k^\dagger$ com $\Lambda(\rho_\mu) = \rho_\mu$ \\ \addlinespace
+\textbf{Memória de Oscilador CV Único}~\cite{researchgate_oscillator} & $H = \Delta a^\dagger a + i\eta (a^{\dagger n} e^{-i\theta} - a^n e^{i\theta})$\newline Perdas $\mathcal{D}[a]$ e $\mathcal{D}[a^n]$ & Amplitude complexa, quadraturas $x, p$ & $\frac{\partial\rho}{\partial t} = -i[H, \rho] + \gamma_1 \mathcal{D}[a]\rho + \gamma_n \mathcal{D}[a^n]\rho$ \\ \addlinespace
+\textbf{Modelo Dicke Cavidade QED}~\cite{stanford_qed} & Acoplamentos dispersos átomos-campo em cavidades multimodais confocais & Spins atómicos equivalentes sob interações fotónicas dispersas & Relaxamento por dinâmicas dissipativas de descida mais rápida (\textit{steepest-descent}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{landscape}
+
+\section{Implementações Físicas e Benchmarks}
+
+\subsection{Hardware Supercondutor (NISQ)}
+As primeiras demonstrações de redes neurais quânticas baseadas no modelo de Hopfield ocorreram em processadores supercondutores da IBM (incluindo o chip de 15 qubits \textit{ibmq\_16\_melbourne})~\cite{pmc_real_processor}. O design do neurónio quântico nestas plataformas utiliza um arranjo de rotações de qubits controladas sem necessidade de recorrer a medições de meio de circuito ou reinicializações físicas repetidas~\cite{pmc_real_processor}. Os benchmarks experimentais demonstram uma excelente tolerância ao ruído ambiental e de medição característicos da era NISQ~\cite{pmc_real_processor}.
+
+\subsection{Processadores Fotónicos Programáveis}
+A fotónica integrada de silício e os chips de guias de onda óticos tornaram-se o pilar físico para a simulação de modelos quânticos complexos de vidros de spin~\cite{arxiv_2605_22922}. O mapeamento de redes neurais em circuitos fotónicos aproveita o facto de a informação dos spins ser codificada de forma estável nas fases relativas da luz propagada através de diferentes modos óticos espaciais e frequências~\cite{arxiv_2605_22922}. O cálculo de matrizes de peso hebbianas é efetuado à velocidade da luz por meio de interferência ótica passiva ao longo de interferómetros de Mach-Zehnder reconfiguráveis e moduladores térmicos de fase~\cite{wikipedia_qml}.
+
+\subsection{Memórias de Vapor Atómico Quente}
+Para aplicações de redes de comunicação quântica e criptografia, a retenção de dados óticos coerentes com baixos custos de overhead tecnológico é conseguida através de células de vapor atómico quente~\cite{dlr_vapor}. O armazenamento de fotões individuais atenuados realiza-se por via do protocolo de Transparência Induzida Eletromagneticamente (EIT) na linha Cs $D_1$~\cite{dlr_vapor}. Alcançam-se eficiências internas de armazenamento próximas de $100\%$ e tempos de retenção na ordem dos microssegundos sem criogenia complexa~\cite{dlr_vapor}.
+
+\section{Conclusões e Direções de Investigação Futura}
+O levantamento sistemático das publicações científicas para redes de Hopfield quânticas consolida a tese de que estas estruturas transcendem a mera replicação de algoritmos clássicos~\cite{arxiv_2408_14272v1}. Ao explorarem a mecânica quântica de sistemas abertos em cooperação com as leis de dissipação, as QHN constituem verdadeiros canais estáveis e auto-organizadores capazes de armazenar superposições quânticas coerentes~\cite{arxiv_2408_14272v1}. A capacidade de armazenamento exponencial ($O(2^N)$), comprovada rigorosamente através do formalismo dos mapas CPTP, confere a estas plataformas um valor teórico insuperável~\cite{researchgate_345788529}. A correspondência física direta constatada entre o relaxamento de atratores em subespaços livres de decoerência e a correção autónoma de erros quânticos posiciona as redes neurais quânticas dissipativas como candidatas proeminentes para o desenvolvimento de memórias quânticas ativas tolerantes a falhas~\cite{arxiv_2408_14272v1}.
+
+\begin{thebibliography}{99}
+\bibitem{arxiv_2411_02883v2} Analysis of discrete modern Hopfield networks in open quantum system - arXiv, arXiv:2411.02883v2.
+\bibitem{arxiv_2411_02883v1} Analysis of Discrete Modern Hopfield Networks in Open Quantum System - arXiv, arXiv:2411.02883v1.
+\bibitem{arxiv_2408_14272v1} Theoretical framework for quantum associative memories - arXiv, arXiv:2408.14272v1.
+\bibitem{arxiv_2606_06597v1} Quantum-stabilized patterns in a vector Hopfield network - arXiv, arXiv:2606.06597v1.
+\bibitem{pmc_real_processor} A quantum Hopfield associative memory implemented on an actual quantum processor - PMC, PMC8642452.
+\bibitem{wikipedia_qml} Quantum machine learning - Wikipedia.
+\bibitem{stanford_qed} Enhancing Associative Memory Recall and Storage Capacity Using Confocal Cavity QED - Stanford University.
+\bibitem{emergentmind_qhn} Quantum Hopfield Networks (QHAM) - Emergent Mind.
+\bibitem{semanticscholar_2ee20a92} Quantum Hopfield neural network - Semantic Scholar.
+\bibitem{researchgate_345788529} Storage capacity and learning capability of quantum neural networks - ResearchGate.
+\bibitem{arxiv_2011_06113} Storage capacity and learning capability of quantum neural networks - arXiv:2011.06113v2.
+\bibitem{ifisc_bosonic} Quantum memories with bosonic systems - IFISC.
+\bibitem{arxiv_2504_14459v1} Guess, SWAP, Repeat — Capturing Quantum Snapshots in Classical Memory - arXiv:2504.14459v1.
+\bibitem{arxiv_2504_21250} Capturing Quantum Snapshots from a Single Copy via Mid-Circuit Measurement and Dynamic Circuit - arXiv:2504.21250v1.
+\bibitem{royalsociety_light} Neural networks with quantum states of light - Royal Society Publishing.
+\bibitem{openaire_oscillator} Quantum Associative Memory with a Single Driven-Dissipative Nonlinear Oscillator - PRL 130, 190602.
+\bibitem{researchgate_oscillator} Quantum associative memory with a single driven-dissipative non-linear oscillator - ResearchGate.
+\bibitem{arxiv_1711_09079} Black Holes as Brains: Neural Networks with Quantum Critical States - arXiv:1711.09079v1.
+\bibitem{researchgate_fuzzy} Quantum learning for neural associative memories - ResearchGate.
+\bibitem{arxiv_1505_00774} Modelling Microtubules in the Brain as n-qudit Quantum Hopfield Network and Beyond - arXiv:1505.00774.
+\bibitem{arxiv_1906_08445} Associative memory on qutrits by means of quantum annealing - arXiv:1906.08445.
+\bibitem{pmc_qram} Quantum Random Access Memory for Dummies - PMC10490729.
+\bibitem{arxiv_2605_22922} Observation of associative-memory retrieval and spin-glass phases on a photonic quantum simulator - arXiv:2605.22922.
+\bibitem{dlr_vapor} A Warm Atomic Vapour Quantum Memory in the Context of Space Research - DLR.
+\end{thebibliography}
+
+\end{document}

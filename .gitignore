@@ -1,8 +1,13 @@
 # Python files
 __pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 *.pyc
 *.pyo
 *.pyd
+.coverage
+htmlcov/
 
 # Virtual environments
 .venv/
@@ -21,12 +26,28 @@ ENV/
 
 # LaTeX compilation outputs (recursive)
 *.aux
+*.bbl
+*.bcf
+*.blg
 *.log
 *.out
 *.toc
 *.pdf
 *.synctex.gz
+*.synctex(busy)
 *.fls
 *.fdb_latexmk
 *.lof
 *.lot
+*.run.xml
+*.xdv
+_minted-*/
+
+# Generated binary numerical arrays
+*.npy
+*.npz
+
+# Operating-system clutter
+.DS_Store
+Thumbs.db
+desktop.ini

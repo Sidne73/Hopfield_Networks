@@ -1,0 +1,1492 @@
+\documentclass[aps,prx,twocolumn,superscriptaddress,longbibliography]{revtex4-2}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\graphicspath{{../experiments/multi_memory_quantum/figures/}
+               {../experiments/reviewer_primary_diagnostics/figures/}
+               {../experiments/generator_and_robustness_audit/figures/}
+               {../experiments/control_compatibility/figures/}
+               {../experiments/optimal_system_recovery/figures/}
+               {../experiments/classical_quantum_comparison/figures/}
+               {../experimental_feasibility/figures/}
+               {../theory/}}
+
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\Lind}{\mathcal{L}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\braket}[2]{\langle #1\vert #2\rangle}
+\newcommand{\proj}[1]{\lvert #1\rangle\!\langle #1\rvert}
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title{Finite-Time Label Preservation Without Quantum-Manifold Protection in
+a Four-Qubit Stabilizer-Assisted Hopfield Model}
+
+\author{\TODO{complete author name}}
+\affiliation{\TODO{institution and address}}
+
+\date{\today}
+
+\begin{abstract}
+Associative-label preservation and storage of unknown quantum information
+impose different channel requirements.  We demonstrate the distinction in an
+exactly simulated four-qubit stabilizer-assisted Hopfield toy model with two
+orthogonal cat labels, independent Markovian phase noise, and ideal
+$X^{\otimes4}$-parity measurement followed by fixed-$Z_1$ feedback.  At the
+declared endpoint $t\Gamma_{\rm ret}=8$, feedback raises noisy label retention
+from $0.591$ to $0.762$ and corrupted-cue fidelity from $0.546$ to $0.681$.
+The latter remains below the input cue fidelity $0.716$ and is therefore a
+positive control gain, not retrieval improvement over the cue.  The same
+controller does not protect the identity channel on the two-dimensional
+stored-state span.  For the isolated equal-rate phase channel on this actual
+$(N,M,d_L)=(4,2,2)$ model, we derive the exact terminal system-only recovery
+fidelity and separate it from an expanded $(4,4,4)$ channel diagnostic.  We
+also evaluate the noncommuting combined generator, timing convention,
+measurement and actuation ablations, leakage versus label mixing, and the
+logical process rather than relying on a single coherence magnitude.
+The finite primitive thermal model has one stationary state, so its labels are
+transient or metastable rather than asymptotic attractors.  The result is a
+scope-limited counterexample: high stored-label fidelity under ideal parity
+feedback does not certify preservation of quantum information across an
+associative manifold.  We make no claim of scalable capacity, quantum
+advantage, or hardware break-even.
+\end{abstract}
+
+\maketitle
+
+\section*{Popular Summary}
+
+An associative memory recognizes a corrupted input by guiding it toward the
+closest stored pattern. A quantum version should retain several such patterns
+without destroying superpositions of them. We show that these goals are not
+equivalent. In an exactly simulated four-qubit model, feedback improves the
+probability of retaining either of two stored patterns, yet exhaustive
+corrupted cues do not form a uniquely decoded associative basin and the
+controller does not slow the loss of their mutual quantum coherence.  The
+mechanism is simple: the controller detects that an error occurred but cannot
+identify its location, so its correction becomes an uncontrolled logical
+operation.  The results turn a common fidelity loophole into a design rule:
+future quantum associative memories must demonstrate both operational cue
+decoding and protection of the entire stored manifold, not only high fidelity
+for selected patterns.
+
+\section{Introduction}
+
+Hopfield's model encodes binary patterns as attractors of a collective energy
+landscape, thereby unifying storage and error-tolerant recall
+\cite{Hopfield1982,Amit1985}.  Quantum generalizations have explored open spin
+networks, multimode cavity QED, nonlinear oscillators, and general
+channel-based definitions of associative recall
+\cite{Rotondo2018,Fiorelli2020,Marsh2021,LabayMora2023,LabayMora2024,LabayMora2025}.
+These developments make a basic control question unavoidable.  A dissipative
+system can stabilize one target state, or even a low-energy subspace, without
+preserving which member of that subspace was stored.  Conversely, feedback
+can preserve a set of basis-state populations while recording or randomizing
+their relative phases.  Neither property alone certifies a quantum
+associative memory.
+
+The relevant tension is familiar from quantum error correction.  A syndrome
+must reveal the error while revealing no logical information
+\cite{Knill1997}.  In an associative memory, however, the logical subspace is
+also an attractor manifold, and the same dynamics must both contract
+corrupted cues and avoid mixing the stored labels.  Engineered dissipation and
+autonomous feedback have stabilized entanglement and logical subspaces in
+trapped ions, superconducting circuits, and bosonic systems
+\cite{Pastawski2011,Barreiro2011,Shankar2013,Riste2013,Liu2016,Reiter2017,
+Andersen2019,Gertler2021,Wang2022}.  Recent work has also connected metastable
+decoherence-free subspaces to error recovery \cite{Botzung2025}.  What remains
+insufficiently isolated is the compatibility of a \emph{single} controller
+with more than one associative memory and with coherence across their span.
+
+Here we make three scope-limited contributions. First, we operationally
+separate cue-to-label retrieval, finite-time label preservation, and
+identity-channel storage across a stored-state span. Second, we construct a
+minimal common four-qubit Hamiltonian storing two cat labels and test basins,
+leakage, label mixing, phase protection, timing, and feedback ablations in one
+exact open-system model. Third, we solve the isolated terminal recovery
+problem on the actual two-label span and use an expanded four-cat channel only
+as a separate diagnostic. The combined result is deliberately mixed: parity
+feedback can improve finite-time label scores, but it is not a quantum-memory
+recovery, and the primitive thermal bath ultimately erases the label even
+while keeping population in the low-energy manifold. A matched six-spin
+classical population embedding is retained as a reproducibility baseline in
+the Appendix, not as evidence against coherent control at large size.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{task-hierarchy.png}
+  \caption{\textbf{Three nested memory claims.} Associative-label recall asks
+  whether corrupted cues reach the correct label. Selected quantum-pattern
+  retention asks whether several nonclassical targets survive under one
+  controller. Identity-channel storage on $\M$ additionally requires
+  preservation of off-diagonal logical operators and entanglement with a
+  reference. The present parity controller improves finite-time retention and
+  memory-manifold population, but it fails unique cue decoding and does not
+  preserve the identity channel on the stored-state span.}
+  \label{fig:task-hierarchy}
+\end{figure*}
+
+\section{Operational definition of memory-compatible control}
+
+Let $N$ denote the number of physical qubits, $M$ the number of operational
+memory labels, and $d_L=\dim\M$ the encoded dimension.  For $M$ orthonormal
+memory states,
+\begin{equation}
+  \M=\operatorname{span}\{\ket{\xi^1},\ldots,\ket{\xi^M}\},
+  \qquad
+  P_\M=\sum_{\mu=1}^{M}\proj{\xi^\mu}.
+  \label{eq:memory-manifold}
+\end{equation}
+A retrieval channel at time $t$ is denoted by $\Phi_t$.  We distinguish the
+following tests.
+
+\paragraph{Label retention.}
+For each intended memory,
+\begin{equation}
+  F_\mu(t)=\bra{\xi^\mu}\Phi_t(\proj{\xi^\mu})\ket{\xi^\mu}.
+  \label{eq:label-fidelity}
+\end{equation}
+For these orthogonal projectors, the memory-population matrix is
+\begin{equation}
+  Q_{\nu|\mu}(t)=
+  \bra{\xi^\nu}\Phi_t(\proj{\xi^\mu})\ket{\xi^\nu}
+  \label{eq:confusion}
+\end{equation}
+with an explicit outside outcome
+$Q_{\perp|\mu}=1-\sum_\nu Q_{\nu|\mu}$.  The enlarged stochastic matrix
+separates correct recall, wrong-memory transfer, and leakage.  Nonorthogonal
+memories would instead require a specified decoder POVM.
+
+\paragraph{Quantum-manifold retention.}
+For $\mu\ne\nu$, define the normalized coherence transfer
+\begin{equation}
+  \chi_{\mu\nu}(t)=
+  \frac{\bra{\xi^\mu}\Phi_t(
+    \ket{\xi^\mu}\!\bra{\xi^\nu})\ket{\xi^\nu}}
+       {\bra{\xi^\mu}
+    (\ket{\xi^\mu}\!\bra{\xi^\nu})\ket{\xi^\nu}}.
+  \label{eq:coherence-transfer}
+\end{equation}
+The scalar $\chi_{\mu\nu}$ is useful as a failure witness, but is not a
+complete certification metric because its magnitude can discard a coherent
+logical phase.  Complete certification instead requires the logical Choi
+matrix or entanglement fidelity after encoding half of a maximally entangled
+state into $\M$.  Testing only Eq.~\eqref{eq:label-fidelity} cannot determine
+either quantity.
+
+For an error set $\{E_a\}$, exact recovery of every state in $\M$ is possible
+only if the Knill--Laflamme condition holds,
+\begin{equation}
+  P_\M E_a^\dagger E_b P_\M=c_{ab}P_\M.
+  \label{eq:KL}
+\end{equation}
+If the restriction instead has memory-dependent diagonal elements, a
+controller can fix every $\proj{\xi^\mu}$ and still apply an unknown logical
+phase.  We call a controller \emph{label compatible} when it approximately
+preserves all diagonal memory projectors and \emph{coherence compatible} when
+it additionally preserves every off-diagonal operator
+$\ket{\xi^\mu}\!\bra{\xi^\nu}$.
+
+To make “approximately” quantitative, let
+$V:\mathbb C^{d_L}\rightarrow\mathcal H_{\rm phys}$ be the encoding isometry
+and $P=VV^\dagger$.  We use the erasure-flagged logical channel
+
+\begin{align}
+ \widetilde\Lambda_t(\rho)
+ =&\;V^\dagger P\Phi_t(V\rho V^\dagger)PV\\
+ &+\Tr[(I-P)\Phi_t(V\rho V^\dagger)]
+ \proj{\perp}.
+ \label{eq:flagged-channel}
+\end{align}
+
+The first term is the subnormalized decoded code block and the second records
+leakage as an orthogonal erasure.  Define
+
+\begin{equation}
+ \epsilon_{\rm label}(t)
+ =\max_\mu[1-Q_{\mu|\mu}(t)]
+\end{equation}
+
+and, with $\iota$ the ideal erasure-free inclusion,
+
+\begin{equation}
+ \epsilon_\diamond(t)
+ =\frac12\|\widetilde\Lambda_t-\iota\|_\diamond.
+\end{equation}
+
+A future approximate-compatibility claim must declare, before examining the
+data, tolerances $\varepsilon_{\rm cl}$ and $\varepsilon_{\rm q}$ and a
+time/noise domain on which
+$\epsilon_{\rm label}\le\varepsilon_{\rm cl}$ and
+$\epsilon_\diamond\le\varepsilon_{\rm q}$.  We do not certify such a region
+for the present controller; the process diagnostics below instead show a
+large failure of logical $X/Y$ preservation.
+
+This definition also distinguishes storage from recall.  An associative
+protocol must improve a prespecified score for corrupted cues, not merely
+retain a state initialized at an attractor.  For a corruption ensemble
+$q(x|\mu)$ and cue states $\rho_{x|\mu}$, we use
+\begin{equation}
+  P_{\rm rec}(t)=\frac{1}{M}\sum_{\mu,x}q(x|\mu)
+  \bra{\xi^\mu}\Phi_t(\rho_{x|\mu})\ket{\xi^\mu}.
+  \label{eq:recall-score}
+\end{equation}
+The evaluation time must be declared because a finite retrieval window may
+precede asymptotic label mixing.
+
+\section{A four-qubit stabilizer-assisted Hopfield model}
+\label{sec:model}
+
+\subsection{Stored patterns and Hebbian couplings}
+
+We use four qubits and store the complement-paired cats
+\begin{align}
+  \ket{C_A}&=\frac{\ket{0000}+\ket{1111}}{\sqrt{2}},
+  &
+  \ket{C_B}&=\frac{\ket{0011}+\ket{1100}}{\sqrt{2}}.
+  \label{eq:cats}
+\end{align}
+Under $0\mapsto+1$ and $1\mapsto-1$, representatives of the two complement
+pairs are
+$\bm\xi^A=(1,1,1,1)$ and $\bm\xi^B=(1,1,-1,-1)$.  The Hebbian matrix
+\begin{equation}
+  J_{ij}=\frac{1}{4}\sum_{\mu=A,B}\xi_i^\mu\xi_j^\mu,
+  \qquad J_{ii}=0,
+  \label{eq:hebb}
+\end{equation}
+has nonzero bonds only within pairs $(1,2)$ and $(3,4)$.  To expose which
+piece supplies coherent cats, we write
+\begin{equation}
+  H(\lambda)=H_{\rm Hebb}+\lambda H_{\rm stab}
+  =-(Z_1Z_2+Z_3Z_4)-\lambda X_1X_2X_3X_4.
+  \label{eq:Hmemory}
+\end{equation}
+The primary model has $\lambda=1$.  The Hebbian part supplies four classical
+low-energy strings; the stabilizer term selects their coherent plus-cat
+combinations.  This is why we call the full construction stabilizer assisted
+rather than a purely Hebbian quantum memory.
+Both states in Eq.~\eqref{eq:cats} have energy $-3$.  Exact diagonalization
+gives a twofold ground degeneracy and a gap $\Delta=2$ in the chosen units.
+Thus both labels live in one physical device and experience the same bath and
+controller.  This removes target-dependent Hamiltonian selection, while
+remaining a specially structured two-memory stabilizer construction.
+
+\subsection{Retrieval bath and phase noise}
+
+We model engineered ground-space thermalization with energy-resolved
+single-qubit couplings.  This is a phenomenological full-secular Davies
+construction: the weak-coupling, Born--Markov, stationary-bath, and full
+secular approximations are assumptions, and no microscopic device spectral
+density is derived.  For
+$S_i\in\{X_i,Y_i,Z_i\}$ and eigenprojectors $\Pi_\epsilon$ of
+$H(1)$, define the final-minus-initial energy component
+\begin{equation}
+  S_i(\Delta)=
+  \sum_{\epsilon_f-\epsilon_i=\Delta}
+  \Pi_{\epsilon_f} S_i\Pi_{\epsilon_i}.
+  \label{eq:bohr-components}
+\end{equation}
+The engineered Davies generator is
+\begin{equation}
+  \Lind_{\rm ret}(\rho)=
+  -i[H(1),\rho]
+  +
+  \sum_{i,S,\Delta}G_S(\Delta)
+  \left[S_i(\Delta)\rho S_i^\dagger(\Delta)
+  -\frac{1}{2}\{S_i^\dagger(\Delta)S_i(\Delta),\rho\}\right],
+  \label{eq:davies}
+\end{equation}
+with the bounded heat-bath rate
+
+\begin{equation}
+ G_S(\Delta)=\frac{\Gamma_S}{1+e^{\beta\Delta}},
+ \qquad
+ \frac{G_S(+\Delta)}{G_S(-\Delta)}=e^{-\beta\Delta}.
+ \label{eq:heat-bath-rate}
+\end{equation}
+
+We use $\Gamma_X=\Gamma_Y=\Gamma_Z\equiv\Gamma_{\rm ret}=1$,
+$G_S(0)=\Gamma_S/2$, and $\beta=4$.  The exact spectrum is
+$(-3,-1,+1,+3)$ with degeneracies $(2,6,6,2)$, so the implemented Bohr set is
+$\{-4,-2,0,2,4\}$.  Removing zero-norm components leaves 28 jumps: eight
+$X$, twelve $Y$, and eight $Z$.  The full matrices and a worked $Z_1$,
+$\Delta=+2$ component are archived in machine-readable form.
+
+Independent Markovian phase noise is
+\begin{equation}
+  \Lind_\phi(\rho)=\kappa_\phi\sum_{i=1}^{4}
+  (Z_i\rho Z_i-\rho),
+  \qquad \kappa_\phi=0.12\Gamma_{\rm ret}.
+  \label{eq:dephasing}
+\end{equation}
+Times in the primary model are quoted as $t\Gamma_{\rm ret}$.
+
+Numerically,
+
+\begin{equation}
+ \|\Lind_{\rm ret}(\rho_\beta)\|_F=6.89\times10^{-16},
+\end{equation}
+
+and the Liouvillian nullity is one at absolute tolerances $10^{-8}$ through
+$10^{-12}$.  This supports a unique stationary Gibbs state within the declared
+finite model; it is not a microscopic proof of primitivity for an experimental
+bath.
+
+The common thermal generator intentionally exposes an important limitation.
+It has the Gibbs state as its unique stationary state.  At the chosen
+temperature, the equilibrium population in $\M$ is $0.998994$, but the
+population is shared equally between $A$ and $B$: the per-memory fidelity is
+$0.499497$.  Cooling into the correct manifold is not the same as retaining
+the label.
+
+The retrieval and phase generators overlap and do not commute.  Their
+superoperator commutator has Frobenius norm $21.5441$ and spectral norm
+$5.75742$ in the chosen units.  All primary trajectories use the exact
+combined propagator
+$\exp[(\Lind_{\rm ret}+\Lind_\phi)\tau]$, not operator splitting.  At
+$\tau\Gamma_{\rm ret}=0.25$, Lie and Strang products have representative-state
+trace-distance errors $0.04929$ and $0.01091$, respectively; at
+$\tau\Gamma_{\rm ret}=0.0625$ these fall to $0.00477$ and $0.000318$.  These
+checks quantify why the isolated cadence theorem below cannot be used as a
+theorem for the full model.
+
+\subsection{Hamiltonian and bath-sector audits}
+
+At $\lambda=0$, the Hebbian Hamiltonian still guides classical target-label
+population to a peak $0.850710$, but the cat fidelity never exceeds its input
+value $0.716434$ and falls to $0.422487$ at
+$t\Gamma_{\rm ret}=8$.  At $\lambda=1$, the peak cat fidelity is $0.850328$.
+The stabilizer term therefore supplies coherent-cat selection while the
+Hebbian bonds supply the paired classical energy landscape.
+
+The retrieval bath is also decomposed into $X$, $Y$, and $Z$ coupling sectors.
+Without the independent external dephasing channel, $X$-only retrieval reaches
+peak target-label and cat fidelities $0.850710$ and $0.850710$; the full
+$X/Y/Z$ bath gives $0.850638$ and $0.850328$.  Thus the population-retrieval
+effect does not require silently counting local $Z$ bath components as the
+external phase-noise correction.  A separate $\Gamma_Y/\Gamma_X$ and
+$\Gamma_Z/\Gamma_X$ sweep with external $\kappa_\phi$ shows that these sectors
+can change cat fidelity and label mixing substantially, so all three rates are
+reported rather than collapsed into an unspecified bath constant.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{lambda-and-sector-audit.png}
+  \caption{\textbf{Stabilizer-strength and bath-sector audits.}  The Hebbian
+  term supports classical target-label motion at $\lambda=0$, while the global
+  stabilizer is required to select the plus-cat coherence.  The right panel
+  separates $X$, $Y$, and $Z$ retrieval-bath sectors.}
+  \label{fig:lambda-sector}
+\end{figure*}
+
+\subsection{Parity feedback}
+
+Every desired memory is a $+1$ eigenstate of
+\begin{equation}
+  S_X=X_1X_2X_3X_4.
+\end{equation}
+At intervals $\tau$, we measure $S_X$.  An odd number of phase flips gives
+outcome $-1$.  The ideal feedback map is
+\begin{equation}
+  \R_{\rm par}(\rho)=P_+\rho P_++Z_1P_-\rho P_-Z_1,
+  \qquad P_\pm=\frac{I\pm S_X}{2}.
+  \label{eq:parity-feedback}
+\end{equation}
+The map is label blind: it never receives $A$ or $B$.  It is nevertheless
+unable to locate the dephased qubit.  For the selected two-memory code,
+$Z_1Z_j$ can act nontrivially on the logical label, so an apparently corrected
+physical parity can hide a logical phase.
+
+\section{Exact finite-size results}
+\label{sec:results}
+
+We vectorize the $16\times16$ density matrix and exponentiate the exact
+Liouvillian.  Feedback is applied as the completely positive trace-preserving
+map in Eq.~\eqref{eq:parity-feedback}; no stochastic sampling is used.
+Physicality checks bound the trace error below $1.2\times10^{-14}$ and the
+most negative eigenvalue below $1.3\times10^{-16}$ in the reported runs.
+
+\subsection{Retention, corrupted cues, and the absence of a decoded basin}
+
+Figures~\ref{fig:two-memory-retention} and \ref{fig:two-memory-recall} show
+retention from an exact memory and target population from an independent
+bit-flip-corrupted cue mixture with probability $p_X=0.08$ per qubit.
+Symmetry makes the $A$ and $B$ curves equal, but both were simulated
+independently and the full memory-population matrices, including leakage, were
+recorded.  A target-population curve alone is not yet a decoded associative
+basin; the exhaustive test below supplies that distinction.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.94\textwidth]{two-memory-retention.png}
+  \caption{\textbf{Finite-time label retention in the two-memory model.}
+  Exact deterministic four-qubit trajectories for $(N,M,d_L)=(4,2,2)$.
+  The no-phase-noise reference retains the engineered retrieval bath; noisy
+  curves add Eq.~\eqref{eq:dephasing}; feedback curves apply an instantaneous,
+  error-free $XXXX$ measurement and conditional $Z_1$ every
+  $\tau\Gamma_{\rm ret}=0.25$. Feedback-boundary points are post-correction values.}
+  \label{fig:two-memory-retention}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.94\textwidth]{two-memory-recall.png}
+  \caption{\textbf{Finite-time corrupted-cue target population.} The cue is the
+  independent-$X$ mixture with $p_X=0.08$ applied to either stored cat. The
+  Hamiltonian, bath, noise, and ideal feedback assumptions match
+  Fig.~\ref{fig:two-memory-retention}. Fixed-time comparisons use
+  $t\Gamma_{\rm ret}=8$.  Because the controlled endpoint remains below the
+  input cue, it is a control-gain diagnostic rather than recall improvement.}
+  \label{fig:two-memory-recall}
+\end{figure*}
+
+At $t\Gamma_{\rm ret}=8$, the uncontrolled noisy retention fidelity is $0.590832$ and
+the controlled value is $0.761838$.  The corresponding time averages are
+$0.724985$ and $0.838382$.  Feedback also reduces final leakage from
+$0.121810$ to $0.027490$, although wrong-memory population remains $0.210671$.
+For the corrupted-cue mixture, the input target fidelity is $0.716434$. At the
+common readout time $t\Gamma_{\rm ret}=8$, feedback changes the noisy value
+from $0.546160$ to $0.680707$.  Thus
+
+\begin{equation}
+ \Delta_{\rm control}=+0.134547,
+ \qquad
+ \Delta_{\rm retrieval}=-0.035727.
+\end{equation}
+
+The result is positive noise-control gain but negative retrieval gain relative
+to the cue.  The later decay occurs because the thermal bath continues to mix
+the degenerate ground labels.
+
+We next enumerate every one of the $16$ physical $X$-error subsets for each
+target, group them by exact radius $r=0,\ldots,4$, and evaluate a standardized
+$t\Gamma_{\rm ret}=1$ readout.  This time was chosen after the earlier timing
+study as one relaxation-time diagnostic; it is not presented as an
+independent preregistration.  A radius belongs to the operational basin only
+if every cue is decoded uniquely and control improves both the passive output
+and the input score.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{exact_basin_and_gains.png}
+  \caption{\textbf{Exhaustive cue test.} Mean target population and control
+  versus retrieval gains at the standardized $t\Gamma_{\rm ret}=1$ readout.
+  All $16$ physical $X$-error subsets per target are included.  Positive
+  target-population gain does not imply unique label decoding.}
+  \label{fig:exact-basin}
+\end{figure*}
+
+No nonzero radius passes this criterion.  At $r=1$, the controlled decoder row
+for either intended label is
+
+\begin{equation}
+ (Q_{A|\mu},Q_{B|\mu},Q_{\perp|\mu})
+ =(0.459892,0.459892,0.080215),
+\end{equation}
+
+so the output is an exact $A/B$ tie and its label mutual information is zero.
+Relative to passive evolution, control changes target, wrong-label, and
+outside probabilities by $(+0.051858,+0.051858,-0.103716)$.  The apparent
+target gain is therefore paired with an equal wrong-label gain and arises from
+memory-manifold repopulation rather than associative discrimination.
+At $r=2$, the wrong label is more probable than the target.  The present model
+therefore demonstrates finite-time retention and memory-manifold
+repopulation, not an operational associative basin.
+
+The four-way noise ablation in Fig.~\ref{fig:four-way-ablation} isolates controller
+backaction. At $t\Gamma_{\rm ret}=8$, feedback changes clean retention by only
+$+0.001211$ and clean corrupted-cue target population by $+0.000921$, whereas
+its noisy gains are $+0.171007$ and $+0.134546$. The corresponding
+difference-in-differences is $+0.169795$ for retention and $+0.133626$ for the
+cue target-population diagnostic. These fixed endpoints
+are sampled immediately after the 32nd ideal correction.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{four-way-control-ablation.png}
+  \caption{\textbf{Four-way controller-backaction ablation.} One fixed model
+  and timing convention compares no phase noise/no feedback, no phase noise
+  with feedback, phase noise/no feedback, and phase noise with feedback for
+  both stored labels and both tasks. Feedback has negligible clean-model
+  backaction at the declared endpoint but a positive finite-time effect in the
+  noisy model. Dashed controlled boundary samples are post-correction values;
+  the operations are instantaneous and error free.}
+  \label{fig:four-way-ablation}
+\end{figure*}
+
+These values establish a finite-time label benefit, not asymptotic memory.
+We diagonalize both the retrieval-only and retrieval-plus-phase-noise
+$256\times256$ Liouvillians.  Each has one stationary eigenvalue within
+$10^{-9}$.  For retrieval only, the label-bearing eigenvalue is
+$-0.001789017429\Gamma_{\rm ret}$, giving
+$\tau\Gamma_{\rm ret}=558.966$ and normalized label-operator overlap
+$0.999999975$.  This validates the numerical value of the earlier exponential
+fit, but nearby slow modes prevent us from treating it as a sharply isolated
+metastable hierarchy.  With independent phase noise, the leading
+target-bearing eigenvalue is $-0.1425220963\Gamma_{\rm ret}$, giving
+$\tau\Gamma_{\rm ret}=7.01646$ and normalized label overlap $0.997128099$.
+Both signals are decaying transients rather than stationary label attractors.
+
+\subsection{Coherence between stored memories}
+
+Initialize
+\begin{equation}
+  \ket{+_L}=\frac{\ket{C_A}+\ket{C_B}}{\sqrt2}
+\end{equation}
+and track
+\begin{equation}
+  \mathcal C_{AB}(t)=
+  2\left|\bra{C_A}\rho(t)\ket{C_B}\right|.
+  \label{eq:logical-coherence}
+\end{equation}
+For the local dephasing channel, the relevant off-diagonal strings differ on
+two physical sites, giving
+\begin{equation}
+  \frac{\mathcal C_{AB}(t)}{\mathcal C_{AB}(0)}
+  =e^{-4\kappa_\phi t}.
+  \label{eq:coherence-law}
+\end{equation}
+At $t\Gamma_{\rm ret}=8$, Eq.~\eqref{eq:coherence-law} gives $0.021494$ for the isolated
+phase channel and the full simulation gives $0.021182$.  Parity feedback
+leaves the latter value unchanged.  By contrast, the no-phase-noise reference
+retains coherence $0.98550$ and superposition fidelity $0.99225$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{inter-memory-coherence.png}
+  \caption{\textbf{Label fidelity does not certify a quantum memory.}  For the
+  single input $\ket{+_L}$, the plotted quantity is the magnitude
+  $2|\bra{C_A}\rho\ket{C_B}|$; it discards coherent logical phase errors and is
+  therefore a failure diagnostic, not a complete channel certificate.  Ideal
+  parity feedback improves individual-label populations but does not change
+  this magnitude.  Solid curves are exact simulations; the exponential is the
+  isolated-noise analytic law.}
+  \label{fig:coherence}
+\end{figure}
+
+Increasing the correction cadence reinforces the distinction.  Reducing
+$\tau\Gamma_{\rm ret}$ from $1$ to $0.0625$ raises final individual-memory fidelity from
+$0.66569$ to $0.89647$, yet the final inter-memory coherence stays $0.02118$.
+The parity record detects an error class too coarse to preserve the logical
+phase.
+
+\subsection{Full encoded process, leakage, and timing}
+\label{sec:primary-process}
+
+We encode half of
+
+\begin{equation}
+ \ket{\Phi_2}=\frac{\ket{0_R C_A}+\ket{1_R C_B}}{\sqrt2}
+\end{equation}
+
+and propagate the system through the complete Hamiltonian, retrieval bath,
+phase noise, and feedback protocol.  The decoded code block is trace
+decreasing because leakage is retained as an erasure.  If $s$ is the
+maximally mixed logical input's code-survival probability, its unconditioned
+average state fidelity is
+
+\begin{equation}
+ F_{\rm avg}^{\rm uncond}=\frac{2F_e+s}{3},
+ \label{eq:leaky-average-fidelity}
+\end{equation}
+
+not $(2F_e+1)/3$, which applies only to a trace-preserving logical qubit
+channel.
+
+At $t\Gamma_{\rm ret}=8$, feedback changes
+
+\begin{align}
+ F_e &: 0.305971\longrightarrow0.391474,\\
+ s &: 0.878190\longrightarrow0.972510,\\
+ F_{\rm avg}^{\rm uncond} &: 0.496710\longrightarrow0.585153.
+\end{align}
+
+The gain is real but highly anisotropic.  In $(I,X,Y,Z)$ order, the passive
+code-block Pauli-transfer diagonal is
+$(0.878190,0.021182,0.021037,0.303474)$, whereas the controlled diagonal is
+$(0.972510,0.021182,0.021037,0.551167)$.  Control improves survival and the
+logical-$Z$ component but leaves logical-$X/Y$ coherence essentially
+unchanged.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{encoded_process_ptm.png}
+  \caption{\textbf{Complete primary-model logical process at
+  $t\Gamma_{\rm ret}=8$.}  The displayed matrices are subnormalized code
+  blocks; missing trace is an explicit erasure.  Feedback raises process
+  fidelity mainly through survival and logical-$Z$ retention, while the
+  logical $X/Y$ components remain near $0.02$.}
+  \label{fig:primary-process}
+\end{figure*}
+
+The complex coherence at the final controlled boundary is
+
+\begin{equation}
+ \chi_{AB}=0.01059093352+2.32\times10^{-21}i,
+\end{equation}
+
+and the coherence conditional on the surviving two-label population is
+$\chi_{AB}^{\rm cond}=\chi_{AB}/\sqrt{p_Ap_B}
+=0.0217806+4.78\times10^{-21}i$.  The negligible imaginary part is a consequence of the real
+symmetric model, not of taking an absolute value in the analysis.
+
+To separate measurement backaction from actuation, we compare passive
+evolution, nonselective $XXXX$ measurement only, syndrome-conditioned
+correction, and a syndrome-independent stochastic $Z_1$ sham with the same
+mean actuation frequency $0.0597223$ per cycle.  Measurement only equals
+passive evolution numerically.  Conditional correction gives target retention
+$0.761838$ and leakage $0.027490$, while the sham gives $0.491237$ and
+$0.195372$.  The benefit therefore requires correlation between syndrome and
+actuation; it is not reproduced by projection alone or by the same marginal
+number of $Z_1$ pulses.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{control_ablations.png}
+  \caption{\textbf{Measurement, correction, and sham ablations.}
+  Nonselective parity measurement alone is indistinguishable from passive
+  evolution in this model.  Syndrome-conditioned correction suppresses
+  leakage, while an equally frequent syndrome-independent sham is
+  detrimental.}
+  \label{fig:measurement-actuation}
+\end{figure*}
+
+Finally, the old endpoint was sampled immediately after correction.  At the
+last cycle, retention immediately before correction, immediately after it,
+and averaged over the cycle is $0.716652$, $0.761838$, and $0.737315$,
+respectively.  A uniformly random final-cycle readout gives
+$0.738129\pm0.001235$ for the finite sample used to visualize phase
+sensitivity.  The post-correction endpoint therefore overstates an
+unsynchronized readout by about $0.0237$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{phase_resolved_readout.png}
+  \caption{\textbf{Correction-phase sensitivity.}  Pre-correction,
+  post-correction, cycle-averaged, and random-phase readout conventions are
+  shown separately.  Ideal instantaneous control remains an explicit model
+  assumption.}
+  \label{fig:phase-resolved}
+\end{figure*}
+
+\subsection{Isolated recovery theorem on the actual two-label space}
+\label{sec:two-label-theorem}
+
+The two cats in Eq.~\eqref{eq:cats} span a $[[4,1,2]]$ code with stabilizers
+$XXXX$, $Z_1Z_2$, and $Z_3Z_4$.  This is the primary
+$(N,M,d_L)=(4,2,2)$ model; it must be distinguished from the expanded
+four-cat $[[4,2,2]]$ diagnostic below.  A convenient logical phase is
+
+\begin{equation}
+  Z_L=Z_1Z_3\big|_{\M}
+  =\proj{C_A}-\proj{C_B}.
+\end{equation}
+
+For the isolated equal-rate phase channel, one site has error probability
+
+\begin{equation}
+ q=\frac{1-e^{-2\kappa_\phi t}}{2}.
+\end{equation}
+
+After $XXXX$-parity measurement and fixed-$Z_1$ correction, the logical phase
+is wrong exactly when the parity of errors on sites $3$ and $4$ is odd.  Its
+probability is therefore
+
+\begin{equation}
+ r=2q(1-q)=\frac{1-e^{-4\kappa_\phi t}}{2},
+\end{equation}
+
+and the recovered logical channel is
+
+\begin{equation}
+ \Lambda_{2,t}(\rho_L)=(1-r)\rho_L+rZ_L\rho_LZ_L.
+ \label{eq:two-label-channel}
+\end{equation}
+
+Resolving the output into even and odd $XXXX$ syndromes gives logical-class
+weights $(1-r)^2,r^2$ in the even sector and $r(1-r),r(1-r)$ in the odd
+sector.  The maximum-class bound used again in
+Sec.~\ref{sec:expanded-terminal-proof} then gives, for every terminal
+state-independent system-only CPTP recovery,
+
+\begin{equation}
+ \boxed{F_{e,2}^{\rm terminal,opt}=1-r
+ =\frac{1+e^{-4\kappa_\phi t}}{2}.}
+ \label{eq:two-label-optimum}
+\end{equation}
+
+Fixed-$Z_1$ parity recovery attains the bound.  At
+$\kappa_\phi/\Gamma_{\rm ret}=0.12$ and $t\Gamma_{\rm ret}=8$,
+
+\begin{equation}
+ F_{e,2}^{\rm terminal,opt}=0.5107468007,
+ \qquad
+ F_{{\rm avg},2}=0.6738312004.
+\end{equation}
+
+This theorem concerns terminal recovery after the declared isolated Pauli
+channel.  It does not bound the simultaneous noncommuting evolution generated
+by $\Lind_{\rm ret}+\Lind_\phi$ and does not optimize over arbitrary adaptive
+interleaved controls.
+
+Cadence invariance within the isolated model follows pathwise.  For an error
+subset $E$, define
+
+\begin{equation}
+ f(E)=Z_1^{|E|\bmod2}Z_E.
+\end{equation}
+
+Then, up to an irrelevant phase,
+
+\begin{equation}
+ f(E_2)f(E_1)=f(E_1\triangle E_2).
+ \label{eq:cadence-identity}
+\end{equation}
+
+Thus repeated identical ideal recovery equals one recovery on the accumulated
+random-$Z$ subset.  Equation~\eqref{eq:cadence-identity} need not survive
+$X/Y$ transitions, non-Pauli noise, latency, imperfect or unequal recoveries,
+or intervening dynamics that does not commute with the residual logical
+channel.
+
+\section{Exact channel diagnosis with four stored cats}
+\label{sec:channel}
+
+To isolate the controller from the retrieval bath, we next enumerate the
+exact finite-time Pauli channel on four orthogonal plus cats
+\begin{equation}
+  \ket{C_x^+}=\frac{\ket{x}+\ket{\bar x}}{\sqrt2},
+  \quad x\in\{0000,0011,0101,0110\}.
+  \label{eq:four-cats}
+\end{equation}
+For one site over a correction interval $\tau$,
+\begin{equation}
+  \E_\tau(\rho)=(1-q_\phi)\rho+q_\phi Z\rho Z,
+  \qquad q_\phi=\frac{1-e^{-2\kappa_\phi\tau}}{2}.
+  \label{eq:pauli-channel}
+\end{equation}
+The four-site channel is a mixture over all $16$ phase-error subsets.  We
+compare no correction, parity-only recovery, and an environment-record oracle
+that is supplied the complete simulated error subset and applies its inverse.
+
+At the correction instants parity recovery returns every individual plus cat
+exactly, so its mean label fidelity is $1$.  It does not recover an arbitrary
+state in their span.  At $t\Gamma_{\rm ret}=8$, an equal superposition of the four
+memories has fidelity $0.141178$ without recovery, $0.266120$ with parity-only
+recovery, and $1$ with the environment-record oracle.  The off-diagonal pairwise coherence is
+approximately $0.02$ even though every diagonal is $1$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.62\textwidth]{memory-compatibility-fidelities.png}
+  \caption{\textbf{Selected-state fidelity is not a channel certificate.}
+  Exact correction of individual stored cats does not imply correction of
+  their equal superposition.  The external-record curve assumes the explicit
+  dilation in Eq.~\eqref{eq:oracle-dilation} and a perfectly measured
+  orthogonal branch record; it is not a system-only recovery or a
+  representation-independent property of the reduced Lindbladian.}
+  \label{fig:channel-diagnosis}
+\end{figure*}
+
+The channel experiment is not a claim that the oracle is a more detailed
+system syndrome.  We define its chosen dilation explicitly as
+
+\begin{equation}
+ W\ket\psi
+ =\sum_E\sqrt{p_E}\,Z_E\ket\psi\ket E_{\rm env}.
+ \label{eq:oracle-dilation}
+\end{equation}
+
+Unit reversal assumes that the states $\ket E_{\rm env}$ are orthogonal and
+physically measurable.  Kraus representations and dilations are not unique,
+so this is only a dilation-dependent benchmark.  The four cats span the
+$[[4,2,2]]$ code stabilized by
+$XXXX$ and $ZZZZ$.  All $Z_i$ errors share the same syndrome subspace, and
+$Z_iZ_j$ is a nontrivial logical operation for $i\ne j$.  Therefore no
+post-noise recovery on the data system, even with a freshly initialized
+ancilla, can exactly correct this error set on an arbitrary logical state.
+The upper curve is physical only if a bath monitor records the error branch
+as it occurs.  Alternatively, one must add redundancy or use a degenerate code
+on which errors sharing a syndrome act identically.  Equation~\eqref{eq:KL}
+states the actual requirement.
+
+\subsection{Expanded four-cat terminal-recovery diagnostic}
+\label{sec:expanded-terminal-proof}
+
+For equal independent dephasing, the symmetry is strong enough to solve the
+recovery optimization analytically.  Let
+\begin{align}
+ a_0&=(1-q_\phi)^4+q_\phi^4,\\
+ a_1&=q_\phi(1-q_\phi)^3+q_\phi^3(1-q_\phi),\\
+ a_2&=2q_\phi^2(1-q_\phi)^2,
+\end{align}
+so $a_0+4a_1+3a_2=1$.  In the even syndrome, the identity logical class has
+probability $a_0$ and three nontrivial logical-$Z$ classes have probability
+$a_2$ each.  In the odd syndrome, all four logical classes tie at $a_1$.
+
+For an arbitrary conditional recovery with logical Kraus operators $B_{s,k}$
+and orthogonal logical Paulis $Q_\ell$, Bessel's inequality and trace
+preservation give the syndrome-wise bound
+\begin{equation}
+ F_{e,s}=\frac{1}{d_L^2}\sum_{k,\ell}a_{s,\ell}
+ \left|\Tr(B_{s,k}Q_\ell)\right|^2
+ \leq \max_\ell a_{s,\ell}.
+ \label{eq:maximum-class}
+\end{equation}
+For $0\le q_\phi\le1/2$, $a_0-a_2=(1-2q_\phi)^2\ge0$.  Summing the even and
+odd maxima yields
+\begin{equation}
+ F_e^{\rm system,opt}\le a_0+a_1.
+\end{equation}
+The fixed-$Z_1$ parity recovery selects exactly those two maximum-likelihood
+classes and attains the bound.  Hence
+\begin{equation}
+ \boxed{F_e^{\rm system,opt}=F_e^{\rm parity+fixed\ }Z_1=a_0+a_1.}
+ \label{eq:optimal-recovery}
+\end{equation}
+This is a terminal state-independent CPTP optimum for the stated symmetric
+phase channel, not merely an optimum within Pauli or unitary recoveries. It is
+not an optimum over arbitrary time-interleaved causal controls.
+
+At one reference cycle $\tau\Gamma_{\rm ret}=0.25$, no recovery has
+$F_e=0.888519$, while parity and the system-only optimum coincide at
+$0.915190$; their Haar-averaged logical fidelity is $0.932152$.  At
+$t\Gamma_{\rm ret}=8$, the corresponding entanglement fidelities are $0.141178$ without
+recovery and $0.266120$ with parity/optimal recovery; the recovered average
+logical fidelity is $0.412896$.  The external-record oracle remains at one.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{recovery-performance.png}
+  \caption{\textbf{Process-level recovery comparison on the four-cat
+  $[[4,2,2]]$ space.} Entanglement fidelity (left) and Haar-averaged logical
+  fidelity (right) compare no recovery, fixed-$Z_1$ parity feedback, the exact
+  terminally optimal state-independent system-only recovery, and the
+  environment-record oracle. The parity and optimal curves coincide. The
+  oracle is supplied an unraveling-dependent external phase-error branch and
+  is not a recovery on the reduced system state.}
+  \label{fig:optimal-recovery}
+\end{figure*}
+
+Repeating optimal parity recovery from one to 128 equally spaced cycles at
+fixed total time $t\Gamma_{\rm ret}=8$ changes $F_e$ by less than
+$7.2\times10^{-15}$.  Faster ideal correction removes physical leakage at
+every boundary, but it cannot remove the residual logical dephasing created
+by unresolved error classes.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{cadence-invariance.png}
+  \caption{\textbf{Cadence invariance of the logical obstruction.} At fixed
+  total storage time, the optimal system-only entanglement fidelity is
+  independent of the number of ideal recovery cycles to numerical precision;
+  the external-record oracle remains an information-theoretic upper bound.}
+  \label{fig:cadence-invariance}
+\end{figure}
+
+As a secondary nondegenerate code-space packing illustration, if all
+phase-error subsets of weight at most $w$ occupy orthogonal syndrome
+subspaces, then
+\begin{equation}
+  d_L\sum_{j=0}^{w}{N\choose j}\leq 2^N.
+  \label{eq:packing}
+\end{equation}
+For $N=4$, $d_L=4$, and $w=1$, the left side is $20>16$.  Thus exact
+nondegenerate single-phase-error correction and four stored quantum labels
+cannot coexist in four physical qubits.  This is a resource bound, not a
+no-go theorem for degenerate or subsystem constructions. More precisely,
+Eq.~\eqref{eq:packing} constrains only nondegenerate exact correction of all
+declared phase-error subsets through weight $w$; it is not an associative
+capacity bound.
+
+\section{Experimental route and falsifiable tests}
+
+The minimal ingredients are a four-body $X$-parity check, two Ising bonds,
+local noise characterization, and fast feedback or ancilla reset.  Multiqubit
+parity measurements and measurement-based feedback have been demonstrated in
+superconducting circuits \cite{Riste2013,Huai2024}, while autonomous
+stabilization and dissipative correction have been realized in circuit QED
+and trapped ions \cite{Shankar2013,Liu2016,Barreiro2011,Reiter2017,Gertler2021}.
+Programmable stabilizer pumping and autonomous correction provide routes to
+replace the ideal map by native gates and lossy ancillas
+\cite{Kapit2016,Li2024AQEC,Li2024Programmable}.
+These demonstrations establish that the primitives exist; they do not
+establish break-even feasibility of the complete protocol modeled here.
+
+A conservative first test uses four data transmons and one reusable syndrome
+transmon.  The two $ZZ$ interactions can be native or compiled, and the
+commuting $XXXX$ term can be implemented as a parity-map/ancilla-phase/unmap
+gadget or replaced by stroboscopic stabilizer pumping.  Weight-four parity
+measurements have been demonstrated on five-transmon layouts
+\cite{Takita2016,Huai2024}; the latter work reports approximately $89.5\%$
+$X$-parity fidelity in $436$ ns. Tunable-coupler gates provide $60$ ns CZ and
+$30$ ns iSWAP-scale primitives in another device \cite{Sung2021}, while fast
+readout and dynamic-circuit studies provide separate $140$ ns readout and
+roughly $0.5$--$1\,\mu\mathrm{s}$ feedback-latency anchors
+\cite{Chen2023,Gupta2024,Andersen2019}. These values come from different
+processors and are stress-test anchors, not a jointly demonstrated operating
+point.
+
+The former cross-platform latency/fidelity heatmap is removed from the central
+evidence because it is not a valid break-even model.  A device prediction must
+specify an equal-wall-clock cycle channel containing parity mapping,
+measurement, reset, latency, amplitude damping, dephasing, leakage, assignment
+and reset errors, correlated faults, and ancilla backaction.  It must compare
+against an idle control of the same duration and propagate parameter
+uncertainty.  The current study does not perform that device-level analysis.
+
+A decisive near-term experiment should not merely stabilize $\ket{C_A}$.
+It should prepare, under one fixed pulse sequence,
+\begin{equation}
+  \ket{C_A},\qquad \ket{C_B},\qquad
+  \frac{\ket{C_A}+e^{i\varphi}\ket{C_B}}{\sqrt2},
+  \label{eq:experimental-inputs}
+\end{equation}
+inject controlled $Z_i$ errors, and report both the $2\times2$ label-population
+matrix and an interference observable such as logical $X$.  The present model
+predicts a directly falsifiable outcome: parity feedback improves the first
+two diagonal fidelities but does not improve the Ramsey contrast of the third
+state.  A redundant error-correcting encoding should improve both; a
+location-resolved bath monitor could do so only if its physical record is
+efficient enough.
+
+For a PRX-level experimental claim, the following controls are essential:
+\begin{enumerate}
+  \item use a single memory-independent Hamiltonian and controller for every
+  input in Eq.~\eqref{eq:experimental-inputs};
+  \item interleave no-noise, noisy-uncontrolled, and noisy-controlled shots;
+  \item match wall-clock duration and include measurement, reset, latency, and
+  ancilla-induced dephasing;
+  \item blind the analysis to the stored label and report the worst label in
+  addition to the mean;
+  \item compare parity-only and richer syndromes at equal cycle time or equal
+  integrated control power;
+  \item quantify whether improvement persists beyond break-even, after the
+  controller's own errors are included.
+\end{enumerate}
+
+\section{Discussion}
+
+\subsection{What is established}
+
+Within the exact finite-dimensional models, three conclusions are robust.
+First, one common stabilizer-assisted Hamiltonian supports two complement-cat
+labels and finite-time memory-manifold repopulation, but the exhaustive cue
+test reveals no nonzero uniquely decoded basin.  Second, label-blind parity
+feedback can improve retention of both initialized labels simultaneously and
+reduce leakage.  Third, the same feedback does not preserve the identity
+channel on their span.  The isolated channel construction demonstrates the
+third point independently of the retrieval-bath approximation.
+
+The long-time calculation adds a separate warning: a bath that highly
+populates a degenerate memory manifold can erase the stored label inside that
+manifold.  Retrieval requires metastability or symmetry-resolved basins, not
+only a favorable equilibrium population.  Work on metastable recovery and
+dissipative quantum memories suggests tools for engineering such separation
+\cite{Pastawski2011,Botzung2025,Shtanko2025}.
+
+\subsection{What is not established}
+
+The data do not establish scalable capacity, self-correction, a quantum
+advantage, or experimental break-even.  Four-qubit parity feedback is ideal,
+instantaneous, and error free.  The Davies bath is phenomenological, the
+patterns are structured rather than random, and the common Hamiltonian has
+only two stored cats.  The classical comparison has $N=6$ and is intentionally
+constructed to coincide with the quantum population dynamics at zero drive.
+These constraints are strengths for mechanism identification but limitations
+for universality.
+
+The most important next theoretical step is to co-design the attractor
+manifold and the correctable error algebra.  For nondegenerate exact
+phase-error codes, enlarging the logical memory space tightens the packing
+illustration in Eq.~\eqref{eq:packing}; we have not derived an associative
+capacity--protection law.
+Promising routes include subsystem encodings in which phase errors are
+degenerate on the logical memory, bosonic manifolds with engineered
+two-photon dissipation, concatenated stabilizer blocks with Hopfield couplings
+between logical qubits, and metastable Liouvillians whose slow modes encode
+labels while fast modes repair local damage.
+
+\subsection{Outlook and decisive remaining tests}
+
+A high-impact extension should demonstrate a finite region, rather than a
+single tuned point, satisfying all of
+\begin{equation}
+  \Delta F_{\rm worst}>0,
+  \quad \Delta F_{\rm ent}>0,
+  \quad \Delta t_{\rm life}>0,
+  \quad \text{and}\quad \text{break-even after overhead}.
+  \label{eq:publication-gate}
+\end{equation}
+Here $F_{\rm worst}=\min_\mu F_\mu$, $F_{\rm ent}$ is entanglement fidelity on
+$\M$, and $t_{\rm life}$ is a threshold-defined lifetime.  The required
+program is: (i) optimize a code-compatible recovery rather than a target
+state; (ii) sweep noise strength, feedback latency, measurement error, ancilla
+loss, and disorder; (iii) scale both qubit number $N$ and classical pattern
+count $p$;
+(iv) benchmark classical and quantum protocols under an explicit resource
+model; and (v) implement the smallest experiment that measures both diagonal
+and off-diagonal logical observables.
+
+\section{Conclusion}
+
+Quantum control of an associative memory is not equivalent to stabilizing one
+quantum state.  The controller must be compatible with every stored label and,
+if the device is claimed as a quantum memory, with every superposition in the
+memory manifold.  Our minimal model makes the distinction quantitative while
+also exposing a stronger limitation: it has finite-time retention and
+manifold repopulation but no nonzero uniquely decoded cue basin.  Parity
+feedback reduces leakage from initialized labels, yet its coarse syndrome
+leaves logical $X/Y$ information unprotected.  On the actual two-label
+isolated phase channel, fixed-$Z_1$ recovery attains the exact terminal
+system-only optimum; the lower four-cat optimum belongs only to an expanded
+diagnostic.  An orthogonal environment record can reverse the selected
+random-unitary dilation, but is not a representation-independent property of
+the reduced bath.  These four-qubit results do not establish a scalable
+associative architecture, quantum advantage, or hardware break-even.
+The resulting target is concrete: build retrieval and recovery from one
+logical architecture so that the controller learns enough about the physical
+error but nothing about the memory label.  That memory-compatibility criterion provides both a
+design principle and a stringent experimental test for quantum associative
+memories.
+
+\section*{Data Availability}
+
+All source code, exact numerical outputs, figure-generation scripts, and
+didactic derivation logs underlying this draft are included in the accompanying
+repository under \texttt{in\_depth\_investigations}. A permanent archival DOI
+and immutable software-environment record will be added before submission.
+
+\section*{Author Contributions}
+
+\TODO{List contributions using the CRediT taxonomy after the author list is
+finalized.}
+
+\begin{acknowledgments}
+\TODO{Funding, collaborators, and computational resources.}
+\end{acknowledgments}
+
+\appendix
+
+\section{Derivation of the shared Hamiltonian}
+
+For the two Ising representatives, Eq.~\eqref{eq:hebb} gives
+\begin{equation}
+  J=\frac14
+  \begin{pmatrix}
+  0&2&0&0\\
+  2&0&0&0\\
+  0&0&0&2\\
+  0&0&2&0
+  \end{pmatrix}.
+\end{equation}
+Up to an overall scale and the convention for counting $i<j$, this gives
+$-(Z_1Z_2+Z_3Z_4)$.  Its ground space contains four computational strings:
+$0000$, $1111$, $0011$, and $1100$.  The global operator
+$S_X=X_1X_2X_3X_4$ exchanges the strings in each complement pair.  Adding
+$-S_X$ selects the plus cats in Eq.~\eqref{eq:cats} and lifts the minus cats by
+two energy units.  Since the Ising bonds commute with $S_X$, the complete
+spectrum follows from simultaneous stabilizer eigenvalues.  The ground energy
+is $-3$ and the first excited energy is $-1$.
+
+\section{Davies spectrum, rates, and an explicit component}
+
+For $\lambda=1$, the exact algebraic spectrum is
+
+\begin{table}[h]
+\caption{Spectrum of $H(1)$.}
+\begin{ruledtabular}
+\begin{tabular}{cc}
+Energy $\epsilon$ & Degeneracy\\
+\hline
+$-3$ & 2\\
+$-1$ & 6\\
+$+1$ & 6\\
+$+3$ & 2
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+The nonzero local coupling sectors and heat-bath rates at $\beta=4$ and
+$\Gamma_S=1$ are
+
+\begin{table}[h]
+\caption{Frequency-resolved bath components.}
+\begin{ruledtabular}
+\begin{tabular}{ccc}
+Axis & $\Delta$ & $G_S(\Delta)$\\
+\hline
+$X$ & $-2,+2$ & $0.999664650,0.000335350$\\
+$Y$ & $-4,0,+4$ & $0.999999887,0.5,1.12535\times10^{-7}$\\
+$Z$ & $-2,+2$ & $0.999664650,0.000335350$
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+For an explicit representation, define
+
+\begin{equation}
+ \ket{C_x^\pm}=\frac{\ket x\pm\ket{\bar x}}{\sqrt2}
+\end{equation}
+
+for the eight representatives $x$ whose first bit is zero.  Since $Z_1$
+maps each plus cat to its minus partner two energy units higher,
+
+\begin{equation}
+ Z_1(\Delta=+2)=
+ \sum_{x:x_1=0}\ket{C_x^-}\!\bra{C_x^+}.
+\end{equation}
+
+The actual Lindblad jump is
+$\sqrt{G_Z(+2)}Z_1(+2)$, with
+$\sqrt{G_Z(+2)}=0.0183126$.  In the computational basis its nonzero entries
+are $\pm0.00915628$; the complete $16\times16$ matrix and transition list are
+archived as CSV/NPZ files.
+
+\section{Why parity feedback fails on inter-memory coherence}
+
+After one phase error $Z_j$, the parity is negative.  The fixed recovery
+$Z_1$ produces the residual operator $Z_1Z_j$.  For $j=1$ this is identity,
+but for $j\ne1$ it can distinguish the memory label.  For example,
+\begin{align}
+ Z_1Z_2\ket{C_A}&=+\ket{C_A}, &
+ Z_1Z_2\ket{C_B}&=+\ket{C_B},\\
+ Z_1Z_3\ket{C_A}&=+\ket{C_A}, &
+ Z_1Z_3\ket{C_B}&=-\ket{C_B}.
+\end{align}
+The last line is a logical $Z$ on the encoded label.  Averaging over an unknown
+error location therefore leaves the populations of $A$ and $B$ unchanged but
+dephases their superposition.  This is exactly the memory dependence forbidden
+by Eq.~\eqref{eq:KL}.
+
+\section{Finite-time dephasing channel}
+
+For one qubit,
+\begin{equation}
+  \dot\rho=\kappa_\phi(Z\rho Z-\rho).
+\end{equation}
+Diagonal entries are stationary and off-diagonal entries obey
+$\dot\rho_{01}=-2\kappa_\phi\rho_{01}$.  Hence
+\begin{equation}
+  \rho_{01}(t)=e^{-2\kappa_\phi t}\rho_{01}(0),
+\end{equation}
+which is equivalent to Eq.~\eqref{eq:pauli-channel}.  For $N$ independent
+sites,
+\begin{equation}
+  \E_t^{\otimes N}(\rho)=
+  \sum_{S\subseteq\{1,\ldots,N\}}
+  q_\phi^{|S|}(1-q_\phi)^{N-|S|}Z_S\rho Z_S,
+\end{equation}
+where $Z_S=\prod_{i\in S}Z_i$.  This expression is used directly in the
+four-memory channel experiment.
+
+\section{Terminal-recovery maximum-class proof}
+\label{app:maximum-class}
+
+This Appendix records the reductions behind the terminal system-only recovery
+bound.  Let an encoded random-Pauli channel have orthogonal syndrome isometries
+$W_s$ and logical Paulis $Q_\ell$,
+
+\begin{equation}
+ \mathcal N\circ\mathcal V(\rho)
+ =\sum_{s,\ell}a_{s\ell}
+ W_sQ_\ell\rho Q_\ell^\dagger W_s^\dagger.
+ \label{eq:syndrome-channel}
+\end{equation}
+
+First, the output of Eq.~\eqref{eq:syndrome-channel} is already block diagonal
+in $s$.  Precomposing any recovery with syndrome pinching therefore leaves the
+composite channel unchanged.  Second, let $P=VV^\dagger$ be the code
+projector.  Replacing recovery output outside the code by a fixed code state,
+
+\begin{equation}
+ \mathcal R_C(\sigma)=P\mathcal R(\sigma)P
+ +\Tr[(I-P)\mathcal R(\sigma)]\tau_C,
+\end{equation}
+
+is CPTP and cannot reduce overlap with the encoded maximally entangled target.
+Thus a terminal optimum may be chosen syndrome-resolved and code valued.
+
+For each syndrome, define the normalized logical channel
+
+\begin{equation}
+ \mathcal B_s(\rho)
+ =V^\dagger\mathcal R_C(W_s\rho W_s^\dagger)V.
+\end{equation}
+
+If $B_{s,k}$ are its Kraus operators, trace preservation gives
+
+\begin{equation}
+ \sum_kB_{s,k}^\dagger B_{s,k}=I_{d_L}.
+ \label{eq:logical-tp}
+\end{equation}
+
+The syndrome contribution to entanglement fidelity is
+
+\begin{equation}
+ F_{e,s}=\frac{1}{d_L^2}\sum_{k,\ell}a_{s\ell}
+ |\Tr(B_{s,k}Q_\ell)|^2.
+\end{equation}
+
+Extend the error classes to a complete logical Pauli basis.  Parseval's
+identity for that Hilbert--Schmidt basis, followed by
+Eq.~\eqref{eq:logical-tp}, gives
+
+\begin{align}
+ F_{e,s}
+ &\le \frac{a_{s,\max}}{d_L^2}
+ \sum_{k,\ell}|\Tr(B_{s,k}Q_\ell)|^2\\
+ &\le a_{s,\max}.
+\end{align}
+
+Hence
+
+\begin{equation}
+ F_e\le\sum_sa_{s,\max}.
+ \label{eq:maximum-class-bound}
+\end{equation}
+
+Selecting the maximum-likelihood logical class in each syndrome attains the
+bound for both isolated channels used here.  Equation~\eqref{eq:maximum-class-bound}
+is a terminal-channel statement.  It does not cover a quantum comb of
+interleaved interventions.
+
+\section{State-dependent and approximate label--coherence optimization}
+
+Optimizing one known state without label constraints is trivial: the
+replacement channel
+
+\begin{equation}
+ \mathcal T_+(\rho)=\proj{+_L}\Tr\rho
+\end{equation}
+
+has unit fidelity on $\ket{+_L}$ but stores no unknown information.  If a
+logical qubit channel fixes both pure label projectors exactly, every Kraus
+operator is diagonal in that label basis.  Its off-diagonal action is then
+$\ket0\!\bra1\mapsto c\ket0\!\bra1$, and
+
+\begin{equation}
+ F_+=F_e=\frac{1+\operatorname{Re}c}{2}.
+\end{equation}
+
+Equation~\eqref{eq:two-label-optimum} therefore proves that parity recovery is
+also optimal for the selected superposition under exact preservation of both
+labels.  With approximate label preservation, the appropriate Pareto problem
+is
+
+\begin{align}
+ \text{maximize}\quad &F_+(\mathcal R),\\
+ \text{subject to}\quad
+ &J_{\mathcal R}\succeq0,
+ \quad\Tr_{\rm out}J_{\mathcal R}=I,\\
+ &F_{\rm label}^{\rm worst}(\mathcal R)\ge f.
+\end{align}
+
+We formulate but do not numerically solve the full intermediate frontier.
+Mixing parity recovery with replacement gives a constructive achievable
+segment between the exact-label endpoint and unit known-state fidelity; it is
+not asserted to be the entire frontier.
+
+\section{Recovery robustness and model-consistency audits}
+
+\subsection{Unequal, correlated, and coherent phase perturbations}
+
+The equal-rate optimum is symmetry dependent.  We compare fixed-$Z_1$
+recovery with a finite maximum-likelihood choice over the eight odd physical
+Paulis for unequal local rates, one correlated $Z_iZ_j$ jump, and coherent
+local $Z$ drift.  In a right-pair-dominant example, the 32-cycle entanglement
+fidelity rises from $0.501144$ for fixed $Z_1$ to $0.663140$ for the
+maximum-likelihood choice.  In symmetric noise they coincide at $0.510747$.
+An undetected logical correlation is not repaired by changing the odd-syndrome
+representative.  These finite examples show that the fixed-site optimum is
+not robust to arbitrary rate asymmetry.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.94\textwidth]{recovery-robustness.png}
+  \caption{\textbf{Finite recovery robustness audit.} Fixed-$Z_1$ parity
+  recovery is compared with maximum likelihood over odd Pauli corrections for
+  declared asymmetric, correlated, and coherent-drift scenarios.  No general
+  recovery SDP or disorder ensemble is claimed.}
+  \label{fig:recovery-robustness}
+\end{figure*}
+
+We did not solve the full recovery SDP requested for a disorder ensemble.
+Accordingly, this audit partially addresses robustness and does not claim a
+global channel optimum outside the symmetric theorem.
+
+\subsection{Logical splitting and sector-preserving cooling}
+
+Adding $\delta Z_L$ to a primitive detailed-balance model biases one of the
+two degenerate labels rather than preserving an unknown label.  For the
+chosen initial $A$ label and local $X/Y/Z$ bath at a long diagnostic time,
+increasing the tested splitting from $0$ to $0.1$ lowers the retained label
+contrast from $0.4888$ to $0.2274$ because the sign favors the opposite
+equilibrium label.  This is a bias trade-off, not protection.
+
+A separately constructed $Z_L$-sector-preserving two-body cooling bath retains
+correct-minus-wrong contrast $0.999665$ for either initialized label.  For
+$p_X=0.08$ corrupted cues of both labels, however, correct-label population
+rises only from $0.716434$ to $0.727268$; wrong-label population is $0.021668$
+and total cat-manifold population is $0.748684$.  Exact $Z_L$ preservation also
+prevents repair of cue components that changed $Z_L$.  The control therefore
+shows that primitive thermal label mixing is avoidable by model design while
+exposing a preservation--contraction trade-off.  It is not a completed
+associative architecture.
+
+\subsection{Controlled-Hamiltonian Davies rebuild}
+
+For completeness, we rebuilt the full-secular generator from
+
+\begin{equation}
+ H(\Omega)=H(1)-\Omega\sum_iX_i
+\end{equation}
+
+at every tested $\Omega$.  At $\Omega=0.001$, the jumps frozen at $\Omega=0$
+have Gibbs residual $1.50\times10^{-3}$, whereas the rebuilt generator has
+residual $2.06\times10^{-14}$ and many more resolved components because the
+degeneracies split.  The two conventions already give distinguishable
+finite-time results near zero.  Although nonzero fields do not improve the
+selected target-population objective in this structured four-qubit audit, we
+draw no conclusion about other pattern sets, temperatures, times, barrier
+geometries, or large-$N$ tunneling.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.94\textwidth]{transverse-generator-consistency.png}
+  \caption{\textbf{Frozen versus rebuilt Davies generators.}  A transverse
+  control changes eigenoperators, Bohr sectors, and the Gibbs stationary
+  state.  The former fixed-jump scan is therefore not thermodynamically
+  consistent away from $\Omega=0$.}
+  \label{fig:transverse-consistency}
+\end{figure*}
+
+\section{Matched population dynamics}
+
+This ancillary six-spin construction is kept in the Appendix as a
+reproducibility identity, not as evidence for quantum advantage or against
+coherent control.  The seed patterns are
+
+\begin{equation}
+ \xi^A=(1,1,1,1,1,1),
+ \qquad
+ \xi^B=(1,1,1,-1,-1,-1),
+\end{equation}
+
+and global inversion gives the ordered operational list
+$(\xi^A,\xi^B,-\xi^A,-\xi^B)$.  With
+
+\begin{equation}
+ J_{ij}=\frac1{6}\sum_{\mu=A,B}\xi_i^\mu\xi_j^\mu,
+ \qquad J_{ii}=0,
+\end{equation}
+
+the full coupling matrix is
+
+\begin{equation}
+ J=\frac13
+ \begin{pmatrix}
+ 0&1&1&0&0&0\\
+ 1&0&1&0&0&0\\
+ 1&1&0&0&0&0\\
+ 0&0&0&0&1&1\\
+ 0&0&0&1&0&1\\
+ 0&0&0&1&1&0
+ \end{pmatrix},
+\end{equation}
+
+and $E(s)=-s^{\mathsf T}Js/2$.  The heat-bath rate is
+
+\begin{equation}
+ w_i(s)=\frac{\Gamma_{\rm G}}{1+e^{\beta\Delta E_i(s)}},
+ \label{eq:glauber}
+\end{equation}
+
+with $\beta=3$, $\Gamma_{\rm G}=1$, and $t\Gamma_{\rm G}=4$.  The matched
+quantum population jump is
+
+\begin{equation}
+ L_i=\sum_s\sqrt{w_i(s)}\ket{s^{(i)}}\!\bra{s}.
+ \label{eq:matched-jump}
+\end{equation}
+
+Let $p_s=\bra{s}\rho\ket{s}$.  Substitution of the jumps in
+Eq.~\eqref{eq:matched-jump} into the Lindblad equation yields
+\begin{equation}
+  \dot p_s=
+  \sum_i\left[w_i(s^{(i)})p_{s^{(i)}}-w_i(s)p_s\right],
+\end{equation}
+which is the classical master equation for single-spin Glauber updates.
+The maximum population discrepancy between the classical and quantum
+transition matrices is $4.4\times10^{-16}$.  Decoded-label success at radii
+$r=0,1,2$ is $0.880307$, $0.606186$, and $0.383279$.  The decoder is
+
+\begin{equation}
+ \widehat\mu(s)=\arg\min_\mu d_H(s,\xi^\mu).
+\end{equation}
+
+Fractional credit, ties-as-failure, and deterministic lowest-index rules give
+identical curves because every one of the 64 measured strings has a unique
+nearest operational label in this dataset.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{matched-recall-by-radius.png}
+  \caption{\textbf{Appendix classical-population identity.}  At $\Omega=0$,
+  the quantum computational-basis populations are constructed to equal the
+  classical Glauber chain.  This is an implementation identity rather than a
+  resource-matched quantum advantage benchmark.}
+  \label{fig:matched-populations}
+\end{figure*}
+
+Adding a Hamiltonian transverse field $H_X=-\Omega\sum_iX_i$ couples
+populations to coherences and breaks the exact equality.  The scan in
+the original draft used the same jumps constructed at $\Omega=0$.  It was
+therefore an algorithmic fixed-bath perturbation, not a thermodynamically
+consistent Davies model of the controlled Hamiltonian, and is not used as
+central evidence in the revision.
+
+\section{Numerical parameters and reproducibility}
+
+Table~\ref{tab:parameters} collects the principal parameters.  All raw
+trajectories, memory-population matrices, sweep data, plotting scripts, and unit tests
+are distributed with this draft.
+
+\begin{table*}[t]
+\caption{Declared parameters and time conventions for each result group.}
+\label{tab:parameters}
+\begin{ruledtabular}
+\begin{tabular}{lcccccc}
+Result group & $(N,M,d_L)$ & $\beta$ & Bath rates & $\kappa_\phi$ & Time & Control/cue\\
+\hline
+Retention/cue trajectories & $(4,2,2)$ & 4 & $\Gamma_{X,Y,Z}=1$ & $0.12$ & $t\Gamma_{\rm ret}\le8$ & $\tau\Gamma_{\rm ret}=0.25$, $p_X=0.08$\\
+Exhaustive cue basin & $(4,2,2)$ & 4 & $\Gamma_{X,Y,Z}=1$ & $0.12$ & $t\Gamma_{\rm ret}=1$ & all exact $X$ radii\\
+Full encoded process & $(4,2,2)$ & 4 & $\Gamma_{X,Y,Z}=1$ & $0.12$ & $t\Gamma_{\rm ret}=8$ & $\tau\Gamma_{\rm ret}=0.25$\\
+Isolated recovery theorems & $(4,2,2)$/$ (4,4,4)$ & -- & none & $0.12$ & $t\Gamma_{\rm ret}\le8$ & ideal terminal parity\\
+$\lambda$/sector audit & $(4,2,2)$ & 4 & displayed $\Gamma_{X,Y,Z}$ & $0$ or $0.12$ & $t\Gamma_X\le8$ & $p_X=0.08$\\
+Classical appendix identity & $(6,4,4)$ & 3 & $\Gamma_{\rm G}=1$ & -- & $t\Gamma_{\rm G}=4$ & exact radii $0,\ldots,6$\\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+The primary scripts are
+\texttt{experiments/reviewer\_primary\_diagnostics/run\_diagnostics.py},
+\texttt{experiments/generator\_and\_robustness\_audit/run\_audit.py}, and
+\texttt{peer\_review\_revision/theory\_corrections/verify\_two\_memory\_theorem.py}.
+Each directory contains a didactic Markdown derivation and machine-readable
+CSV or JSON outputs.  Tests include ground-space verification, channel
+trace-preservation and positivity, label symmetry, exact classical--quantum
+matching at zero drive, and analytic dephasing identities.
+
+\bibliography{../literature/references}
+
+\end{document}

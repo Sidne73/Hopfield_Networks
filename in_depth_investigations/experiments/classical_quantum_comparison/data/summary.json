@@ -1,0 +1,31 @@
+{
+  "n_spins": 6,
+  "n_operational_memories": 4,
+  "beta": 3.0,
+  "attempt_rate": 1.0,
+  "retrieval_time": 4.0,
+  "dephasing_rate": 0.05,
+  "omega_scan": [
+    0.0,
+    0.05,
+    0.1,
+    0.2,
+    0.35,
+    0.5
+  ],
+  "best_omega": 0.0,
+  "classical_label_recall_r0": 0.8803065543413056,
+  "classical_label_recall_r1": 0.6061862836258166,
+  "classical_label_recall_r2": 0.3832789949748292,
+  "quantum_best_label_recall_r0": 0.8803065543413058,
+  "quantum_best_label_recall_r1": 0.6061862836258167,
+  "quantum_best_label_recall_r2": 0.3832789949748292,
+  "classical_uncorrupted_label_mixing": 0.11969344565869433,
+  "displayed_nonzero_omega": 0.2,
+  "nonzero_control_uncorrupted_label_mixing": 0.2903384293957044,
+  "matched_zero_control_max_population_error": 4.440892098500626e-16,
+  "minimum_target_distance": 3,
+  "correctable_radius": 1,
+  "parity_feedback_cycle_time": 0.25,
+  "phase_error_sites_preserving_inter_memory_coherence": 3
+}

@@ -1,0 +1,362 @@
+{
+  "settings": {
+    "beta": 4.0,
+    "engineered_rate": 1.0,
+    "ising_scale": 2.0,
+    "coherence_strength": 1.0,
+    "dephasing_rate": 0.12,
+    "total_time": 8.0,
+    "cycle_time": 0.25,
+    "points_per_cycle": 5,
+    "bit_flip_probability": 0.08
+  },
+  "timing_convention": {
+    "primary_time_t_gamma": 8.0,
+    "same_time_grid_for_all_conditions": true,
+    "feedback_cycle_tau_gamma": 0.25,
+    "controlled_boundary_samples": "immediately after the ideal parity-feedback map",
+    "uncontrolled_boundary_samples": "ordinary continuous-time samples"
+  },
+  "conditions": {
+    "no_phase_no_feedback": "No phase noise, no feedback",
+    "no_phase_with_feedback": "No phase noise + feedback",
+    "phase_no_feedback": "Phase noise, no feedback",
+    "phase_with_feedback": "Phase noise + feedback"
+  },
+  "per_memory": {
+    "retention": {
+      "A": {
+        "no_phase_no_feedback": {
+          "initial_fidelity": 0.9999999999999997,
+          "final_fidelity": 0.9923185681615302,
+          "time_average_fidelity": 0.9958885865507783,
+          "maximum_fidelity": 0.9999999999999997,
+          "time_of_maximum": 0.0,
+          "final_wrong_memory_population": 0.0066757187916705275,
+          "final_outside_memory_population": 0.0010057130467993058,
+          "physicality_errors": [
+            4.440948769166928e-15,
+            5.700752278857375e-16,
+            0.0
+          ]
+        },
+        "no_phase_with_feedback": {
+          "initial_fidelity": 0.9999999999999997,
+          "final_fidelity": 0.9935300653639602,
+          "time_average_fidelity": 0.9965328143056564,
+          "maximum_fidelity": 0.9999999999999997,
+          "time_of_maximum": 0.0,
+          "final_wrong_memory_population": 0.00591205693304249,
+          "final_outside_memory_population": 0.0005578777029973114,
+          "physicality_errors": [
+            4.884981308421598e-15,
+            5.521589402498264e-16,
+            1.2592038426546002e-16
+          ]
+        },
+        "phase_no_feedback": {
+          "initial_fidelity": 0.9999999999999997,
+          "final_fidelity": 0.5908316897878867,
+          "time_average_fidelity": 0.7249853696161668,
+          "maximum_fidelity": 0.9999999999999997,
+          "time_of_maximum": 0.0,
+          "final_wrong_memory_population": 0.2873580052493348,
+          "final_outside_memory_population": 0.12181030496277856,
+          "physicality_errors": [
+            7.327501968738707e-15,
+            4.14613150970555e-16,
+            0.0
+          ]
+        },
+        "phase_with_feedback": {
+          "initial_fidelity": 0.9999999999999997,
+          "final_fidelity": 0.7618384860725719,
+          "time_average_fidelity": 0.838381912432093,
+          "maximum_fidelity": 0.9999999999999997,
+          "time_of_maximum": 0.0,
+          "final_wrong_memory_population": 0.21067144453834596,
+          "final_outside_memory_population": 0.02749006938908216,
+          "physicality_errors": [
+            9.325873406851315e-15,
+            3.177225210618919e-16,
+            1.246338311939465e-16
+          ]
+        }
+      },
+      "B": {
+        "no_phase_no_feedback": {
+          "initial_fidelity": 0.9999999999999997,
+          "final_fidelity": 0.9923185681615297,
+          "time_average_fidelity": 0.9958885865507779,
+          "maximum_fidelity": 0.9999999999999997,
+          "time_of_maximum": 0.0,
+          "final_wrong_memory_population": 0.006675718791670032,
+          "final_outside_memory_population": 0.001005713046800194,
+          "physicality_errors": [
+            3.552867534518392e-15,
+            6.597991911316422e-16,
+            0.0
+          ]
+        },
+        "no_phase_with_feedback": {
+          "initial_fidelity": 0.9999999999999997,
+          "final_fidelity": 0.9935300653639583,
+          "time_average_fidelity": 0.9965328143056555,
+          "maximum_fidelity": 0.9999999999999997,
+          "time_of_maximum": 0.0,
+          "final_wrong_memory_population": 0.005912056933042212,
+          "final_outside_memory_population": 0.0005578777029995319,
+          "physicality_errors": [
+            2.8865798671814967e-15,
+            3.944304239267123e-16,
+            1.8860851514355673e-16
+          ]
+        },
+        "phase_no_feedback": {
+          "initial_fidelity": 0.9999999999999997,
+          "final_fidelity": 0.5908316897878849,
+          "time_average_fidelity": 0.7249853696161657,
+          "maximum_fidelity": 0.9999999999999997,
+          "time_of_maximum": 0.0,
+          "final_wrong_memory_population": 0.2873580052493343,
+          "final_outside_memory_population": 0.12181030496278078,
+          "physicality_errors": [
+            4.884981564107455e-15,
+            2.6007900520903587e-16,
+            0.0
+          ]
+        },
+        "phase_with_feedback": {
+          "initial_fidelity": 0.9999999999999997,
+          "final_fidelity": 0.7618384860725681,
+          "time_average_fidelity": 0.8383819124320914,
+          "maximum_fidelity": 0.9999999999999997,
+          "time_of_maximum": 0.0,
+          "final_wrong_memory_population": 0.2106714445383457,
+          "final_outside_memory_population": 0.02749006938908627,
+          "physicality_errors": [
+            5.10702591327572e-15,
+            2.4183965209800557e-16,
+            1.1888879508100452e-16
+          ]
+        }
+      }
+    },
+    "recall": {
+      "A": {
+        "no_phase_no_feedback": {
+          "initial_fidelity": 0.7164339199999998,
+          "final_fidelity": 0.8472319402010493,
+          "time_average_fidelity": 0.8420707624682569,
+          "maximum_fidelity": 0.8503287323961296,
+          "time_of_maximum": 2.6500000000000004,
+          "final_wrong_memory_population": 0.15176234568567848,
+          "final_outside_memory_population": 0.0010057141132722158,
+          "physicality_errors": [
+            2.220446729756497e-15,
+            3.2237790185991817e-16,
+            3.50495763318519e-17
+          ]
+        },
+        "no_phase_with_feedback": {
+          "initial_fidelity": 0.7164339199999998,
+          "final_fidelity": 0.8481526944968656,
+          "time_average_fidelity": 0.8435501055510148,
+          "maximum_fidelity": 0.8510231945120881,
+          "time_of_maximum": 2.25,
+          "final_wrong_memory_population": 0.15128942774800885,
+          "final_outside_memory_population": 0.0005578777551256131,
+          "physicality_errors": [
+            6.2172489396974505e-15,
+            3.9667932589737936e-16,
+            1.0633678179239315e-16
+          ]
+        },
+        "phase_no_feedback": {
+          "initial_fidelity": 0.7164339199999998,
+          "final_fidelity": 0.5461603633773863,
+          "time_average_fidelity": 0.6348651077980252,
+          "maximum_fidelity": 0.7267527200973916,
+          "time_of_maximum": 0.65,
+          "final_wrong_memory_population": 0.33202933156698305,
+          "final_outside_memory_population": 0.12181030505563073,
+          "physicality_errors": [
+            1.065814126872854e-14,
+            3.3721642492841895e-16,
+            3.50495763318519e-17
+          ]
+        },
+        "phase_with_feedback": {
+          "initial_fidelity": 0.7164339199999998,
+          "final_fidelity": 0.6807066975469606,
+          "time_average_fidelity": 0.7243630801914025,
+          "maximum_fidelity": 0.8065982942157577,
+          "time_of_maximum": 1.0,
+          "final_wrong_memory_population": 0.29180323304040895,
+          "final_outside_memory_population": 0.027490069412630547,
+          "physicality_errors": [
+            1.1102230248989e-14,
+            3.1694537527337033e-16,
+            1.2323168907769898e-16
+          ]
+        }
+      },
+      "B": {
+        "no_phase_no_feedback": {
+          "initial_fidelity": 0.7164339199999998,
+          "final_fidelity": 0.8472319402010484,
+          "time_average_fidelity": 0.8420707624682569,
+          "maximum_fidelity": 0.8503287323961297,
+          "time_of_maximum": 2.6500000000000004,
+          "final_wrong_memory_population": 0.15176234568567804,
+          "final_outside_memory_population": 0.001005714113273548,
+          "physicality_errors": [
+            1.3322691030521315e-15,
+            5.877040455696152e-16,
+            3.353384304106858e-17
+          ]
+        },
+        "no_phase_with_feedback": {
+          "initial_fidelity": 0.7164339199999998,
+          "final_fidelity": 0.848152694496865,
+          "time_average_fidelity": 0.8435501055510144,
+          "maximum_fidelity": 0.8510231945120874,
+          "time_of_maximum": 2.25,
+          "final_wrong_memory_population": 0.15128942774800863,
+          "final_outside_memory_population": 0.0005578777551262792,
+          "physicality_errors": [
+            5.3290705183676404e-15,
+            3.165347836351644e-16,
+            2.2344009891088874e-16
+          ]
+        },
+        "phase_no_feedback": {
+          "initial_fidelity": 0.7164339199999998,
+          "final_fidelity": 0.5461603633773827,
+          "time_average_fidelity": 0.6348651077980232,
+          "maximum_fidelity": 0.7267527200973914,
+          "time_of_maximum": 0.65,
+          "final_wrong_memory_population": 0.332029331566982,
+          "final_outside_memory_population": 0.12181030505563528,
+          "physicality_errors": [
+            5.7731617031194674e-15,
+            3.355994502566538e-16,
+            3.353384304106858e-17
+          ]
+        },
+        "phase_with_feedback": {
+          "initial_fidelity": 0.7164339199999998,
+          "final_fidelity": 0.680706697546957,
+          "time_average_fidelity": 0.7243630801914007,
+          "maximum_fidelity": 0.8065982942157572,
+          "time_of_maximum": 1.0,
+          "final_wrong_memory_population": 0.2918032330404094,
+          "final_outside_memory_population": 0.027490069412633655,
+          "physicality_errors": [
+            8.21565038478306e-15,
+            3.1502649289256446e-16,
+            1.1942093011803182e-16
+          ]
+        }
+      }
+    }
+  },
+  "mean_across_memories": {
+    "retention": {
+      "no_phase_no_feedback": {
+        "initial_fidelity": 0.9999999999999997,
+        "final_fidelity": 0.99231856816153,
+        "time_average_fidelity": 0.995888586550778,
+        "maximum_fidelity": 0.9999999999999997,
+        "time_of_maximum": 0.0,
+        "final_wrong_memory_population": 0.00667571879167028,
+        "final_outside_memory_population": 0.00100571304679975,
+        "label_spread_final_fidelity": 4.440892098500626e-16
+      },
+      "no_phase_with_feedback": {
+        "initial_fidelity": 0.9999999999999997,
+        "final_fidelity": 0.9935300653639592,
+        "time_average_fidelity": 0.996532814305656,
+        "maximum_fidelity": 0.9999999999999997,
+        "time_of_maximum": 0.0,
+        "final_wrong_memory_population": 0.005912056933042351,
+        "final_outside_memory_population": 0.0005578777029984217,
+        "label_spread_final_fidelity": 1.887379141862766e-15
+      },
+      "phase_no_feedback": {
+        "initial_fidelity": 0.9999999999999997,
+        "final_fidelity": 0.5908316897878858,
+        "time_average_fidelity": 0.7249853696161662,
+        "maximum_fidelity": 0.9999999999999997,
+        "time_of_maximum": 0.0,
+        "final_wrong_memory_population": 0.2873580052493345,
+        "final_outside_memory_population": 0.12181030496277967,
+        "label_spread_final_fidelity": 1.7763568394002505e-15
+      },
+      "phase_with_feedback": {
+        "initial_fidelity": 0.9999999999999997,
+        "final_fidelity": 0.76183848607257,
+        "time_average_fidelity": 0.8383819124320921,
+        "maximum_fidelity": 0.9999999999999997,
+        "time_of_maximum": 0.0,
+        "final_wrong_memory_population": 0.21067144453834583,
+        "final_outside_memory_population": 0.027490069389084215,
+        "label_spread_final_fidelity": 3.774758283725532e-15
+      }
+    },
+    "recall": {
+      "no_phase_no_feedback": {
+        "initial_fidelity": 0.7164339199999998,
+        "final_fidelity": 0.8472319402010489,
+        "time_average_fidelity": 0.8420707624682569,
+        "maximum_fidelity": 0.8503287323961297,
+        "time_of_maximum": 2.6500000000000004,
+        "final_wrong_memory_population": 0.15176234568567826,
+        "final_outside_memory_population": 0.001005714113272882,
+        "label_spread_final_fidelity": 8.881784197001252e-16
+      },
+      "no_phase_with_feedback": {
+        "initial_fidelity": 0.7164339199999998,
+        "final_fidelity": 0.8481526944968654,
+        "time_average_fidelity": 0.8435501055510146,
+        "maximum_fidelity": 0.8510231945120877,
+        "time_of_maximum": 2.25,
+        "final_wrong_memory_population": 0.15128942774800874,
+        "final_outside_memory_population": 0.0005578777551259462,
+        "label_spread_final_fidelity": 5.551115123125783e-16
+      },
+      "phase_no_feedback": {
+        "initial_fidelity": 0.7164339199999998,
+        "final_fidelity": 0.5461603633773845,
+        "time_average_fidelity": 0.6348651077980242,
+        "maximum_fidelity": 0.7267527200973916,
+        "time_of_maximum": 0.65,
+        "final_wrong_memory_population": 0.33202933156698256,
+        "final_outside_memory_population": 0.121810305055633,
+        "label_spread_final_fidelity": 3.552713678800501e-15
+      },
+      "phase_with_feedback": {
+        "initial_fidelity": 0.7164339199999998,
+        "final_fidelity": 0.6807066975469588,
+        "time_average_fidelity": 0.7243630801914016,
+        "maximum_fidelity": 0.8065982942157575,
+        "time_of_maximum": 1.0,
+        "final_wrong_memory_population": 0.29180323304040917,
+        "final_outside_memory_population": 0.0274900694126321,
+        "label_spread_final_fidelity": 3.552713678800501e-15
+      }
+    }
+  },
+  "factorial_effects": {
+    "retention": {
+      "clean_controller_backaction_final": 0.0012114972024291903,
+      "noisy_feedback_gain_final": 0.17100679628468418,
+      "noise_by_feedback_interaction_final": 0.169795299082255
+    },
+    "recall": {
+      "clean_controller_backaction_final": 0.000920754295816506,
+      "noisy_feedback_gain_final": 0.1345463341695743,
+      "noise_by_feedback_interaction_final": 0.13362557987375778
+    }
+  }
+}

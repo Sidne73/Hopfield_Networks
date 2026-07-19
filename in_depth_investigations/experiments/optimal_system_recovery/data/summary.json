@@ -1,0 +1,153 @@
+{
+  "model": {
+    "code": "[[4,2,2]]",
+    "logical_dimension": 4,
+    "cat_patterns": [
+      "0000",
+      "0011",
+      "0101",
+      "0110"
+    ],
+    "dephasing_rate": 0.12,
+    "reference_cycle": 0.25,
+    "total_time": 8.0,
+    "cvxpy_available": false,
+    "optimization_method": "exact stabilizer/logical-Pauli symmetry reduction with matching constructive lower and maximum-likelihood upper bounds"
+  },
+  "reference_cycle_result": {
+    "time": 0.25,
+    "phase_flip_probability": 0.02911773320787564,
+    "error_class_probabilities": {
+      "a0": 0.8885188101711875,
+      "a1_each": 0.026671517366680823,
+      "a2_each": 0.001598373454029797
+    },
+    "logical_probabilities_after_parity": [
+      0.9151903275378683,
+      0.02826989082071062,
+      0.02826989082071062,
+      0.02826989082071062
+    ],
+    "Fe": {
+      "no_recovery": 0.8885188101711875,
+      "parity_fixed_Z1": 0.9151903275378683,
+      "optimal_system_only": 0.9151903275378683,
+      "oracle_external_record": 1.0
+    },
+    "Favg": {
+      "no_recovery": 0.8894778342436054,
+      "parity_fixed_Z1": 0.9321522620302947,
+      "optimal_system_only": 0.9321522620302947,
+      "oracle_external_record": 1.0
+    },
+    "code_survival_no_recovery": 0.8933139305332769,
+    "diagnostics": {
+      "noise_tp_error": 8.881784197001252e-16,
+      "recovery_tp_error": 0.0,
+      "parity_entanglement_fidelity_direct": 0.915190327537868,
+      "parity_entanglement_fidelity_formula": 0.9151903275378683,
+      "optimality_gap": 3.3306690738754696e-16
+    },
+    "optimality_certificate": {
+      "system_only_upper_bound": 0.9151903275378683,
+      "constructive_fixed_Z1_lower_bound": 0.9151903275378683,
+      "gap": 0.0
+    }
+  },
+  "total_time_single_recovery_result": {
+    "time": 8.0,
+    "phase_flip_probability": 0.4266965189348249,
+    "error_class_probabilities": {
+      "a0": 0.1411779478711652,
+      "a1_each": 0.12494225313765234,
+      "a2_each": 0.11968434652607525
+    },
+    "logical_probabilities_after_parity": [
+      0.2661202010088175,
+      0.24462659966372757,
+      0.24462659966372757,
+      0.24462659966372757
+    ],
+    "Fe": {
+      "no_recovery": 0.1411779478711652,
+      "parity_fixed_Z1": 0.2661202010088175,
+      "optimal_system_only": 0.2661202010088175,
+      "oracle_external_record": 1.0
+    },
+    "Favg": {
+      "no_recovery": 0.21298855578681036,
+      "parity_fixed_Z1": 0.412896160807054,
+      "optimal_system_only": 0.412896160807054,
+      "oracle_external_record": 1.0
+    },
+    "code_survival_no_recovery": 0.500230987449391,
+    "diagnostics": {
+      "noise_tp_error": 8.881784197001252e-16,
+      "recovery_tp_error": 0.0,
+      "parity_entanglement_fidelity_direct": 0.26612020100881745,
+      "parity_entanglement_fidelity_formula": 0.2661202010088175,
+      "optimality_gap": 5.551115123125783e-17
+    },
+    "optimality_certificate": {
+      "system_only_upper_bound": 0.2661202010088175,
+      "constructive_fixed_Z1_lower_bound": 0.2661202010088175,
+      "gap": 0.0
+    }
+  },
+  "cadence": {
+    "cycle_counts": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "cycle_times": [
+      8.0,
+      4.0,
+      2.0,
+      1.0,
+      0.5,
+      0.25,
+      0.125,
+      0.0625
+    ],
+    "cumulative_Fe_optimal": [
+      0.2661202010088175,
+      0.2661202010088173,
+      0.2661202010088177,
+      0.26612020100881684,
+      0.26612020100881684,
+      0.26612020100881895,
+      0.266120201008821,
+      0.266120201008824
+    ],
+    "spread": 7.16093850883226e-15
+  },
+  "kl_residual": {
+    "nonzero_product_classes": [
+      "Z34",
+      "Z24",
+      "Z23",
+      "Z14",
+      "Z13",
+      "Z12"
+    ],
+    "zero_product_classes": [
+      "I",
+      "Z4",
+      "Z3",
+      "Z2",
+      "Z234",
+      "Z1",
+      "Z134",
+      "Z124",
+      "Z123",
+      "Z1234"
+    ],
+    "maximum_at_total_time": 0.24988450627530456
+  }
+}
