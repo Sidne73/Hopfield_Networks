@@ -1,0 +1,5 @@
+model,model_title,decrease,increase,peak_then_decrease
+no_ancilla,No ancilla,154,16,166
+fully_protected_ancilla,Fully protected ancilla (always right),525,736,83
+protected_noisy_ancilla,Protected ancilla (initially noisy),650,604,90
+unprotected_noisy_ancilla,Unprotected ancilla (initially noisy and bath-coupled),706,64,574
