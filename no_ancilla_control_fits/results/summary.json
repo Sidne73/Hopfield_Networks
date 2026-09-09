@@ -1,0 +1,41 @@
+{
+  "source": "generic_two_memory_scaling/results/control_schedules.csv",
+  "n_values": [
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "source_knots_per_control": 7,
+  "validation_cases": 40,
+  "mean_absolute_terminal_fidelity_change": 4.259861157429601e-08,
+  "maximum_absolute_terminal_fidelity_change": 6.222494159935366e-07,
+  "maximum_absolute_trajectory_fidelity_change": 0.0018917482350979675,
+  "mean_absolute_weighted_fidelity_objective_change": 1.019949729286207e-07,
+  "maximum_absolute_weighted_fidelity_objective_change": 1.1352717921853106e-06,
+  "maximum_normalization_error": 2.220446049250313e-15,
+  "minimum_population": 0.0,
+  "selected_families": {
+    "4": {
+      "T": "clipped_affine",
+      "K": "affine"
+    },
+    "6": {
+      "T": "constant",
+      "K": "quadratic"
+    },
+    "8": {
+      "T": "constant",
+      "K": "affine"
+    },
+    "10": {
+      "T": "constant",
+      "K": "cosine_ramp"
+    },
+    "12": {
+      "T": "constant",
+      "K": "constant"
+    }
+  }
+}

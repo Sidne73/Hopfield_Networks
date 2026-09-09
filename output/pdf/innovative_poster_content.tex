@@ -1,0 +1,132 @@
+% Shared technical content for the four innovative A0 poster concepts.
+% The wrapper files define colors, typography, panels, and layout.
+
+\newcommand{\PosterTitle}{Optimal-Control Enhancement of Associative Retrieval in an Open Quantum Hopfield Network}
+\newcommand{\PosterSubtitle}{Two balanced memories $\bullet$ local corruption $\bullet$ no ancilla $\bullet$ exact scaling from four to twelve data qubits}
+\newcommand{\PosterAuthors}{Mirela B. R. Pereira$^{1}$\quad |\quad Sidney Natzuka Jr.$^{2}$}
+\newcommand{\PosterAffiliations}{$^{1}$Universidade Federal do Rio de Janeiro\quad |\quad $^{2}$Instituto de Fisica Teorica, Unesp}
+
+\newcommand{\IntroBlock}{%
+Classical Hopfield networks store patterns as attractors. For bipolar neurons
+$s_i\in\{-1,+1\}$ and stored patterns $\bm{\xi}^{\mu}$,
+\[
+W_{ij}=\frac{1}{N}\sum_{\mu}\xi_i^{\mu}\xi_j^{\mu},
+\qquad
+E(\bm{s})=-\frac12\sum_{i\ne j}W_{ij}s_is_j.
+\]
+A corrupted cue can relax toward a nearby memory. The task is reconstruction,
+not classification.
+}
+
+\newcommand{\QuantumQuestion}{%
+Can one memory-blind control schedule reconstruct locally corrupted quantum
+memories and become more effective as the system grows?
+}
+
+\newcommand{\FourQBlock}{%
+The minimal cat memories and controlled Hamiltonian are
+\[
+\lvert M_0\rangle=\frac{\lvert0000\rangle+\lvert1111\rangle}{\sqrt2},
+\quad
+\lvert M_1\rangle=\frac{\lvert0011\rangle+\lvert1100\rangle}{\sqrt2},
+\]
+\[
+H_4(t)=-(Z_1Z_2+Z_3Z_4)-K(t)X^{\otimes4}.
+\]
+The Ising checks identify the pattern sectors; the parity term selects and
+stabilizes the coherent memory sector.
+}
+
+\newcommand{\BathBlock}{%
+Local $X_i$, $Y_i$, and $Z_i$ bath channels are resolved against the
+instantaneous Hamiltonian. A transition with energy change $\Delta E$ occurs
+at rate
+\[
+w(\Delta E,T)=\frac{\Gamma}{1+\exp(\Delta E/T)}.
+\]
+Energetically favorable transitions repair local errors while $T(t)$ and
+$K(t)$ balance correction and stabilization.
+}
+
+\newcommand{\CueBlock}{%
+Independent flips give
+\[
+\rho_{\mu,q}(0)=\sum_E q^{|E|}(1-q)^{N-|E|}
+X_E\lvert M_\mu\rangle\!\langle M_\mu\rvert X_E,
+\]
+with $F_\mu(0)=(1-q)^N+q^N$. Exact-radius cues give
+\[
+\rho_{\mu,r}(0)=\binom Nr^{-1}\sum_{|E|=r}
+X_E\lvert M_\mu\rangle\!\langle M_\mu\rvert X_E.
+\]
+For $r>0$, $F_\mu(0)=0$: any later target overlap is genuine reconstruction.
+}
+
+\newcommand{\ReductionBlock}{%
+Gauge the first pattern to all $+1$ and partition sites into agreement and
+disagreement blocks. Permutation symmetry gives the exact reduced dimension
+\[
+D_{\mathrm{reduced}}=4|A||B|
+\]
+instead of $2^N$. This is not a mean-field approximation. We focus on balanced
+memories, $d_{\mathrm{eff}}=N/2$, which maximize the label-bearing disagreement
+block.
+}
+
+\newcommand{\ControlObjectiveBlock}{%
+For each size, one seven-knot schedule is trained across representative cues,
+\[
+\mathcal{J}_F=0.55F(t_f)+0.35\overline{F}_{\mathrm{late}}
++0.10\overline{F}_{\mathrm{all}},
+\]
+with slope and curvature penalties. A discrete adjoint and Adam optimize the
+controls; high-accuracy continuous propagation validates every reported case.
+}
+
+\newcommand{\MainResultBlock}{%
+At $q=0.20$ and $N:4\rightarrow12$, input fidelity falls from
+$0.4112\rightarrow0.0687$, while optimized final fidelity rises from
+$0.6699\rightarrow0.8907$. The raw cue overlap becomes smaller while
+controlled associative retrieval becomes stronger.
+}
+
+\newcommand{\ExactResultBlock}{%
+For $r\simeq0.4d_{\mathrm{eff}}$, every cue begins with $F(0)=0$. Optimized
+final fidelity rises from $0.50$ at $N=4$ to essentially $1.00$ at $N=12$.
+}
+
+\newcommand{\RobustnessBlock}{%
+At $N=12$, optimized final fidelity is $0.98$ for $q=0.10$, $0.89$ for
+$q=0.20$, $0.73$ for $q=0.30$, and $0.57$ for $q=0.40$.
+}
+
+\newcommand{\ValidationBlock}{%
+Piecewise-cubic analytic controls were propagated directly. The worst
+terminal-fidelity change is $5.25\times10^{-4}$ and the maximum trajectory
+difference is $1.57\times10^{-3}$.
+}
+
+\newcommand{\InterpretationBlock}{%
+The schedules support a retrieve-then-stabilize picture: dissipation first
+repairs the cue, while the cat-parity coupling progressively protects the
+recovered memory sector.
+}
+
+\newcommand{\ConclusionsBlock}{%
+\begin{enumerate}
+  \item Retrieval improves with size even as raw cue fidelity falls.
+  \item Exact-radius tests demonstrate reconstruction from zero initial overlap.
+  \item Balanced geometry strengthens the label-bearing block.
+\end{enumerate}
+}
+
+\newcommand{\LimitsBlock}{%
+Finite-size evidence through $N=12$ is not a thermodynamic threshold. The bath
+is Markovian and the parity control is an effective nonlocal interaction. No
+claim of quantum computational advantage is made.
+}
+
+\newcommand{\NextBlock}{%
+Next: more stored memories, broader noise channels, uncertainty-aware controls,
+and hardware-local parity-control realizations.
+}

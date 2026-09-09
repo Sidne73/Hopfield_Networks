@@ -1,0 +1,6 @@
+n_qubits,separation_family,hamming_distance,effective_distance,relative_distance,agreement_count,disagreement_count,seed,pattern_0,pattern_1
+4,balanced,2,2,0.5,2,2,2026080602,1010,0011
+6,balanced,3,3,0.5,3,3,2026080803,101000,000100
+8,balanced,4,4,0.5,4,4,2026081004,00010000,00001110
+10,balanced,5,5,0.5,5,5,2026081205,1111111101,1001011000
+12,balanced,6,6,0.5,6,6,2026081406,000010001100,010011100001

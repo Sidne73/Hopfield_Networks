@@ -1,0 +1,287 @@
+% !TeX program = lualatex
+% !TeX encoding = UTF-8
+
+% Unofficial University of Cambridge Poster Template
+% https://github.com/andiac/gemini-cam
+% a fork of https://github.com/anishathalye/gemini
+% also refer to https://github.com/k4rtik/uchicago-poster
+
+\documentclass[final]{beamer}
+
+% ====================
+% Packages
+% ====================
+\usepackage[brazilian]{babel}
+% The A2 preset rounds 0.5 * 1.15 to an effective font scale of 0.58.
+% Using 1.16 at A0 gives an exact 2x scale and preserves the line breaks.
+\usepackage[orientation=portrait,size=a0,scale=1.16]{beamerposter}
+\usetheme{gemini}
+\usecolortheme{nott}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.14}
+\usepackage{anyfontsize}
+\usepackage{bm}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+
+\graphicspath{{../../../classical_hopfield_networks/plots/}{../../../generic_two_memory_balanced_unbounded_temperature/figures/}}
+
+% ====================
+% Lengths
+% ====================
+
+% If you have N columns, choose \sepwidth and \colwidth such that
+% (N+1)*\sepwidth + N*\colwidth = \paperwidth
+\newlength{\sepwidth}
+\newlength{\colwidth}
+\setlength{\sepwidth}{0.025\paperwidth}
+\setlength{\colwidth}{0.3\paperwidth}
+
+\newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+% ====================
+% Title
+% ====================
+
+\title{\texorpdfstring{Optimal Control of \\Quantum Hopfield Networks}{Optimal Control of Quantum Hopfield Networks}}
+
+\author{Mirela B. R. Pereira \inst{1} \and Sidney Natzuka Jr. \inst{2}}
+
+\institute{\inst{1} Universidade Federal do Rio de Janeiro \and \inst{2} Instituto de Física Teórica, UNESP}
+
+% ====================
+% Footer (optional)
+% ====================
+
+\footercontent{
+%  \href{https://utfpr.edu.br/ct/ppgca}{utfpr.edu.br/ct/ppgca}
+  \hfill
+  ICTP-Saifr School on Open Quantum Systems: Theory and Experiment, from July 27 to August 8, 2026, São Paulo, Brasil \hfill
+%  \href{mailto:ppgca-ct@utfpr.edu.br}{ppgca-ct@utfpr.edu.br}
+}
+% (can be left out to remove footer)
+
+
+% ====================
+% Logo (optional)
+% ====================
+
+% use this to include logos on the left and/or right side of the header:
+%\logoright{\includegraphics[height=12cm]{logos/minerva2.png}}
+%\logoleft{\includegraphics[height=4.4cm]{logos/siac.png}}
+
+% ====================
+% Body
+% ====================
+
+\begin{document}
+
+% Refer to https://github.com/k4rtik/uchicago-poster
+% logo: https://www.cam.ac.uk/brand-resources/about-the-logo/logo-downloads
+% \addtobeamertemplate{headline}{}
+% {
+%     \begin{tikzpicture}[remember picture,overlay]
+%       \node [anchor=north west, inner sep=3cm] at ([xshift=-2.5cm,yshift=1.75cm]current page.north west)
+%       {\includegraphics[height=7cm]{logos/unott-logo.eps}}; 
+%     \end{tikzpicture}
+% }
+
+\begin{frame}[t]
+\begin{columns}[t]
+\separatorcolumn
+
+\begin{column}{\colwidth}
+
+  \begin{block}{Introduction - Hopfield Networks}
+
+    Classical Hopfield networks store patterns as attractors of a dynamical system. For bipolar neurons
+    $s_i\in\{-1,+1\}$ and stored patterns $\bm{\xi}^{\mu}$,
+    \[
+    W_{ij}=\frac{1}{N}\sum_{\mu}\xi_i^{\mu}\xi_j^{\mu},
+    \qquad
+    E(\bm{s})=-\frac12\sum_{i\ne j}W_{ij}s_is_j.
+    \]
+    
+    \begin{center}
+    \includegraphics[width=0.5\linewidth]{mnist_reconstruction.png}
+    \end{center}
+    \figurecaption{Figure 1. Classical associative recall with 40\% bipolar corruption.}
+
+    \end{block}
+
+    \begin{alertblock}{Why an open quantum memory?}
+        \begin{itemize}
+            \item Encode memories as coherent quantum states.
+            \item Use local bath transitions as a repair resource.
+            \item Optimize one memory-blind protocol for every stored target.
+        \end{itemize}
+
+        \textcolor{deepcontrast}{\textbf{Can one control schedule reconstruct locally corrupted memories and become
+more effective as the system grows?}}
+        
+    \end{alertblock}
+
+\begin{block}{Four-qubit construction}
+
+    The minimal memories are
+    \[
+    \lvert M_0\rangle=\frac{\lvert0000\rangle+\lvert1111\rangle}{\sqrt2},
+    \qquad
+    \lvert M_1\rangle=\frac{\lvert0011\rangle+\lvert1100\rangle}{\sqrt2},
+    \]
+    with controlled Hamiltonian
+    \[
+    H_4(t)=-(Z_1Z_2+Z_3Z_4)-K(t)X^{\otimes4}.
+    \]
+    %The Ising checks identify the pattern sectors; the parity term selects and stabilizes the coherent memory sector.
+
+    \begin{center}
+    \includegraphics[width=0.96\linewidth]{n4_retrieval.png}
+    \end{center}
+    \figurecaption{Figure 2. The four-qubit benchmark under independent and
+    fixed-radius errors.}
+
+    %\textcolor{deepcontrast}{\textbf{Comentário}}: Essa expressão para os campos é particularmente conveniente para o processo de quantização, nesse caso $\alpha_{\epsilon}$ e $\alpha_{\epsilon}^*$ se tornam operadores os de aniquilação e criação.
+
+  \end{block}
+
+\begin{block}{Bath-assisted retrieval and noisy cues}
+
+    Local $X_i$, $Y_i$, and $Z_i$ bath channels are resolved against the
+    instantaneous Hamiltonian. A transition with energy change $\Delta E$ occurs
+    at rate
+    \[
+    w(\Delta E,T)=\frac{\Gamma}{1+\exp(\Delta E/T)}.
+    \]
+    Energetically favorable transitions repair local errors while the controls
+    $T(t)$ and $K(t)$ balance correction and stabilization.
+
+    \heading{Independent local flips}
+    \begin{equation}
+    \rho_{\mu,q}(0)=\sum_E q^{|E|}(1-q)^{N-|E|}
+    X_E\lvert M_\mu\rangle\!\langle M_\mu\rvert X_E.
+    \end{equation}
+    The exact initial target fidelity is
+    $F_\mu(0)=(1-q)^N+q^N$, which decreases rapidly with size.
+
+    \heading{Exact-radius shells}
+    \begin{equation}
+    \rho_{\mu,r}(0)=\binom Nr^{-1}\sum_{|E|=r}
+    X_E\lvert M_\mu\rangle\!\langle M_\mu\rvert X_E.
+    \end{equation}
+    For every $r>0$, the initial target fidelity is zero. %Any later overlap is therefore genuine reconstruction, not retention of an initially correct component.
+\end{block}
+
+\end{column}
+
+\separatorcolumn
+
+\begin{column}{\colwidth}
+    \begin{exampleblock}{Exact reduction beyond four qubits}
+    For arbitrary patterns,
+    \[
+    J_{ij}=\frac{J_0}{N}(\xi_i^0\xi_j^0+\xi_i^1\xi_j^1),
+    \qquad
+    H(t)=-\sum_{i<j}J_{ij}Z_iZ_j-K(t)X^{\otimes N}.
+    \]
+    After gauging the first pattern to all $+1$, sites divide into agreement and
+    disagreement blocks. Permutation symmetry gives the exact reduction
+    \[
+    D_{\mathrm{reduced}}=4|A||B|
+    \]
+    instead of $2^N$ states. We focus on balanced memories,
+    $d_{\mathrm{eff}}=N/2$.
+    \end{exampleblock}
+
+    \begin{block}{Control objective}
+    For each size, one seven-knot schedule is trained across representative cues,
+    \[
+    \mathcal{J}_F=0.55F(t_f)+0.35\overline{F}_{\mathrm{late}}
+    +0.10\overline{F}_{\mathrm{all}},
+    \]
+    with slope and curvature penalties. A discrete adjoint and Adam optimize the
+    controls; high-accuracy continuous propagation validates every reported case.
+
+    \heading{Main scaling result}
+    \begin{center}
+    \includegraphics[width=0.98\linewidth]{balanced_noise_scaling.png}
+    \end{center}
+    We can see that, as N grows, while the initial overlap becomes smaller, the controlled associative retrieval improves.
+    %The raw cue overlap becomes smaller while controlled associative retrieval
+    %becomes stronger.
+    \figurecaption{Figure 3. Balanced retrieval under independent bit flips.}
+    \end{block}
+
+    \begin{block}{Analytic control validation}
+    Piecewise-cubic analytic interpolants were inserted directly into the master
+    equation. Across the balanced validation set, the worst terminal-fidelity
+    change is $5.25\times10^{-4}$ and the maximum trajectory difference is
+    $1.57\times10^{-3}$.
+    \begin{center}
+    \includegraphics[width=0.98\linewidth]{analytic_validation.png}
+    \end{center}
+    \figurecaption{Figure 4. Direct propagation confirms that the analytic
+    controls reproduce the optimized dynamics.}
+    \end{block}
+
+    \begin{exampleblock}{Optimal controls}
+    The schedules support a retrieve-then-stabilize picture. Dissipation first
+    repairs the cue, while the cat-parity coupling progressively protects the
+    recovered memory sector.
+    \begin{center}
+    \includegraphics[width=0.98\linewidth]{optimal_controls.png}
+    \end{center}
+    \figurecaption{Figure 6. Optimized temperature and cat-parity schedules for
+    $N=4,6,8,10,12$.}
+    \end{exampleblock}
+  \end{column}
+\separatorcolumn
+
+\begin{column}{\colwidth}
+    \begin{block}{Noise tolerance}
+    At $N=12$, optimized final fidelity is $0.98$ for $q=0.10$, $0.89$ for
+    $q=0.20$, $0.73$ for $q=0.30$, and $0.57$ for $q=0.40$.
+    \begin{center}
+    \includegraphics[width=0.88\linewidth]{noise_tolerance_map.png}
+    \end{center}
+    \figurecaption{Figure 7. Optimized final fidelity across system sizes and
+    independent-flip noise levels.}
+    \end{block}
+
+    \begin{block}{Conclusion}
+        \begin{enumerate}
+            \item Controlled retrieval improves with size even as raw cue fidelity falls.
+            \item Exact-radius tests demonstrate reconstruction from zero initial overlap.
+            \item Balanced memory geometry strengthens the label-bearing block.
+        \end{enumerate}
+    \end{block}
+
+    \begin{block}{Scope, Limitations and next steps}
+    The study uses two balanced memories, local Markovian bath channels, no
+    ancilla, and exact finite-size dynamics for $N=4,6,8,10,12$. The effective
+    cat-parity interaction remains nonlocal and requires a hardware-level
+    realization.
+    Some limitations include:
+    \begin{itemize}
+    \item The results establish a finite-size trend, not a thermodynamic
+    retrieval threshold.
+    \item The bath model is Markovian and the parity control is an effective
+    nonlocal interaction.
+    \item No claim of quantum computational advantage is made.
+    \end{itemize}
+    \heading{Next steps}
+    Extend the construction to more stored memories, broader noise models, and
+    hardware-local implementations of the effective parity control.
+    \end{block}
+
+\end{column}
+\separatorcolumn
+
+\end{columns}
+\end{frame}
+
+\end{document}

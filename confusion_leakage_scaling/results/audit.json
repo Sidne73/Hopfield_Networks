@@ -1,0 +1,25 @@
+{
+  "source": "C:\\Users\\mbrp_\\OneDrive\\\u00c1rea de Trabalho\\Hopfield-Networks\\Hopfield_Networks\\generic_two_memory_balanced_unbounded_temperature\\results\\poster_summary.csv",
+  "rows": 80,
+  "n_values": [
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "separations": [
+    "balanced"
+  ],
+  "protocols": [
+    "baseline",
+    "optimized"
+  ],
+  "focus_bit_flip_probability": 0.2,
+  "maximum_manifold_consistency_error": 1.1102230246251565e-16,
+  "maximum_partition_error": 1.1102230246251565e-16,
+  "maximum_initial_target_consistency_error": 2.220446049250313e-16,
+  "stage_rows": 120,
+  "minimum_raw_leakage": 2.978728375069295e-12,
+  "maximum_raw_leakage": 0.05299393724622459
+}

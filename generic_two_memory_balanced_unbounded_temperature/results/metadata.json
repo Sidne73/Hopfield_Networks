@@ -1,0 +1,31 @@
+{
+  "study": "balanced two-memory scaling with positive unbounded temperature",
+  "n_values": [
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "separation": "balanced, d_eff=N/2",
+  "temperature_lower_bound": 1e-06,
+  "temperature_upper_bound": null,
+  "temperature_parameterization": "T_min + 1.5 softplus(z)",
+  "temperature_regularization_reference_scale": 1.5,
+  "K_bounds": [
+    0.25,
+    4.0
+  ],
+  "optimization_starts": "retrieval-freeze, hot-above-old-ceiling, inherited when available",
+  "metric_rows": 260,
+  "poster_summary_rows": 130,
+  "control_rows": 35,
+  "dense_control_rows": 2405,
+  "runtime_seconds": 63.122990999996546,
+  "maximum_optimized_temperature": 0.36131772779136145,
+  "coincident_schedule_pairs": [],
+  "maximum_normalization_error": 3.4416913763379853e-15,
+  "minimum_population": 0.0,
+  "maximum_memory_symmetry_difference": 1.2212453270876722e-15,
+  "maximum_discrete_vs_continuous_objective_gap": 0.0001757515
+}

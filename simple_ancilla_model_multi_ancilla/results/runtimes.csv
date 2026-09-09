@@ -1,0 +1,8 @@
+ancilla_count,batch_status,elapsed_seconds,completed_cases,planned_cases,largest_population_dimension
+0,reference_complete,7.951253100007307,4,4,16
+1,complete,68.29706429998623,12,12,32
+2,complete,96.90466639999067,12,12,64
+3,complete,122.43463620002149,12,12,128
+4,complete,309.84346480000005,12,12,256
+5,complete,455.44233499999996,12,12,512
+6,cutoff_exceeded,600.0007897999999,9,12,1024

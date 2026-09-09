@@ -1,0 +1,146 @@
+\documentclass[12pt, a4paper]{article}
+
+% --- Pacotes Essenciais ---
+\usepackage{fontspec}       % Exige XeLaTeX (Mude no Menu!)
+\usepackage[brazil]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}           
+\usepackage{eso-pic}        
+\usepackage{pgfornament}    % Para os cantos das páginas de anotação
+\usepackage{titlesec}       
+\usepackage{amsmath, amssymb}
+\usepackage{esint}
+\usepackage{unicode-math}
+
+
+% --- Configuração da Página ---
+\geometry{
+    top=3.5cm, bottom=3.5cm, left=3cm, right=3cm
+}
+
+% --- Definição de Cores ---
+\definecolor{TitleColor}{RGB}{70, 30, 90}      % Roxo (Texto)
+\definecolor{BorderColor}{RGB}{160, 130, 80}   % Dourado (Bordas pgfornament)
+
+% --- CARREGAMENTO DE BIBLIOTECAS TIKZ ---
+\usetikzlibrary{calc}
+
+% --- 1. CONFIGURAÇÃO DA BORDA (Páginas de Anotação) ---
+\newcommand{\AddRococoBorder}{
+    \AddToShipoutPictureBG{
+        \ifnum\value{page}>0 
+        \begin{tikzpicture}[overlay, remember picture]
+            \color{TitleColor}
+            
+            % Cantos (usando pgfornament para as bordas das páginas comuns)
+            \node[anchor=north west] at ($(current page.north west) + (1cm,-1cm)$) 
+                {\pgfornament[width=2cm]{61}}; 
+            \node[anchor=north east] at ($(current page.north east) + (-1cm,-1cm)$) 
+                {\pgfornament[width=2cm, symmetry=v]{61}};
+            \node[anchor=south west] at ($(current page.south west) + (1cm,1cm)$) 
+                {\pgfornament[width=2cm, symmetry=h]{61}};
+            \node[anchor=south east] at ($(current page.south east) + (-1cm,1cm)$) 
+                {\pgfornament[width=2cm, symmetry=c]{61}};
+                
+            % Linhas finas
+            \draw[line width=0.5pt] ($(current page.north west) + (3.2cm,-1.2cm)$) -- ($(current page.north east) + (-3.2cm,-1.2cm)$);
+            \draw[line width=0.5pt] ($(current page.south west) + (3.2cm,1.2cm)$) -- ($(current page.south east) + (-3.2cm,1.2cm)$);
+            \draw[line width=0.5pt] ($(current page.north west) + (1.2cm,-3.2cm)$) -- ($(current page.south west) + (1.2cm,3.2cm)$);
+            \draw[line width=0.5pt] ($(current page.north east) + (-1.2cm,-3.2cm)$) -- ($(current page.south east) + (-1.2cm,3.2cm)$);
+        \end{tikzpicture}
+        \fi
+    }
+}
+
+% --- 2. PÁGINA DE TÓPICO (Usando o seu ornament.eps) ---
+\newcommand{\TopicPage}[1]{
+    \clearpage
+    \thispagestyle{empty} 
+    \vspace*{\fill}       
+    \begin{center}
+        % Seu arquivo EPS antigo
+        \includegraphics[width=10cm]{ornament.eps} 
+        
+        \vspace{0.8cm}
+        
+        % Título do Tópico
+        %{\fontsize{30}{36}\selectfont \textbf{\textcolor{TitleColor}{#1}}}
+        {\fontsize{30}{36}\selectfont \textbf{{#1}}}
+        
+        \vspace{0.8cm}
+        
+        % O mesmo arquivo EPS, girado
+        \includegraphics[width=10cm, angle=180]{ornament.eps}
+    \end{center}
+    \vspace*{\fill}
+    \clearpage
+}
+
+% --- INÍCIO DO DOCUMENTO ---
+\begin{document}
+
+% --- CAPA ---
+\begin{titlepage}
+    \thispagestyle{empty} 
+    \begin{tikzpicture}[remember picture, overlay]
+        % Imagem de Fundo (Anya/Jiji)
+        \node[inner sep=0pt] at (current page.center) {
+            \includegraphics[width=\paperwidth, height=\paperheight]{capa4.png} 
+        };
+        
+        % Caixa Translúcida
+        \node[fill=white, fill opacity=0.88, text opacity=1, rounded corners=15pt, inner sep=1.5cm] 
+            at (current page.center) {
+            \begin{minipage}{0.7\textwidth} % Aumentei um pouco a largura da caixa
+                \centering
+                %\color{TitleColor} 
+                
+                % --- AQUI ESTÁ A MUDANÇA DO ESPAÇAMENTO ---
+                % O [0.5cm] adiciona meio centímetro extra entre as linhas
+                {\Huge \textbf{Hopfield Networks}}\\[0.4cm] 
+                
+                % Linha decorativa roxa
+                \rule{0.8\textwidth}{1.5pt} \\[0.5cm]
+                
+                % Subtítulo
+                {\Large Caderno de Anotações} \\[0.3cm]
+                {\large Mestrado em Física - UFRJ} \\[0.7cm] % Corrigi para Mestrado ;)
+                
+                % Nome
+                {\large \textbf{Mirela Beatriz Rebelo Pereira}}
+            \end{minipage}
+        };
+    \end{tikzpicture}
+\end{titlepage}
+
+% --- Ativa a Borda ---
+\AddRococoBorder 
+\newpage
+
+% --- PÁGINA DE TÓPICO ---
+\TopicPage{Redes de Hopfield}
+
+% --- Conteúdo ---
+\section{Redes de Hopfield Clássicas}
+\subsection*{Introdução}
+%A rede de Hopfield é um modelo pioneiro de memória associativa, no sentido de que é o primeiro a conseguir descrever um algoritmo de memória associativa com sucesso a partir de um modelo físico onde o armazenamento/obtenção de informações ocorrem por propriedades emergentes do próprio sistema.
+\section{Redes de Hopfield Quânticas}
+\subsection{Parâmetros Contínuos - Artigo PRL 2023}
+Estados coerentes -> padrões armazenados no sistema
+
+The main ingredient of our approach lies in the
+nonlinearity which determines the form and phase symmetry of the steady state, changing from (almost classical)
+coherent states to purely quantum states, depending on the
+model parameters. Together with a metastable dynamical
+phase long enough compared to all timescales relevant to
+pattern recognition and memory retrieval. Concerning
+AMs, metastability allows systems that converge towards
+a unique steady state to span a manifold of relevant
+addressable memories ????
+
+
+\TopicPage{Outro Tópico}
+
+\end{document}

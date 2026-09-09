@@ -1,0 +1,45 @@
+{
+  "parent_model": "simple_ancilla_model",
+  "fixed_J": 1.0,
+  "fixed_bath_rate_Gamma": 1.0,
+  "eta_values": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "total_time": 16.0,
+  "control_knots": 9,
+  "optimization_steps": 480,
+  "temperature_bounds": [
+    0.15,
+    1.5
+  ],
+  "K_bounds": [
+    0.25,
+    4.0
+  ],
+  "g_bounds": [
+    0.25,
+    4.0
+  ],
+  "baseline": {
+    "T": 0.5,
+    "beta": 2.0,
+    "K": 1.0,
+    "g": 1.0
+  },
+  "objective_weights": {
+    "terminal": 0.55,
+    "final_retention_window": 0.35,
+    "whole_trajectory": 0.1
+  },
+  "retention_fraction": 0.25,
+  "slope_penalty": 0.02,
+  "curvature_penalty": 0.01,
+  "optimizer": "bounded L-BFGS-B with analytic discrete-adjoint gradient",
+  "validation_integrator": "DOP853",
+  "validation_rtol": 2e-10,
+  "validation_atol": 2e-12,
+  "noise_endpoint": "same ensemble-mean endpoints as simple_ancilla_model"
+}

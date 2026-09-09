@@ -1,0 +1,126 @@
+% !TeX program = pdflatex
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{lmodern}
+
+\definecolor{deepburgundy}{HTML}{6E1738}
+\definecolor{softivory}{HTML}{FFF9EF}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=deepburgundy,
+  urlcolor=deepburgundy,
+  pdftitle={Essential First-Reading Questions for the Quantum Hopfield Project}
+}
+
+\newlist{questions}{enumerate}{1}
+\setlist[questions]{
+  label=\arabic*.,
+  leftmargin=2.5em,
+  itemsep=0.7em,
+  topsep=0.35em
+}
+
+\newtcolorbox{studybox}{
+  enhanced,
+  breakable,
+  colback=softivory,
+  colframe=deepburgundy,
+  boxrule=0.7pt,
+  title={A first good reading},
+  fonttitle=\bfseries
+}
+
+\title{\textbf{Essential Questions for a First Reading}\\
+\large Optimal Control of Quantum Hopfield Networks}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{studybox}
+Use this list before the exhaustive question bank. For each item, give a
+two- or three-sentence answer and point to one equation, plot, or calculation
+that supports it. A vague answer marks the topic to revisit; it is not a
+failure.
+\end{studybox}
+
+\begin{questions}
+  \item What is the retrieval task, what information is contained in the
+  corrupted cue, and what makes the controller \emph{memory blind}?
+
+  \item How does classical Hopfield retrieval differ from merely having a
+  positive overlap with a stored pattern, and why does this study use exact
+  target fidelity?
+
+  \item Why is each memory encoded as a coherent superposition of a bit string
+  and its complement rather than as a single computational-basis state?
+
+  \item What are the separate physical roles of the Ising memory Hamiltonian
+  and the global $X^{\otimes N}$ cat-parity coupling?
+
+  \item What do the local $X$, $Y$, and $Z$ bath channels do, and why can a
+  low-temperature bath favor error-repairing transitions?
+
+  \item How are independent-flip cues and exact-radius cues constructed?
+
+  \item Derive
+  \[
+    F_{0}(q)=(1-q)^N+q^N
+  \]
+  for an independently corrupted cue. What physical event is represented by
+  each term?
+
+  \item For which exact radii is the initial target fidelity zero? Why is
+  $r=N$ an exception, and why does zero exact fidelity not mean zero
+  information about the intended memory?
+
+  \item After gauging the first memory to the all-$+1$ pattern, how are the
+  agreement and disagreement blocks $A$ and $B$ defined?
+
+  \item Which permutation symmetry makes the block reduction exact, and what
+  exactly is reduced from exponential size to a dimension proportional to
+  $|A||B|$?
+
+  \item Why are balanced pattern pairs, $|A|=|B|=N/2$, central to the reported
+  scaling behavior, and why might generic pairs behave differently?
+
+  \item Which control functions are optimized, what Hamiltonian terms do they
+  change, and what objective is maximized?
+
+  \item What does it mean that one seven-knot schedule is shared by both
+  targets but optimized separately for each system size?
+
+  \item What is the uncontrolled finite-time baseline? Distinguish the gain
+  from the initial cue from the gain over uncontrolled bath evolution.
+
+  \item For a cue intended for memory $\mu$, define correct retrieval,
+  wrong-memory confusion, and leakage. Why must
+  \[
+    P_{\mathrm{correct}}+P_{\mathrm{wrong}}+P_{\mathrm{leak}}=1?
+  \]
+
+  \item What does the main numerical result actually show over the tested
+  sizes, and which stronger asymptotic or experimental claim does it not show?
+
+  \item What evidence supports the retrieve-then-stabilize interpretation of
+  the optimized schedule, and which part of that interpretation remains an
+  inference?
+
+  \item What are the most important scope restrictions: two balanced memories,
+  finite $N$, symmetry-reduced population dynamics, bath assumptions, and a
+  nonlocal cat-parity coupling?
+
+  \item Do the proposed confusion--leakage plots come from the same dataset as
+  the current poster curves? If not, what must be regenerated or relabeled
+  before the results can be combined?
+\end{questions}
+
+\end{document}

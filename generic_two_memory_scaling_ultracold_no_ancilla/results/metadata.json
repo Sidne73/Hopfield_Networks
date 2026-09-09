@@ -1,0 +1,48 @@
+{
+  "study": "two-memory no-ancilla scaling with ultralow temperature floor",
+  "n_values": [
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "family": "no_ancilla",
+  "temperature_bounds": [
+    1e-06,
+    1.5
+  ],
+  "K_bounds": [
+    0.25,
+    4.0
+  ],
+  "bath_rate_Gamma": 1.0,
+  "total_time": 16.0,
+  "n_knots": 7,
+  "adjoint_steps": 480,
+  "max_iterations": 20,
+  "q_values": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.4
+  ],
+  "separation_families": {
+    "low": "round(N/4)",
+    "balanced": "N/2"
+  },
+  "optimizer": "fixed-budget projected Adam with exact discrete-adjoint gradient",
+  "validation": "DOP853, rtol=2e-10, atol=2e-12",
+  "metric_rows": 520,
+  "poster_summary_rows": 260,
+  "control_knot_rows": 35,
+  "dense_control_rows": 2405,
+  "runtime_seconds": 67.14470789999177,
+  "maximum_normalization_error": 3.4416913763379853e-15,
+  "minimum_population": -3.7157642738953017e-118,
+  "maximum_discrete_vs_dop853_training_objective_gap": 0.000166853138602763
+}

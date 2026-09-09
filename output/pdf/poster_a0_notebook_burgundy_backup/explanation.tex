@@ -1,0 +1,1695 @@
+% !TeX program = lualatex
+% !TeX encoding = UTF-8
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{microtype}
+\usepackage{lmodern}
+\usepackage{hyperref}
+
+\definecolor{deepburgundy}{HTML}{6E1738}
+\definecolor{softivory}{HTML}{FFF9EF}
+\definecolor{deepblue}{HTML}{164B6D}
+\definecolor{warninggold}{HTML}{9A6500}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=deepburgundy,
+  citecolor=deepblue,
+  urlcolor=deepblue,
+  pdftitle={Masterclass on Optimal Control of Quantum Hopfield Networks},
+  pdfauthor={A self-contained guide to the project of Mirela B. R. Pereira and Sidney Natzuka Jr.}
+}
+
+\setlist[itemize]{leftmargin=2em,itemsep=0.25em,topsep=0.4em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.3em,topsep=0.4em}
+\renewcommand{\arraystretch}{1.16}
+\allowdisplaybreaks
+
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\braket}[2]{\langle #1\vert #2\rangle}
+\newcommand{\ketbra}[2]{\lvert #1\rangle\!\langle #2\rvert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\softplus}{\operatorname{softplus}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\id}{\mathbb{I}}
+
+\newtcolorbox{insightbox}[1][]{
+  enhanced,breakable,colback=softivory,colframe=deepburgundy,
+  boxrule=0.8pt,arc=1.2mm,left=1.5mm,right=1.5mm,
+  top=1.2mm,bottom=1.2mm,
+  title={Crucial insight},fonttitle=\bfseries,#1
+}
+\newtcolorbox{derivationbox}[1][]{
+  enhanced,breakable,colback=blue!2,colframe=deepblue,
+  boxrule=0.7pt,arc=1.2mm,left=1.5mm,right=1.5mm,
+  top=1.2mm,bottom=1.2mm,
+  title={Derivation checkpoint},fonttitle=\bfseries,#1
+}
+\newtcolorbox{warningbox}[1][]{
+  enhanced,breakable,colback=yellow!5,colframe=warninggold,
+  boxrule=0.7pt,arc=1.2mm,left=1.5mm,right=1.5mm,
+  top=1.2mm,bottom=1.2mm,
+  title={Scope warning},fonttitle=\bfseries,#1
+}
+\newtcolorbox{folklorebox}[1][]{
+  enhanced,breakable,colback=green!3,colframe=green!35!black,
+  boxrule=0.7pt,arc=1.2mm,left=1.5mm,right=1.5mm,
+  top=1.2mm,bottom=1.2mm,
+  title={Subfield folklore made explicit},fonttitle=\bfseries,#1
+}
+
+\title{\textbf{Optimal Control of Quantum Hopfield Networks}\\[0.35em]
+\large A first-principles masterclass for reading the poster and the project side by side}
+\author{Guide to the work of Mirela B. R. Pereira and Sidney Natzuka Jr.}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document reconstructs the complete logic behind the poster, from the
+classical Hopfield energy to the exact symmetry-reduced open-system dynamics,
+the discrete-adjoint control optimization, and the reported finite-size
+trends. The central model stores two complement-symmetric cat states in an
+even number of qubits. A rank-two Hebbian Ising Hamiltonian separates the
+sites into two permutation-symmetric ferromagnetic blocks; a global
+$X^{\otimes N}$ term selects the coherent plus-cat sector; and local
+energy-resolved $X$, $Y$, and $Z$ bath transitions repair corrupted cues.
+The exact reduction from $2^N$ microscopic eigenstates to $4|A||B|$
+population variables is derived rather than asserted. Every approximation
+and numerical convention is identified, and the final section distinguishes
+what the computations establish from what remains open.
+\end{abstract}
+
+\tableofcontents
+
+\section{Executive Summary \& Broad Landscape}
+
+\subsection{The core question in one sentence}
+
+The project asks whether a \emph{single memory-blind open-system control
+schedule} can take locally corrupted versions of either of two stored quantum
+cat states, drive them back toward the intended target, and do so more
+effectively as the number of qubits increases.
+
+The phrase ``memory blind'' is essential. The controller may know the system
+size and the ensemble on which it was trained, but it is not told whether the
+intended answer is memory $0$ or memory $1$. The memory label must remain
+encoded in the corrupted data itself.
+
+\subsection{The classical starting point}
+
+The classical Hopfield model stores bipolar patterns
+\begin{equation}
+  \bm{\xi}^{\mu}=(\xi_1^\mu,\ldots,\xi_N^\mu),
+  \qquad \xi_i^\mu\in\{-1,+1\},
+\end{equation}
+in the couplings of a recurrent Ising network. With the Hebbian prescription
+\begin{equation}
+  W_{ij}=\frac{1}{N}\sum_{\mu=1}^{p}\xi_i^\mu\xi_j^\mu,
+  \qquad W_{ii}=0,
+\end{equation}
+the energy of a spin configuration $\bm{s}\in\{-1,+1\}^N$ is
+\begin{equation}
+  E_{\mathrm{cl}}(\bm{s})
+  =-\frac{1}{2}\sum_{i\ne j}W_{ij}s_i s_j.
+\end{equation}
+If only spin $i$ is flipped, $s_i\mapsto-s_i$, the energy change is
+\begin{align}
+  \Delta E_i
+  &=E_{\mathrm{cl}}(s_1,\ldots,-s_i,\ldots,s_N)
+    -E_{\mathrm{cl}}(\bm{s})\\
+  &=2s_i\sum_{j\ne i}W_{ij}s_j
+  =2s_i h_i,
+\end{align}
+where $h_i$ is the local field. Choosing $s_i=\sgn(h_i)$ therefore cannot
+increase the energy. This elementary calculation is the dynamical origin of
+content-addressable recall: a partial or noisy cue descends toward a nearby
+low-energy pattern rather than being retrieved by an explicit address.
+
+Hopfield's original work established this attractor paradigm
+\cite{Hopfield1982}; the spin-glass analysis of many stored patterns clarified
+the competition among retrieval, crosstalk, and capacity \cite{Amit1985}.
+Later open quantum and quantum-optical models showed that Hopfield-like
+retrieval can be embedded in Markovian quantum dynamics and
+driven-dissipative many-body platforms
+\cite{Rotondo2018,Marsh2021,LabayMora2023,LabayMora2025}.
+
+\subsection{What the status quo did not automatically provide}
+
+Before the present construction, three difficulties remained tightly
+entangled:
+\begin{enumerate}
+  \item A density operator on $N$ qubits has $4^N-1$ real parameters, so exact
+  open-system optimal control becomes expensive very quickly.
+
+  \item A quantum substrate does not by itself give a quantum associative
+  memory. One must specify the stored states, the corruption channel, the
+  retrieval observable, and whether one is preserving only memory labels or
+  also arbitrary coherences among them.
+
+  \item A controller optimized for one known target can simply bias or prepare
+  that target. Such a controller is not an associative, memory-blind protocol.
+\end{enumerate}
+
+\subsection{The conceptual leap of this project}
+
+The work exploits a special but powerful structural fact: for
+\emph{exactly two} Hebbian patterns, a gauge transformation turns the Ising
+Hamiltonian into two independent permutation-symmetric ferromagnetic blocks.
+The open dynamics driven by symmetric local Pauli baths can then be lumped
+exactly into
+\begin{equation}
+  D_{\mathrm{reduced}}=4|A||B|
+\end{equation}
+population variables instead of $2^N$ energy-eigenstate populations. For
+balanced patterns, $|A|=|B|=N/2$ and hence
+$D_{\mathrm{reduced}}=N^2$.
+
+This reduction makes it practical to optimize one seven-knot schedule for each
+$N\in\{4,6,8,10,12\}$, train it on both independent-flip and fixed-radius cues,
+and validate it by high-accuracy continuous propagation. The main observed
+trend is
+\begin{equation}
+  F_{\mathrm{in}}(q=0.20):\ 0.4112\longrightarrow0.0687,
+  \qquad
+  F_{\mathrm{final}}^{\mathrm{opt}}:\
+  0.6699\longrightarrow0.8907,
+\end{equation}
+as $N$ grows from $4$ to $12$.
+
+\begin{insightbox}
+The small initial target fidelity is not what the dynamics preserves. Most
+corrupted configurations have zero exact overlap with the target cat but still
+carry the target's \emph{block-majority information}. Increasing $N$ makes
+those majority signs statistically more reliable while raising the energetic
+barrier between memory labels. The controller exploits that collective
+structure.
+\end{insightbox}
+
+\begin{warningbox}
+The result is a controlled finite-size trend for two balanced memories and a
+finite observation time. It is not a thermodynamic retrieval theorem, a
+capacity result, or evidence of quantum computational advantage. Moreover,
+the simulated state family is diagonal in a common cat/stabilizer eigenbasis,
+so the calculation certifies retrieval of selected cat-state labels, not
+preservation of an arbitrary superposition
+$a\ket{M_0}+b\ket{M_1}$.
+\end{warningbox}
+
+\section{The Structural Core \& Physical Intuition}
+
+\subsection{Conventions and complete notation dictionary}
+
+The project uses $\hbar=k_{\mathrm B}=1$. Energies, temperatures, and control
+amplitudes are quoted in units of the bath attempt rate $\Gamma$; times are
+quoted in $\Gamma^{-1}$. In the numerical code, $\Gamma=1$.
+
+\begin{longtable}{
+  >{\raggedright\arraybackslash}p{0.17\textwidth}
+  p{0.75\textwidth}}
+\toprule
+Symbol & Meaning \\
+\midrule
+\endhead
+$N$ &
+Even number of data qubits. The poster studies $N=4,6,8,10,12$. \\
+
+$p$ &
+Number of classically stored patterns in the Hebbian rule. Here $p=2$
+throughout; it should not be confused with a population or probability. \\
+
+$\mu\in\{0,1\}$ &
+Intended memory label. \\
+
+$\bm{\xi}^{\mu}$ &
+Bipolar pattern with components $\xi_i^\mu\in\{-1,+1\}$. The bit convention
+is $0\leftrightarrow+1$ and $1\leftrightarrow-1$, because
+$Z\ket{0}=+\ket{0}$ and $Z\ket{1}=-\ket{1}$. \\
+
+$-\bm{\xi}^{\mu}$ &
+Bitwise complement of $\bm{\xi}^{\mu}$. It belongs to the same cat memory as
+$\bm{\xi}^{\mu}$. \\
+
+$J_{ij}$ &
+Rank-two Hebbian coupling between sites $i$ and $j$; $J_{ii}=0$. \\
+
+$J_0$ &
+Overall Ising energy scale. The four-qubit poster Hamiltonian is recovered
+with $J_0=2\Gamma$. \\
+
+$A,B$ &
+Agreement and disagreement site sets:
+$A=\{i:\xi_i^0=\xi_i^1\}$ and
+$B=\{i:\xi_i^0=-\xi_i^1\}$. \\
+
+$n_A,n_B$ &
+Block sizes $n_A=|A|$, $n_B=|B|$, with $n_A+n_B=N$. \\
+
+$d$ &
+Hamming distance between the two bipolar patterns, equal to $n_B$. \\
+
+$d_{\mathrm{eff}}$ &
+Distance between the two \emph{cat} memories,
+$d_{\mathrm{eff}}=\min(d,N-d)$. Pattern inversion does not create a new cat. \\
+
+$Z_i,X_i,Y_i$ &
+Pauli operators on data qubit $i$. \\
+
+$X^{\otimes N}$ &
+Global bit flip $X_1X_2\cdots X_N$; its $+1$ eigenspace contains the plus
+cats. \\
+
+$K(t)$ &
+Controlled cat-parity coupling. The study imposes
+$0.25\Gamma\le K(t)\le4\Gamma$. \\
+
+$T(t)$ &
+Controlled bath temperature. It is positive with numerical floor
+$T_{\min}=10^{-6}\Gamma$ and no upper bound in the reported rerun. \\
+
+$\Gamma$ &
+Attempt rate in the heat-bath transition law. It fixes the unit of time. \\
+
+$E\subseteq\{1,\ldots,N\}$ &
+Set of qubits hit by a cue bit flip;
+$X_E=\prod_{i\in E}X_i$, and $|E|$ is its Hamming weight. \\
+
+$q$ &
+Independent probability that each cue bit is flipped. \\
+
+$r$ &
+Exact number of flipped cue bits in a fixed-radius shell. \\
+
+$k_A,k_B$ &
+Numbers of violated relative checks in blocks $A$ and $B$;
+$0\le k_A\le n_A-1$ and $0\le k_B\le n_B-1$. \\
+
+$\pi\in\{0,1\}$ &
+Cat-parity bit, with $X^{\otimes N}$ eigenvalue $(-1)^\pi$. \\
+
+$\ell\in\{0,1\}$ &
+Data-memory label after quotienting by global inversion. \\
+
+$P_s(t)$ &
+Population of reduced state $s=(k_A,k_B,\pi,\ell)$. \\
+
+$F_\mu(t)$ &
+Target-state fidelity $\bra{M_\mu}\rho(t)\ket{M_\mu}$. \\
+
+$t_f$ &
+Final control time, $t_f=16/\Gamma$. \\
+\bottomrule
+\end{longtable}
+
+There is no geometric boundary condition because the interaction graph is
+all-to-all. The relevant boundaries are instead:
+\begin{enumerate}
+  \item the finite count ranges for $k_A$ and $k_B$;
+  \item probability conservation $P_s\ge0$ and $\sum_sP_s=1$;
+  \item the initial cue ensemble at $t=0$;
+  \item the control constraints over $0\le t\le t_f$.
+\end{enumerate}
+
+\subsection{The four-qubit seed model}
+
+The two minimal memories are
+\begin{equation}
+  \ket{M_0}=\frac{\ket{0000}+\ket{1111}}{\sqrt2},
+  \qquad
+  \ket{M_1}=\frac{\ket{0011}+\ket{1100}}{\sqrt2}.
+\end{equation}
+They are simultaneous $+1$ eigenstates of
+\begin{equation}
+  S_{12}=Z_1Z_2,
+  \qquad
+  S_{34}=Z_3Z_4,
+  \qquad
+  S_X=X_1X_2X_3X_4.
+\end{equation}
+The controlled Hamiltonian is
+\begin{equation}
+  H_4(t)=-(Z_1Z_2+Z_3Z_4)-K(t)X_1X_2X_3X_4.
+\end{equation}
+All three terms commute. The two $ZZ$ checks select the four classical strings
+\begin{equation}
+  0000,\quad1111,\quad0011,\quad1100,
+\end{equation}
+while the $-KS_X$ term selects the symmetric combination within each
+complementary pair. For $K>0$, both memories have energy $-2-K$. Their odd-cat
+partners have energy $-2+K$, so the cat-parity gap is $2K$.
+
+The action of the three local bath sectors is transparent:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Local operator & What it changes & Physical role \\
+\midrule
+$X_i$ &
+one $ZZ$ syndrome, not $S_X$ parity &
+repairs bit-flip/check defects \\
+
+$Z_i$ &
+$S_X$ parity, not the $ZZ$ syndromes &
+exchanges plus and minus cats \\
+
+$Y_i=iX_iZ_i$ &
+both a $ZZ$ syndrome and $S_X$ parity &
+coupled bit/parity transition \\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, starting from a plus-cat ground state, an $X_1$ transition costs
+$2$, a $Z_1$ transition costs $2K$, and a $Y_1$ transition costs $2+2K$. The
+reverse transitions release those energies.
+
+\subsection{The arbitrary two-pattern model}
+
+For arbitrary patterns $\bm{\xi}^0$ and $\bm{\xi}^1$, the couplings and memory
+Hamiltonian are
+\begin{align}
+  J_{ij}
+  &=\frac{J_0}{N}
+  \left(\xi_i^0\xi_j^0+\xi_i^1\xi_j^1\right),
+  \qquad J_{ii}=0,\\
+  H(t)&=H_Z-K(t)X^{\otimes N},\\
+  H_Z&=-\sum_{i<j}J_{ij}Z_iZ_j.
+\end{align}
+The stored quantum targets are the complement-symmetric cats
+\begin{equation}
+  \ket{M_\mu}
+  =\frac{\ket{\bm{\xi}^{\mu}}+\ket{-\bm{\xi}^{\mu}}}{\sqrt2}.
+\end{equation}
+The global parity term does \emph{not} distinguish $\mu=0$ from $\mu=1$; it
+distinguishes plus cats from minus cats. Memory-label selection must therefore
+come from the basin information retained by the cue and from finite-time
+barriers, not from a hidden label-dependent field.
+
+\subsection{The bath and its rate law}
+
+Each physical qubit couples locally through $X_i$, $Y_i$, and $Z_i$. These
+operators are resolved into transitions between instantaneous energy
+eigenspaces. A transition whose final energy minus initial energy is
+$\Delta E$ occurs at rate
+\begin{equation}
+  w(\Delta E,T)=\frac{\Gamma}{1+\exp(\Delta E/T)}.
+\end{equation}
+This is a bounded heat-bath or Glauber rate. It has four useful properties:
+\begin{align}
+  0&<w<\Gamma,\\
+  w(\Delta E,T)+w(-\Delta E,T)&=\Gamma,\\
+  \frac{w(\Delta E,T)}{w(-\Delta E,T)}
+  &=\exp(-\Delta E/T),\\
+  w(0,T)&=\frac{\Gamma}{2}.
+\end{align}
+Thus low temperature suppresses uphill moves exponentially but leaves strongly
+downhill moves near the full attempt rate $\Gamma$. High temperature does not
+make every move arbitrarily fast; it makes uphill and downhill moves equally
+likely at rate $\Gamma/2$.
+
+\subsection{The two cue ensembles}
+
+Independent local corruption is
+\begin{equation}
+  \rho_{\mu,q}(0)
+  =\sum_{E\subseteq[N]}q^{|E|}(1-q)^{N-|E|}
+  X_E\ketbra{M_\mu}{M_\mu}X_E.
+\end{equation}
+An exact-radius shell is
+\begin{equation}
+  \rho_{\mu,r}(0)
+  =\binom{N}{r}^{-1}\sum_{|E|=r}
+  X_E\ketbra{M_\mu}{M_\mu}X_E.
+\end{equation}
+The first ensemble models independent physical cue errors. The second removes
+the uncorrupted component entirely and probes the geometry of a specified
+Hamming shell.
+
+\subsection{The control objective and numerical boundary data}
+
+For a target fidelity trajectory $F(t)$, the poster objective is
+\begin{equation}
+  \cJ_F
+  =0.55F(t_f)+0.35\overline{F}_{\mathrm{late}}
+  +0.10\overline{F}_{\mathrm{all}},
+  \qquad t_f=16/\Gamma.
+\end{equation}
+The late window is the last quarter,
+$12/\Gamma\le t\le16/\Gamma$. The terminal term rewards retrieval at the
+reporting time, the late-window term discourages a narrow transient spike, and
+the whole-trajectory term encourages prompt retrieval.
+
+For each $N$, the same schedule is averaged across representative cue tasks.
+The schedule has seven equally spaced knots at
+\begin{equation}
+  \Gamma t_k=
+  0,\ \frac{8}{3},\ \frac{16}{3},\ 8,\
+  \frac{32}{3},\ \frac{40}{3},\ 16.
+\end{equation}
+During optimization the knots are linearly interpolated. The balanced rerun
+uses
+\begin{equation}
+  T_k=T_{\min}+1.5\Gamma\,\softplus(z_k),
+  \qquad T_{\min}=10^{-6}\Gamma,
+\end{equation}
+with no upper bound on $z_k$, and
+\begin{equation}
+  0.25\Gamma\le K_k\le4\Gamma.
+\end{equation}
+The constant comparison protocol is $T=0.5\Gamma$, $K=\Gamma$.
+
+\section{Exhaustive Step-by-Step Mathematical Derivations}
+
+\subsection{From two Hebbian patterns to two ferromagnetic blocks}
+
+Define the relative pattern
+\begin{equation}
+  \tau_i=\xi_i^0\xi_i^1\in\{-1,+1\}.
+\end{equation}
+Then $\tau_i=+1$ on $A$ and $\tau_i=-1$ on $B$. Gauge the first pattern to all
+$+1$ by defining
+\begin{equation}
+  \widetilde Z_i=\xi_i^0 Z_i.
+\end{equation}
+Because $(\xi_i^0)^2=1$, we have
+$Z_i=\xi_i^0\widetilde Z_i$. Substitute this into one interaction term:
+\begin{align}
+  J_{ij}Z_iZ_j
+  &=\frac{J_0}{N}
+    (\xi_i^0\xi_j^0+\xi_i^1\xi_j^1)
+    (\xi_i^0\widetilde Z_i)(\xi_j^0\widetilde Z_j)\\
+  &=\frac{J_0}{N}
+    \left[
+      (\xi_i^0\xi_j^0)^2+
+      (\xi_i^1\xi_i^0)(\xi_j^1\xi_j^0)
+    \right]
+    \widetilde Z_i\widetilde Z_j\\
+  &=\frac{J_0}{N}(1+\tau_i\tau_j)
+    \widetilde Z_i\widetilde Z_j.
+\end{align}
+If $i$ and $j$ lie in the same block, $\tau_i\tau_j=+1$ and the coupling is
+$2J_0/N$. If they lie in different blocks, $\tau_i\tau_j=-1$ and the coupling
+vanishes. Therefore
+\begin{equation}
+  H_Z=-\frac{2J_0}{N}
+  \left(
+  \sum_{\substack{i<j\\i,j\in A}}
+    \widetilde Z_i\widetilde Z_j
+  +
+  \sum_{\substack{i<j\\i,j\in B}}
+    \widetilde Z_i\widetilde Z_j
+  \right).
+\end{equation}
+
+Introduce collective block magnetizations
+\begin{equation}
+  M_A=\sum_{i\in A}\widetilde Z_i,
+  \qquad
+  M_B=\sum_{i\in B}\widetilde Z_i.
+\end{equation}
+Using $\widetilde Z_i^2=\id$,
+\begin{align}
+  M_A^2
+  &=\sum_{i\in A}\widetilde Z_i^2
+    +2\sum_{\substack{i<j\\i,j\in A}}
+      \widetilde Z_i\widetilde Z_j\\
+  &=n_A\id+
+    2\sum_{\substack{i<j\\i,j\in A}}
+      \widetilde Z_i\widetilde Z_j,
+\end{align}
+so
+\begin{equation}
+  2\sum_{\substack{i<j\\i,j\in A}}
+  \widetilde Z_i\widetilde Z_j
+  =M_A^2-n_A\id,
+\end{equation}
+and analogously for $B$. Since $n_A+n_B=N$,
+\begin{equation}
+  \boxed{
+  H_Z=-\frac{J_0}{N}
+  \left(M_A^2+M_B^2-N\id\right).}
+\end{equation}
+
+\begin{derivationbox}
+This identity is exact. No large-$N$ limit and no mean-field factorization has
+been taken. With two patterns, all information about their particular bit
+strings reduces, up to gauge and permutation, to the two block sizes
+$n_A=N-d$ and $n_B=d$. Because a cat identifies a pattern with its inverse,
+$d$ and $N-d$ describe the same code geometry; hence
+$d_{\mathrm{eff}}=\min(d,N-d)$.
+\end{derivationbox}
+
+\subsection{Ground configurations and the origin of the two cats}
+
+The energy is minimized when $|M_A|=n_A$ and $|M_B|=n_B$, meaning that every
+spin is aligned within each block. There are four possibilities for the two
+block signs:
+\begin{equation}
+  (+,+),\quad(-,-),\quad(+,-),\quad(-,+).
+\end{equation}
+In the original gauge these are
+\begin{equation}
+  \bm{\xi}^0,\quad-\bm{\xi}^0,\quad
+  \bm{\xi}^1,\quad-\bm{\xi}^1.
+\end{equation}
+The global operator $X^{\otimes N}$ exchanges each pattern with its inverse.
+Hence each complementary pair has parity eigenstates
+\begin{equation}
+  \ket{M_\mu^{\pm}}
+  =\frac{\ket{\bm{\xi}^\mu}\pm\ket{-\bm{\xi}^\mu}}{\sqrt2},
+  \qquad
+  X^{\otimes N}\ket{M_\mu^{\pm}}
+  =\pm\ket{M_\mu^{\pm}}.
+\end{equation}
+Their energies are
+\begin{equation}
+  E_\mu^{\pm}
+  =-\frac{J_0}{N}(n_A^2+n_B^2-N)\mp K.
+\end{equation}
+For $K>0$, the plus cats are lower by $2K$. The two values of $\mu$ remain
+exactly degenerate.
+
+For the poster's four-qubit patterns,
+$A=\{1,2\}$, $B=\{3,4\}$, $N=4$, and $J_0=2$. Then
+\begin{align}
+  H_Z
+  &=-\frac{2}{4}
+    \left[(Z_1+Z_2)^2+(Z_3+Z_4)^2-4\id\right]\\
+  &=-\frac12\left[2Z_1Z_2+2Z_3Z_4\right]\\
+  &=-(Z_1Z_2+Z_3Z_4),
+\end{align}
+which recovers the displayed $H_4(t)$ exactly.
+
+\subsection{Exact reduced coordinates}
+
+Choose one reference or ``root'' site $a_0\in A$ and one $b_0\in B$. For a
+computational configuration with gauged eigenvalues
+$\widetilde z_i=\pm1$, define relative checks
+\begin{equation}
+  c_i^A=\widetilde z_{a_0}\widetilde z_i
+  \quad(i\in A\setminus\{a_0\}),
+  \qquad
+  c_i^B=\widetilde z_{b_0}\widetilde z_i
+  \quad(i\in B\setminus\{b_0\}).
+\end{equation}
+Let $k_A$ and $k_B$ be the numbers of negative relative checks. Then
+\begin{align}
+  M_A&=\widetilde z_{a_0}(n_A-2k_A),\\
+  M_B&=\widetilde z_{b_0}(n_B-2k_B).
+\end{align}
+Only the squares enter $H_Z$, so the energy is independent of the two root
+signs separately. Global inversion flips both root signs and is already
+resolved by the cat parity $\pi$. Their relative sign remains physical and
+defines the label bit
+\begin{equation}
+  \ell
+  =\frac{1-\widetilde z_{a_0}\widetilde z_{b_0}}{2}
+  \in\{0,1\}.
+\end{equation}
+Thus one reduced state is
+\begin{equation}
+  s=(k_A,k_B,\pi,\ell).
+\end{equation}
+
+For fixed $k_A$, there are $\binom{n_A-1}{k_A}$ ways to choose the violated
+non-root checks, and similarly for $B$. The microscopic degeneracy of a
+reduced state is therefore
+\begin{equation}
+  g(k_A,k_B)
+  =\binom{n_A-1}{k_A}\binom{n_B-1}{k_B}.
+\end{equation}
+The number of reduced states is
+\begin{equation}
+  D_{\mathrm{reduced}}
+  =n_A n_B\times2_\pi\times2_\ell
+  =4n_A n_B.
+\end{equation}
+The degeneracy-weighted count recovers the full Hilbert-space dimension:
+\begin{align}
+  \sum_s g(s)
+  &=4
+  \left[
+    \sum_{k_A=0}^{n_A-1}\binom{n_A-1}{k_A}
+  \right]
+  \left[
+    \sum_{k_B=0}^{n_B-1}\binom{n_B-1}{k_B}
+  \right]\\
+  &=4\,2^{n_A-1}2^{n_B-1}
+  =2^N.
+\end{align}
+
+The reduced energy is
+\begin{equation}
+  \boxed{
+  E_s(t)=
+  -\frac{J_0}{N}
+  \left[
+    (n_A-2k_A)^2+(n_B-2k_B)^2-N
+  \right]
+  -K(t)(-1)^\pi.}
+\end{equation}
+It is independent of $\ell$, expressing the exact degeneracy of the two
+memories.
+
+\subsection{Why the lumping is exact: every local transition and its multiplicity}
+
+The reduced graph must retain not only which transitions are allowed but also
+how many microscopic local operators generate each transition. Write
+\begin{equation}
+  \bar k_A=n_A-1-k_A,
+  \qquad
+  \bar k_B=n_B-1-k_B.
+\end{equation}
+
+\begin{center}
+\begin{tabular}{p{0.21\textwidth}p{0.32\textwidth}p{0.12\textwidth}p{0.25\textwidth}}
+\toprule
+Bath action & Reduced destination & Multiplicity & Reason \\
+\midrule
+$X$ on non-root $A$ &
+$k_A\to k_A+1$ &
+$\bar k_A$ &
+choose an unviolated check \\
+
+$X$ on non-root $A$ &
+$k_A\to k_A-1$ &
+$k_A$ &
+choose a violated check \\
+
+$Y$ on non-root $A$ &
+same, and $\pi\to\pi\xor1$ &
+same &
+$Y=iXZ$ \\
+
+$X$ on root $A$ &
+$k_A\to n_A-1-k_A$,
+$\ell\to\ell\xor1$ &
+$1$ &
+all relative checks reverse \\
+
+$Y$ on root $A$ &
+same, and $\pi\to\pi\xor1$ &
+$1$ &
+root $X$ plus parity flip \\
+
+$A\to B$ &
+replace $A$ by $B$ above &
+analogous &
+block symmetry \\
+
+any $Z_i$ &
+$\pi\to\pi\xor1$ &
+$N$ &
+every $Z_i$ flips global parity \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The $X_i$ operators commute with $X^{\otimes N}$, whereas $Y_i$ and $Z_i$
+anticommute with it. This proves the parity rules in the table. A root flip
+reverses every relative check in that block, producing
+$k\mapsto n-1-k$, and reverses one of the two root signs, producing
+$\ell\mapsto\ell\xor1$.
+
+Two microscopic states in the same lump have the same energy and the same
+total number of local transitions into every destination lump. This is the
+strong-lumpability condition for a continuous-time Markov chain.
+Consequently, the reduced dynamics is exact for the declared
+permutation-symmetric Hamiltonian, local bath, and symmetric cue ensembles.
+A mean-field approximation would replace fluctuations by average
+magnetizations; this construction retains the full finite-$N$ distribution of
+$k_A$ and $k_B$.
+
+\subsection{From the energy-resolved Lindblad equation to a population master equation}
+
+Let $A_{i\alpha}\in\{X_i,Y_i,Z_i\}$ and let $\Pi_\varepsilon(t)$ project onto an
+instantaneous eigenspace of $H(t)$. The energy-resolved component for a
+transition with $\Delta E=\varepsilon'-\varepsilon$ can be written
+\begin{equation}
+  A_{i\alpha}(\Delta E;t)
+  =
+  \sum_{\varepsilon'-\varepsilon=\Delta E}
+  \Pi_{\varepsilon'}(t)
+  A_{i\alpha}
+  \Pi_\varepsilon(t).
+\end{equation}
+A Davies-type generator \cite{Davies1974} has the form
+\begin{align}
+  \dot\rho
+  &=-i[H(t),\rho]
+  +\sum_{i,\alpha,\Delta E}
+  w(\Delta E,T(t))
+  \mathcal D[A_{i\alpha}(\Delta E;t)]\rho,\\
+  \mathcal D[L]\rho
+  &=L\rho L^\dagger
+  -\frac12\{L^\dagger L,\rho\}.
+\end{align}
+
+Here every term in $H(t)$ commutes with every other term, so its eigenvectors
+do not change when $K(t)$ changes; only the eigenvalues and Bohr frequencies
+change. The cue states used in the project are mixtures of the common
+parity/check eigenstates. Therefore the Hamiltonian commutator does not
+generate off-diagonal components, and the dynamics closes on populations.
+
+If $W_{s'\leftarrow s}(t)$ is the multiplicity-weighted rate from reduced state
+$s$ to $s'$, then
+\begin{equation}
+  W_{s'\leftarrow s}(t)
+  =
+  m_{s's}
+  \frac{\Gamma}
+  {1+\exp([E_{s'}(t)-E_s(t)]/T(t))}.
+\end{equation}
+The master equation is
+\begin{equation}
+  \dot P_s(t)
+  =
+  \sum_{s'\ne s}
+  \left[
+    W_{s\leftarrow s'}(t)P_{s'}(t)
+    -
+    W_{s'\leftarrow s}(t)P_s(t)
+  \right].
+\end{equation}
+In vector form, $\dot{\bm P}=G(t)\bm P$, with off-diagonal convention
+\begin{equation}
+  G_{s's}=W_{s'\leftarrow s},
+  \qquad
+  G_{ss}=-\sum_{s'\ne s}W_{s'\leftarrow s}.
+\end{equation}
+Every column of $G$ sums to zero, which gives
+\begin{equation}
+  \frac{\dd}{\dd t}\sum_sP_s
+  =\bm{1}^{\mathsf T}G\bm P=0.
+\end{equation}
+
+For fixed $T$ and $K$, the rate ratio is
+\begin{equation}
+  \frac{W_{s'\leftarrow s}}{W_{s\leftarrow s'}}
+  =
+  \frac{m_{s's}}{m_{ss'}}
+  \exp[-(E_{s'}-E_s)/T].
+\end{equation}
+At the microscopic level, the multiplicities are one and ordinary detailed
+balance holds. At the lumped level, the multiplicity ratio is exactly
+compensated by the degeneracy ratio, so the stationary lump probability is
+proportional to
+\begin{equation}
+  P_s^{\mathrm{eq}}
+  \propto g(s)\exp[-E_s/T].
+\end{equation}
+
+\subsection{Rate derivatives used by the optimizer}
+
+Let
+\begin{equation}
+  f=\frac{1}{1+\e^{\Delta/T}}
+  =\sigma(-\Delta/T),
+  \qquad
+  w=\Gamma f,
+\end{equation}
+where $\sigma(x)=1/(1+\e^{-x})$. Since
+$\sigma'(x)=\sigma(x)[1-\sigma(x)]$,
+\begin{align}
+  \frac{\partial w}{\partial T}
+  &=\Gamma f(1-f)\frac{\Delta}{T^2},\\
+  \frac{\partial w}{\partial K}
+  &=-\Gamma f(1-f)
+  \frac{1}{T}\frac{\partial\Delta}{\partial K}.
+\end{align}
+Because
+\begin{equation}
+  E_s=E_s^{(0)}+KE_s^{(K)},
+  \qquad
+  E_s^{(K)}=-(-1)^\pi,
+\end{equation}
+we have
+\begin{equation}
+  \frac{\partial\Delta}{\partial K}
+  =E_{s'}^{(K)}-E_s^{(K)}.
+\end{equation}
+These analytic derivatives avoid a finite-difference simulation for each
+control parameter.
+
+\subsection{Normalization and exact initial fidelity of the cue ensembles}
+
+For independent flips, the total probability is
+\begin{align}
+  \sum_{E\subseteq[N]}
+  q^{|E|}(1-q)^{N-|E|}
+  &=
+  \sum_{r=0}^N
+  \binom Nr q^r(1-q)^{N-r}\\
+  &=[q+(1-q)]^N=1.
+\end{align}
+For a fixed-radius shell, there are $\binom Nr$ subsets and each has weight
+$1/\binom Nr$, so normalization is immediate.
+
+Now compute the target overlap. Since
+\begin{equation}
+  X_E\ket{M_\mu}
+  =
+  \frac{
+    \ket{X_E\bm{\xi}^\mu}
+    +
+    \ket{-X_E\bm{\xi}^\mu}
+  }{\sqrt2},
+\end{equation}
+this state equals $\ket{M_\mu}$ only in two cases:
+\begin{enumerate}
+  \item $E=\varnothing$, which changes neither component;
+  \item $E=[N]$, which exchanges the two complementary components.
+\end{enumerate}
+All other bit strings are orthogonal computational-basis states, so
+\begin{equation}
+  \left|
+  \bra{M_\mu}X_E\ket{M_\mu}
+  \right|^2
+  =
+  \delta_{E,\varnothing}
+  +
+  \delta_{E,[N]}.
+\end{equation}
+Therefore
+\begin{equation}
+  \boxed{F_\mu(0)=(1-q)^N+q^N.}
+\end{equation}
+
+For an exact shell,
+\begin{equation}
+  \boxed{F_{\mu,r}(0)=\delta_{r,0}+\delta_{r,N}.}
+\end{equation}
+The poster evaluates only $0\le r\le N/2$, so every tested $r>0$ has zero
+target fidelity. Mathematically, however, the unrestricted statement
+``every $r>0$'' has the endpoint exception $r=N$, because flipping all qubits
+returns the same cat.
+
+There are also exactly two error masks that map one memory cat to the other:
+flipping the disagreement block $B$, or flipping its complement $A$. Thus the
+initial competing-memory fidelity under independent noise is
+\begin{equation}
+  F_{\bar\mu}^{\mathrm{comp}}(0)
+  =
+  q^{n_B}(1-q)^{n_A}
+  +
+  q^{n_A}(1-q)^{n_B}.
+\end{equation}
+For balanced memories this becomes
+\begin{equation}
+  F_{\bar\mu}^{\mathrm{comp}}(0)
+  =
+  2[q(1-q)]^{N/2}.
+\end{equation}
+On the exact shell, it is nonzero only when $r=n_A$ or $r=n_B$.
+
+\begin{folklorebox}
+Zero exact target overlap is not the same as zero information about the
+target. A locally corrupted cat can be orthogonal to the target while its two
+block magnetizations still point overwhelmingly toward the correct basin.
+Exact-radius tests prove reconstruction rather than mere retention of an
+uncorrupted component; they do not prove recovery from an information-free
+state.
+\end{folklorebox}
+
+\subsection{Energy barriers and the large-system mechanism}
+
+Consider one block of size $n$ with $k$ spins disagreeing with its root.
+Relative to the aligned value $k=0$, its Ising energy defect is
+\begin{align}
+  \Delta E_{\mathrm{block}}(k)
+  &=
+  -\frac{J_0}{N}(n-2k)^2
+  +\frac{J_0}{N}n^2\\
+  &=
+  \frac{J_0}{N}
+  [n^2-(n^2-4nk+4k^2)]\\
+  &=
+  \boxed{
+  \frac{4J_0}{N}k(n-k)}.
+\end{align}
+The cost of increasing $k$ by one is
+\begin{align}
+  \Delta E_{k\to k+1}
+  &=
+  \frac{4J_0}{N}
+  \left[
+    (k+1)(n-k-1)-k(n-k)
+  \right]\\
+  &=
+  \boxed{
+  \frac{4J_0}{N}(n-2k-1)}.
+\end{align}
+For $k<(n-1)/2$, creating another defect is uphill; repairing one is downhill.
+The barrier separating the two block orientations occurs near $k=n/2$ and has
+height
+\begin{equation}
+  \Delta E_{\mathrm{barrier}}
+  \simeq\frac{J_0n^2}{N}.
+\end{equation}
+For balanced patterns, $n=N/2$, so
+\begin{equation}
+  \boxed{
+  \Delta E_{\mathrm{barrier}}
+  \simeq\frac{J_0N}{4}.}
+\end{equation}
+With $J_0=2\Gamma$, this is approximately $N\Gamma/2$. The label-switching
+barrier is therefore extensive even though every bath operator is local.
+
+The statistical half of the mechanism is a large-deviation effect. Under
+independent flips with $q<1/2$, the number of errors in a block is
+$K_n\sim\mathrm{Binomial}(n,q)$. Hoeffding's inequality gives
+\begin{equation}
+  \Pr(K_n\ge n/2)
+  \le
+  \exp[-2n(1/2-q)^2].
+\end{equation}
+For two balanced blocks, a union bound gives
+\begin{equation}
+  \Pr(\text{at least one wrong block majority})
+  \le
+  2\exp[-N(1/2-q)^2].
+\end{equation}
+Thus the exact cat overlap decays exponentially with $N$, while the
+probability of a wrong majority also decays exponentially when $q<1/2$.
+These are different observables and can move in opposite directions.
+
+\begin{warningbox}
+The barrier and concentration calculation explains the trend but is not a
+proof that the finite-time controlled fidelity tends to one. Such a theorem
+would also have to control entropic multiplicities, the $O(N)$ number of bath
+channels, finite-time relaxation, parity errors, and the optimized
+$N$-dependent schedule.
+\end{warningbox}
+
+\subsection{Time discretization and the discrete adjoint}
+
+Let $M=480$ time steps, $\Delta t=t_f/M$, and let $\bm P_m$ be the population
+vector at time step $m$. During optimization, a forward Euler step is
+\begin{equation}
+  \bm P_{m+1}
+  =
+  \bm P_m+\Delta t\,G_m\bm P_m
+  =
+  A_m\bm P_m,
+  \qquad
+  A_m=\id+\Delta t\,G_m.
+\end{equation}
+If $\bm c$ is the indicator vector of the target memory state, then
+\begin{equation}
+  F_m=\bm c^{\mathsf T}\bm P_m.
+\end{equation}
+The discretized fidelity objective is
+\begin{equation}
+  \cJ_F
+  =
+  \sum_{m=0}^{M}
+  \alpha_m
+  \bm c^{\mathsf T}\bm P_m,
+\end{equation}
+where the weights implement the $0.55/0.35/0.10$ terminal, late, and all-time
+mixture. In the actual training convention, the whole-trajectory weight is
+spread uniformly over $m=1,\ldots,M$, while the late weight is spread over
+$m=360,\ldots,M$.
+
+Define the costate
+\begin{equation}
+  \bm\lambda_m
+  =
+  \frac{\partial\cJ_F}{\partial\bm P_m}.
+\end{equation}
+At the final time,
+\begin{equation}
+  \bm\lambda_M=\alpha_M\bm c.
+\end{equation}
+For an earlier step, the chain rule gives
+\begin{align}
+  \bm\lambda_m
+  &=
+  \alpha_m\bm c
+  +
+  \left(
+    \frac{\partial\bm P_{m+1}}
+         {\partial\bm P_m}
+  \right)^{\!\mathsf T}
+  \bm\lambda_{m+1}\\
+  &=
+  \alpha_m\bm c
+  +A_m^{\mathsf T}\bm\lambda_{m+1}\\
+  &=
+  \alpha_m\bm c
+  +\bm\lambda_{m+1}
+  +\Delta t\,G_m^{\mathsf T}\bm\lambda_{m+1}.
+\end{align}
+For one fine-grid control component $u_{m,a}$,
+\begin{equation}
+  \frac{\partial\cJ_F}{\partial u_{m,a}}
+  =
+  \Delta t\,
+  \bm\lambda_{m+1}^{\mathsf T}
+  \frac{\partial G_m}{\partial u_{m,a}}
+  \bm P_m.
+\end{equation}
+If
+\begin{equation}
+  u_{m,a}=\sum_kB_{mk}u_{k,a}
+\end{equation}
+is linear interpolation from knot values, then
+\begin{equation}
+  \frac{\partial\cJ_F}{\partial u_{k,a}}
+  =
+  \sum_m B_{mk}
+  \frac{\partial\cJ_F}{\partial u_{m,a}}.
+\end{equation}
+One forward propagation plus one backward propagation therefore gives the
+gradient with respect to all fourteen knot variables. A naive
+finite-difference gradient would require at least fourteen additional forward
+batches per iteration and would introduce a step-size error.
+
+\subsection{Smoothness penalties and the actual optimized functional}
+
+Let
+\begin{equation}
+  s_T=1.5\Gamma,
+  \qquad
+  s_K=4\Gamma-0.25\Gamma=3.75\Gamma
+\end{equation}
+be reference scales, and define normalized knots
+\begin{equation}
+  v_{k,a}=\frac{u_{k,a}}{s_a}.
+\end{equation}
+The regularizer is
+\begin{align}
+  \cR
+  &=
+  \frac{\lambda_1}{M_1}
+  \sum_{k,a}
+  (v_{k+1,a}-v_{k,a})^2\\
+  &\quad+
+  \frac{\lambda_2}{M_2}
+  \sum_{k,a}
+  (v_{k+2,a}-2v_{k+1,a}+v_{k,a})^2,
+\end{align}
+with $\lambda_1=0.020$, $\lambda_2=0.010$, and $M_1,M_2$ equal to the
+corresponding numbers of scalar finite differences. The optimized quantity is
+\begin{equation}
+  \cJ
+  =
+  \frac{1}{N_{\mathrm{task}}}
+  \sum_{a=1}^{N_{\mathrm{task}}}
+  \cJ_F^{(a)}
+  -\cR.
+\end{equation}
+The first-difference term penalizes large slopes; the second-difference term
+penalizes curvature. These are numerical and implementability priors, not
+physical dissipation terms.
+
+\subsection{Positive unbounded temperature and Adam updates}
+
+The temperature coordinate is
+\begin{equation}
+  T=T_{\min}+s_T\ln(1+\e^z).
+\end{equation}
+Because $\ln(1+\e^z)>0$ for finite $z$, this guarantees $T>T_{\min}$ without
+an upper ceiling. Its derivative is
+\begin{equation}
+  \frac{\partial T}{\partial z}
+  =
+  s_T\frac{\e^z}{1+\e^z}
+  =
+  s_T\sigma(z).
+\end{equation}
+If
+\begin{equation}
+  y=\frac{T-T_{\min}}{s_T},
+\end{equation}
+the inverse is
+\begin{align}
+  y&=\ln(1+\e^z),\\
+  \e^y-1&=\e^z,\\
+  z&=\ln(\e^y-1)
+  =y+\ln(1-\e^{-y}).
+\end{align}
+
+For $K$, a normalized coordinate $x\in[0,1]$ is projected after every update:
+\begin{equation}
+  K=K_{\min}+(K_{\max}-K_{\min})x.
+\end{equation}
+Adam \cite{KingmaBa2015} forms exponentially weighted first and second gradient
+moments,
+\begin{align}
+  m_j&=0.9m_{j-1}+0.1g_j,\\
+  v_j&=0.999v_{j-1}+0.001g_j^2,
+\end{align}
+bias corrects them,
+\begin{equation}
+  \widehat m_j=\frac{m_j}{1-0.9^j},
+  \qquad
+  \widehat v_j=\frac{v_j}{1-0.999^j},
+\end{equation}
+and performs gradient ascent because the objective is maximized:
+\begin{equation}
+  \theta_{j+1}
+  =
+  \theta_j
+  +
+  \eta_j
+  \frac{\widehat m_j}
+       {\sqrt{\widehat v_j}+10^{-8}},
+  \qquad
+  \eta_j=0.055(0.97)^{j-1}.
+\end{equation}
+The balanced study uses a retrieval--freeze start, an explicitly hot start
+above the old $1.5\Gamma$ ceiling, and an inherited start from the previous
+$N$ when available. Each start receives twenty Adam iterations, and the best
+encountered schedule is retained. This is a robust multi-start local search,
+not a proof of global optimality.
+
+\subsection{What was trained and what was only evaluated}
+
+Label-exchange symmetry makes the memory-$0$ and memory-$1$ objectives and
+gradients identical. Optimization therefore uses memory $0$ only, while
+continuous validation explicitly propagates both labels. Training includes
+independent noise $q=0.10,0.20$ and exact radii obtained by rounding
+$0.25d_{\mathrm{eff}}$ and $0.40d_{\mathrm{eff}}$ with a minimum radius of
+one. When the two rounded radii coincide, the duplicate is removed. This gives
+three or four training tasks depending on $N$.
+
+Evaluation is broader: both memories, independent noise
+\begin{equation}
+  q\in
+  \{0,0.05,0.10,0.15,0.20,0.25,0.30,0.40\},
+\end{equation}
+and every integer radius $0\le r\le N/2$. Across baseline and optimized
+protocols, this produces $260$ validated cases.
+
+\subsection{Continuous validation and the analytic PCHIP schedules}
+
+The optimized piecewise-linear controls are independently propagated with the
+eighth-order DOP853 adaptive solver, relative tolerance $2\times10^{-10}$,
+absolute tolerance $2\times10^{-12}$, and maximum step
+$\Delta t=1/(30\Gamma)$. This separates optimization-grid error from the
+reported dynamics.
+
+For a smooth analytic representation, each control is refit by a piecewise
+cubic Hermite interpolating polynomial. On interval
+$t_k\le t\le t_{k+1}$, let
+\begin{equation}
+  \tau=t-t_k,
+  \qquad
+  h_k=t_{k+1}-t_k,
+  \qquad
+  y_k=u(t_k),
+  \qquad
+  d_k=u'(t_k).
+\end{equation}
+Write
+\begin{equation}
+  u(t)
+  =
+  c_{0,k}+c_{1,k}\tau+c_{2,k}\tau^2+c_{3,k}\tau^3.
+\end{equation}
+Imposing
+\begin{equation}
+  u(t_k)=y_k,\quad
+  u'(t_k)=d_k,\quad
+  u(t_{k+1})=y_{k+1},\quad
+  u'(t_{k+1})=d_{k+1}
+\end{equation}
+yields
+\begin{align}
+  c_{0,k}&=y_k,\\
+  c_{1,k}&=d_k,\\
+  c_{2,k}
+  &=\frac{3\delta_k-2d_k-d_{k+1}}{h_k},\\
+  c_{3,k}
+  &=\frac{d_k+d_{k+1}-2\delta_k}{h_k^2},\\
+  \delta_k&=\frac{y_{k+1}-y_k}{h_k}.
+\end{align}
+PCHIP chooses the slopes $d_k$ to preserve monotonicity locally. In
+particular, when neighboring secant slopes change sign or one vanishes, the
+internal slope is set to zero; otherwise it is a weighted harmonic mean. This
+suppresses the oscillatory overshoot that an unconstrained global cubic spline
+can introduce \cite{FritschButland1984}.
+
+Across twenty validation propagations, replacing the optimized
+piecewise-linear schedules by PCHIP changed terminal fidelity by at most
+\begin{equation}
+  5.252\times10^{-4},
+\end{equation}
+changed any sampled fidelity trajectory by at most
+\begin{equation}
+  1.574\times10^{-3},
+\end{equation}
+and changed the weighted objective by at most
+\begin{equation}
+  5.214\times10^{-4}.
+\end{equation}
+The analytic fit is therefore a faithful implementable representation of the
+numerical knots. It is not a universal closed-form law in $N$.
+
+\subsection{Reading the main numerical results correctly}
+
+At $q=0.20$, the central balanced-memory data are:
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$N$ &
+$F(0)$ &
+baseline $F(t_f)$ &
+optimized $F(t_f)$ &
+retrieval gain &
+control gain \\
+\midrule
+4  & 0.4112 & 0.5111 & 0.6699 & 0.2587 & 0.1588 \\
+6  & 0.2622 & 0.6036 & 0.7067 & 0.4445 & 0.1031 \\
+8  & 0.1678 & 0.7054 & 0.8128 & 0.6450 & 0.1074 \\
+10 & 0.1074 & 0.7573 & 0.8330 & 0.7256 & 0.0757 \\
+12 & 0.0687 & 0.8007 & 0.8907 & 0.8220 & 0.0901 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Here
+\begin{equation}
+  \text{retrieval gain}
+  =
+  F_{\mathrm{opt}}(t_f)-F(0),
+  \qquad
+  \text{control gain}
+  =
+  F_{\mathrm{opt}}(t_f)-F_{\mathrm{base}}(t_f).
+\end{equation}
+The distinction matters. Much of the favorable size trend is already present
+in passive controlled-temperature relaxation with constant $T$ and $K$;
+optimal control adds a further improvement of roughly $0.08$--$0.16$ in this
+table.
+
+At $N=12$, the optimized noise sweep is
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$q$ &
+exact $F(0)=(1-q)^{12}+q^{12}$ &
+optimized $F(t_f)$ &
+competing $F(t_f)$ \\
+\midrule
+0.10 & 0.28243 & 0.98299 & 0.01701 \\
+0.20 & 0.06872 & 0.89074 & 0.10926 \\
+0.30 & 0.01384 & 0.72689 & 0.27311 \\
+0.40 & 0.00219 & 0.56660 & 0.43340 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The target and competitor nearly exhaust the final memory manifold. The
+$q=0.40$ value is above the symmetric $1/2$ label baseline, but it is not a
+high-fidelity memory.
+
+For representative nonzero-radius cues used in the
+$0.40d_{\mathrm{eff}}$ validation, the initial fidelity is exactly zero and
+the optimized final values are
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$N$ & selected $r$ & $r/N$ & optimized $F(t_f)$ \\
+\midrule
+4  & 1 & 0.250 & 0.5000 \\
+6  & 1 & 0.167 & 0.7457 \\
+8  & 2 & 0.250 & 0.7835 \\
+10 & 2 & 0.200 & 0.9047 \\
+12 & 2 & 0.167 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Because integer rounding changes the actual fraction, this table is evidence
+of reconstruction across tested shells, not a clean fixed-$r/N$ asymptotic
+sequence.
+
+The endpoint controls also show that there is no single universal ``hot then
+freeze'' shape:
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$N$ &
+$T(0)/\Gamma$ &
+$T(t_f)/\Gamma$ &
+$K(0)/\Gamma$ &
+$K(t_f)/\Gamma$ \\
+\midrule
+4  & 0.361 & 0.108 & 2.688 & 2.777 \\
+6  & 0.275 & 0.116 & 0.577 & 2.982 \\
+8  & 0.140 & 0.146 & 0.250 & 2.511 \\
+10 & 0.083 & 0.112 & 0.355 & 1.635 \\
+12 & 0.041 & 0.074 & 0.250 & 0.912 \\
+\bottomrule
+\end{tabular}
+\end{center}
+For $N\ge6$, the optimizer generally increases $K$ to stabilize cat parity
+after or during retrieval. The temperature behavior changes with size: the
+smaller systems cool substantially, while the larger systems operate
+ultracold and then warm slightly. The largest optimized temperature over all
+knots is only $0.361318\Gamma$, even though a hot start explicitly explored
+values above the removed $1.5\Gamma$ ceiling. The old ceiling was therefore
+inactive at the reported optima.
+
+Finally, the numerical audit found maximum probability-normalization error
+$3.44\times10^{-15}$, minimum population $0$, maximum memory-label symmetry
+difference $1.22\times10^{-15}$, and maximum discrete-optimization versus
+continuous-validation objective gap $1.76\times10^{-4}$.
+
+\section{The Bottlenecks, Technical Hurdles, and Tricks}
+
+\subsection{Bottleneck 1: exponential state space}
+
+A direct density-matrix calculation scales as $4^N$, and even a
+population-only calculation in the common eigenbasis scales as $2^N$. At
+$N=12$, those dimensions are $16{,}777{,}216$ density-matrix components or
+$4096$ populations before exploiting sparsity. Repeating such propagation
+inside an optimizer and across many cue ensembles is the main computational
+obstacle.
+
+\begin{insightbox}[title={The decisive trick: gauge, quotient, then lump}]
+First gauge one pattern to all $+1$. Next recognize that the second pattern
+only divides sites into agreement and disagreement blocks. Then quotient each
+block by permutations while retaining exact binomial degeneracies and jump
+multiplicities. Finally resolve global cat parity and the relative block sign.
+The result is $4n_An_B$ states with no mean-field approximation.
+\end{insightbox}
+
+Why does this work where a generic symmetry reduction fails? Every ingredient
+respects the same block permutations: the Hamiltonian depends only on
+$M_A^2$ and $M_B^2$; every site in a block has the same bath operator and rate
+rule; and the cue ensembles are uniform under site permutations. If any of
+those ingredients becomes site dependent, two microstates with the same
+$(k_A,k_B,\pi,\ell)$ need not have equal escape rates, and exact lumpability is
+lost.
+
+\subsection{Bottleneck 2: a time-dependent thermal generator}
+
+Ordinarily, changing a Hamiltonian during a Davies evolution changes both its
+energy levels and its eigenvectors, forcing one to rebuild spectral projectors
+and account for possible nonadiabatic coherences. Here
+\begin{equation}
+  [H_Z,X^{\otimes N}]=0,
+\end{equation}
+so changing $K(t)$ changes only the energy gap between parity sectors. The
+eigenbasis and reduced transition graph stay fixed; only scalar rates are
+updated. This commuting-control design is as important as the state-space
+reduction.
+
+The trick does not eliminate the physical assumption behind an instantaneous
+Davies generator. It assumes bath correlations decay rapidly enough, and the
+control varies slowly enough on bath timescales, that one may insert the
+instantaneous $T(t)$ and Bohr frequencies into a Markovian rate law.
+
+\subsection{Bottleneck 3: gradients across many cues}
+
+There are fourteen physical knot variables for the no-ancilla schedule. Finite
+differences would multiply the propagation cost and suffer cancellation
+error. The discrete adjoint reuses one backward costate sweep to differentiate
+the full objective. Batching cue populations further reuses the same rates and
+transition graph. The resulting gradient is exact for the chosen Euler
+discretization.
+
+The high-accuracy DOP853 rerun is a second, logically separate trick:
+optimization and validation do not share the same integrator. Agreement
+therefore tests whether the schedule survives removal of the coarse
+optimization discretization.
+
+\subsection{Bottleneck 4: turning seven knots into a usable control law}
+
+A raw knot table is reproducible but awkward for analytic inspection or
+hardware synthesis. A global high-order polynomial can oscillate between knots
+and even make a positive temperature negative. PCHIP is local, passes through
+every knot, and is shape preserving. Direct propagation under the cubic curves
+then verifies that interpolation did not change the physics.
+
+\subsection{Hidden tricks an incoming researcher should recognize}
+
+\begin{folklorebox}
+\begin{enumerate}
+  \item For two Hebbian patterns, changing the literal bit strings at fixed
+  Hamming distance is mostly a gauge/permutation change. Varying
+  $d_{\mathrm{eff}}$ is the nonredundant geometry test.
+
+  \item Complementary strings are the same cat memory. Distances $d$ and $N-d$
+  are therefore equivalent.
+
+  \item The global parity term protects plus-cat character but cannot choose
+  the target label, because both memories have the same $X^{\otimes N}$
+  eigenvalue.
+
+  \item With the bounded heat-bath rate, cooling suppresses uphill errors
+  without suppressing strongly downhill repair. This is why ultralow optimized
+  temperatures are not automatically dynamically frozen.
+
+  \item The tiny quantity $(1-q)^N+q^N$ measures exact state overlap, not basin
+  membership. It is entirely possible for it to decrease while recall
+  improves.
+
+  \item Polynomial reduced dimension does not mean local hardware. The
+  simplicity comes from collective symmetry and an $N$-body parity
+  interaction.
+\end{enumerate}
+\end{folklorebox}
+
+\section{Critique, Open Questions, and Future Horizons}
+
+\subsection{What is established}
+
+Within the declared model and numerical tolerances, the project establishes
+the following:
+\begin{enumerate}
+  \item Two arbitrary Hebbian patterns admit an exact two-block population
+  reduction for the symmetric Hamiltonian, bath, and cue ensembles.
+
+  \item One memory-blind schedule per size improves the selected finite-time
+  target fidelity over both the initial cue and a constant-control baseline
+  across the principal balanced tests.
+
+  \item For $q=0.20$, optimized final fidelity rises over $N=4$--$12$ even
+  though exact input fidelity falls sharply.
+
+  \item Nonzero exact-radius cues with zero initial target overlap can be
+  reconstructed with substantial and sometimes near-unit final fidelity.
+
+  \item Independent continuous propagation and piecewise-cubic control
+  validation reproduce the optimized trajectories to the quoted small errors.
+\end{enumerate}
+
+\subsection{Limitations and hidden assumptions}
+
+\paragraph{Finite size is not a scaling theorem.}
+Five even sizes through $N=12$ show a trend, not a thermodynamic threshold. No
+proof establishes $F(t_f)\to1$, a critical $q_c$, or an exponentially long
+lifetime. The control schedule is also reoptimized separately for every $N$.
+
+\paragraph{Two balanced memories are a highly structured codebook.}
+The rank-two Hebbian matrix is exactly soluble because there are only two site
+signatures. The study fixes $d_{\mathrm{eff}}=N/2$, the most favorable
+extensive separation. It does not measure storage capacity, load $p/N$,
+crosstalk among many patterns, or variation across random codebooks.
+
+\paragraph{The favorable trend is not purely a control effect.}
+The constant-control baseline also improves strongly with $N$. The optimized
+control gain at $q=0.20$ is positive but modest compared with the total
+retrieval gain. The clean claim is ``collective bath-assisted retrieval plus
+optimized control,'' not ``optimization alone creates scaling.''
+
+\paragraph{The model is quantum in its targets and stabilizer structure, but population based in its tested dynamics.}
+The plus-cat coherence within each $\ket{M_\mu}$ is represented by a parity
+eigenstate, and fidelity to that state is meaningful. However, all simulated
+inputs are mixtures diagonal in the common check/parity basis. The calculation
+does not propagate an arbitrary inter-memory coherence
+$\ketbra{M_0}{M_1}$, compute a logical Choi matrix, or compare against a
+measure-and-prepare decoder. High basis-memory fidelity alone does not certify
+a coherent quantum memory.
+
+\paragraph{Finite-time retrieval is not a set of asymptotic attractors.}
+For fixed $T>0$ and a primitive detailed-balance generator, the unique
+stationary state is Gibbsian. Because the two memory labels are degenerate,
+their asymptotic Gibbs weights are equal. The observed discrimination is
+therefore finite-time or metastable; sufficiently long thermal evolution can
+mix labels.
+
+\paragraph{The bath model is idealized.}
+It assumes local Markovian $X/Y/Z$ couplings, instantaneous energy resolution
+against the controlled Hamiltonian, a fully secular rate equation, equal
+attempt rates, and no memory in the environment. Real devices can have
+frequency-dependent spectral densities, correlated noise, nonsecular
+near-degeneracies, latency, and control-dependent dissipation.
+
+\paragraph{The physical interactions are nonlocal.}
+The Hebbian coupling is all-to-all inside each block, and $X^{\otimes N}$ is
+an $N$-body interaction. The latter is an effective stabilizer Hamiltonian,
+not a native interaction for generic hardware. Ancilla-mediated gadgets,
+cavity modes, or repeated parity measurements would introduce extra noise and
+timescales.
+
+\paragraph{The cue model is narrow.}
+Only stochastic $X$ corruption is used. Phase errors, amplitude damping,
+coherent over-rotations, biased or correlated bit flips, imperfect
+preparation, and uncertainty in the patterns are not part of the reported
+scaling sweep.
+
+\paragraph{Optimization is not globally certified.}
+Multi-start Adam with a fixed budget finds reproducible good schedules but
+supplies no upper bound on the optimal objective. The smoothness weights and
+final time are design choices. A different budget, duration, or robustness
+distribution could change the schedule and the ordering of results.
+
+\paragraph{Two wording nuances matter.}
+The exact-radius statement is correct on the evaluated range
+$1\le r\le N/2$, but $r=N$ returns the same cat. Also, ``zero initial
+overlap'' should never be paraphrased as ``no target information'': local
+correlations and block majorities remain available.
+
+\subsection{Three concrete research projects}
+
+\begin{enumerate}
+  \item \textbf{Turn the finite-size mechanism into a controlled
+  large-deviation theorem.}
+
+  Derive the birth--death dynamics of each block in the $N\to\infty$ limit,
+  including binomial multiplicities and parity transitions. Seek explicit
+  bounds on finite-time label error and the slow inter-label eigenvalue as
+  functions of $q$, $T(t)$, $K(t)$, and $J_0$. A sharp target is to determine
+  whether a resource-bounded family of schedules yields
+  \begin{equation}
+    \lim_{N\to\infty}F_N(t_f)=1
+    \quad\text{for a nonzero interval }q<q_c,
+  \end{equation}
+  while keeping $t_f$ and all control amplitudes physically specified. The
+  first calculation should compare the numerical $N\le12$ curves with a WKB
+  or Freidlin--Wentzell estimate of block-switching rates.
+
+  \item \textbf{Replace the nonlocal parity term by a resource-counted local
+  implementation.}
+
+  Introduce an ancilla or lossy cavity that mediates $X^{\otimes N}$, derive
+  the enlarged Markovian generator rather than inserting an ideal effective
+  term, and include ancilla temperature, reset error, coupling inhomogeneity,
+  and finite gate time. The decisive observable is the break-even condition
+  \begin{equation}
+    F_{\mathrm{implemented}}(t_f)
+    >
+    F_{\mathrm{same\ hardware\ without\ parity\ control}}(t_f)
+  \end{equation}
+  at equal wall-clock time and interaction budget. This project tests whether
+  the elegant collective mechanism survives hardware localization.
+
+  \item \textbf{Scale the memory count and test genuinely quantum
+  information.}
+
+  For $p>2$, classify sites by the signature
+  \begin{equation}
+    \bm\tau_i
+    =
+    (\xi_i^0\xi_i^1,\ldots,\xi_i^0\xi_i^{p-1}),
+  \end{equation}
+  which produces up to $2^{p-1}$ permutation classes. Build the corresponding
+  lumped generator for fixed small $p$, then vary both $N$ and $p/N$ across
+  random and structured codebooks. Report a full confusion matrix for label
+  retrieval and, separately, the erasure-flagged logical channel on the
+  memory span, including entanglement fidelity or diamond-distance bounds.
+  This directly tests whether associative basin contraction can coexist with
+  preservation of inter-memory coherence.
+\end{enumerate}
+
+\begin{insightbox}[title={The most useful research-level takeaway}]
+The poster's strongest idea is not merely that a numerical optimizer found
+good curves. It is that rank-two Hebbian geometry, local detailed-balance
+dynamics, and global cat parity can be reorganized into an exact
+polynomial-size model whose collective barriers become stronger with system
+size. The next scientific step is to determine which part of that mechanism
+survives many patterns, hardware-local controls, and channel-level
+quantum-memory tests.
+\end{insightbox}
+
+\begin{thebibliography}{99}
+
+\bibitem{Hopfield1982}
+J. J. Hopfield,
+``Neural networks and physical systems with emergent collective computational
+abilities,''
+\emph{Proceedings of the National Academy of Sciences}
+\textbf{79}, 2554--2558 (1982),
+\href{https://doi.org/10.1073/pnas.79.8.2554}
+{doi:10.1073/pnas.79.8.2554}.
+
+\bibitem{Amit1985}
+D. J. Amit, H. Gutfreund, and H. Sompolinsky,
+``Storing infinite numbers of patterns in a spin-glass model of neural
+networks,''
+\emph{Physical Review Letters} \textbf{55}, 1530--1533 (1985),
+\href{https://doi.org/10.1103/PhysRevLett.55.1530}
+{doi:10.1103/PhysRevLett.55.1530}.
+
+\bibitem{Davies1974}
+E. B. Davies,
+``Markovian master equations,''
+\emph{Communications in Mathematical Physics}
+\textbf{39}, 91--110 (1974),
+\href{https://doi.org/10.1007/BF01608389}
+{doi:10.1007/BF01608389}.
+
+\bibitem{Rotondo2018}
+P. Rotondo, M. Marcuzzi, J. P. Garrahan, I. Lesanovsky, and M. M\"uller,
+``Open quantum generalisation of Hopfield neural networks,''
+\emph{Journal of Physics A: Mathematical and Theoretical}
+\textbf{51}, 115301 (2018),
+\href{https://doi.org/10.1088/1751-8121/aaabcb}
+{doi:10.1088/1751-8121/aaabcb}.
+
+\bibitem{Marsh2021}
+B. P. Marsh, Y. Guo, R. M. Kroeze, S. Gopalakrishnan, S. Ganguli,
+J. Keeling, and B. L. Lev,
+``Enhancing associative memory recall and storage capacity using confocal
+cavity QED,''
+\emph{Physical Review X} \textbf{11}, 021048 (2021),
+\href{https://doi.org/10.1103/PhysRevX.11.021048}
+{doi:10.1103/PhysRevX.11.021048}.
+
+\bibitem{LabayMora2023}
+A. Labay-Mora, R. Zambrini, and G. L. Giorgi,
+``Quantum associative memory with a single driven-dissipative nonlinear
+oscillator,''
+\emph{Physical Review Letters} \textbf{130}, 190602 (2023),
+\href{https://doi.org/10.1103/PhysRevLett.130.190602}
+{doi:10.1103/PhysRevLett.130.190602}.
+
+\bibitem{LabayMora2025}
+A. Labay-Mora, E. Fiorelli, R. Zambrini, and G. L. Giorgi,
+``Theoretical framework for quantum associative memories,''
+\emph{Quantum Science and Technology} \textbf{10}, 035050 (2025),
+\href{https://doi.org/10.1088/2058-9565/ade184}
+{doi:10.1088/2058-9565/ade184}.
+
+\bibitem{FritschButland1984}
+F. N. Fritsch and J. Butland,
+``A method for constructing local monotone piecewise cubic interpolants,''
+\emph{SIAM Journal on Scientific and Statistical Computing}
+\textbf{5}, 300--304 (1984),
+\href{https://doi.org/10.1137/0905021}
+{doi:10.1137/0905021}.
+
+\bibitem{KingmaBa2015}
+D. P. Kingma and J. Ba,
+``Adam: A method for stochastic optimization,''
+\emph{International Conference on Learning Representations} (2015),
+\href{https://arxiv.org/abs/1412.6980}
+{arXiv:1412.6980}.
+
+\end{thebibliography}
+
+\end{document}

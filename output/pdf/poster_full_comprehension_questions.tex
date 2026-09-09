@@ -1,0 +1,505 @@
+% !TeX program = pdflatex
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{lmodern}
+
+\definecolor{deepburgundy}{HTML}{6E1738}
+\definecolor{softivory}{HTML}{FFF9EF}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=deepburgundy,
+  urlcolor=deepburgundy,
+  pdftitle={Comprehension and Critical-Reading Questions for the Quantum Hopfield Poster}
+}
+
+\newlist{questions}{enumerate}{1}
+\setlist[questions]{
+  label=\arabic*.,
+  leftmargin=2.5em,
+  itemsep=0.55em,
+  topsep=0.35em
+}
+
+\newtcolorbox{studybox}{
+  enhanced,
+  breakable,
+  colback=softivory,
+  colframe=deepburgundy,
+  boxrule=0.7pt,
+  title={How to use this document},
+  fonttitle=\bfseries
+}
+
+\title{\textbf{Comprehension and Critical-Reading Question Bank}\\
+\large Optimal Control of Quantum Hopfield Networks}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{studybox}
+Answer each question without notes first. Then record:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item confidence from 0 to 3;
+  \item the equation, plot, or result supporting the answer;
+  \item one unresolved point;
+  \item one possible counterargument or failure mode.
+\end{enumerate}
+A question is not complete merely because the terminology sounds familiar.
+Try to derive, calculate, or teach the idea aloud whenever possible.
+\end{studybox}
+
+\section{Research problem and conceptual landscape}
+
+\begin{questions}
+  \item What operational task is this system performing: storage, retention,
+  associative recall, state preparation, or some combination?
+
+  \item What makes retrieval associative rather than ordinary addressed state
+  preparation?
+
+  \item What information is the controller allowed to know, and what
+  information must remain hidden from it?
+
+  \item Why is using the same schedule for both memories scientifically
+  important?
+
+  \item What would happen conceptually if a different schedule were supplied
+  for each target memory?
+
+  \item What does quantum mean in this project: quantum targets, quantum
+  dynamics, coherent information storage, or quantum computational advantage?
+
+  \item Which of those meanings are actually demonstrated by the simulations?
+
+  \item What was already known from classical Hopfield networks before this
+  project?
+
+  \item What was already known from open quantum Hopfield or
+  driven-dissipative associative-memory models?
+
+  \item What is the specific contribution of this project, stated without
+  using the words novel, optimal, or scalable?
+
+  \item What observation would falsify the poster's central interpretation?
+
+  \item Which central statement is a mathematical result, which is numerical
+  evidence, and which is only a physical explanation?
+\end{questions}
+
+\section{Classical Hopfield foundation}
+
+\begin{questions}[resume]
+  \item Starting from
+  \[
+    E(\bm s)=-\frac12\sum_{i\neq j}W_{ij}s_is_j,
+  \]
+  can I explicitly derive the energy change produced by flipping one spin?
+
+  \item Why does updating $s_i$ according to its local field tend to decrease
+  the energy?
+
+  \item How do stored patterns become attractors rather than merely low-energy
+  configurations?
+
+  \item What is the difference between exact pattern overlap and membership
+  in an attraction basin?
+
+  \item What does the Hebbian matrix encode physically?
+
+  \item Why is the diagonal convention $W_{ii}=0$ used?
+
+  \item What changes when the number of patterns grows with $N$?
+
+  \item Which complications of a many-pattern Hopfield network are absent
+  when only two patterns are stored?
+\end{questions}
+
+\section{Quantum construction and four-qubit example}
+
+\begin{questions}[resume]
+  \item Why are the targets cats
+  \[
+    \lvert M_\mu\rangle
+    =\frac{\lvert\bm\xi^\mu\rangle+
+    \lvert-\bm\xi^\mu\rangle}{\sqrt2}
+  \]
+  rather than the computational-basis patterns themselves?
+
+  \item Why do a pattern and its global complement represent the same quantum
+  memory label?
+
+  \item For $\lvert M_0\rangle$ and $\lvert M_1\rangle$, what are the
+  eigenvalues of $Z_1Z_2$, $Z_3Z_4$, and $X^{\otimes4}$?
+
+  \item Can I verify directly that both four-qubit memories have energy
+  $-2-K$?
+
+  \item What states have energy $-2+K$, and why?
+
+  \item What is the physical role of each term in
+  \[
+    H_4=-(Z_1Z_2+Z_3Z_4)-KX^{\otimes4}?
+  \]
+
+  \item Why does $X^{\otimes N}$ stabilize plus-cat parity without
+  distinguishing memory $0$ from memory $1$?
+
+  \item Why must the intended label therefore be inferred from the cue rather
+  than from the Hamiltonian control?
+
+  \item What happens to the stored state when $X_i$, $Y_i$, or $Z_i$ acts on
+  it?
+
+  \item Starting from a plus-cat ground state, can I derive the energy costs
+  $2$, $2K$, and $2+2K$ for representative $X$, $Z$, and $Y$ transitions?
+
+  \item Does high fidelity to each individual cat prove that a superposition
+  $a\lvert M_0\rangle+b\lvert M_1\rangle$ is preserved? Why not?
+\end{questions}
+
+\section{Gauge transformation and exact reduction}
+
+\begin{questions}[resume]
+  \item Why is $\widetilde Z_i=\xi_i^0Z_i$ described as gauging the first
+  pattern to all $+1$?
+
+  \item Can I reproduce every algebraic step leading from $J_{ij}$ to
+  \[
+    J_{ij}Z_iZ_j
+    =\frac{J_0}{N}(1+\tau_i\tau_j)
+    \widetilde Z_i\widetilde Z_j?
+  \]
+
+  \item Why do couplings between the agreement and disagreement blocks cancel?
+
+  \item Why do the surviving couplings become ferromagnetic within each block?
+
+  \item Can I derive
+  \[
+    H_Z=-\frac{J_0}{N}(M_A^2+M_B^2-N)?
+  \]
+
+  \item What do the four possible block orientations represent physically?
+
+  \item Why are the only nonredundant geometric data for two patterns the
+  block sizes, or equivalently their Hamming distance?
+
+  \item Why are distances $d$ and $N-d$ equivalent for cat memories?
+
+  \item What information is stored in each reduced coordinate
+  $(k_A,k_B,\pi,\ell)$?
+
+  \item Why do $k_A$ and $k_B$ stop at $n_A-1$ and $n_B-1$ rather than at
+  $n_A$ and $n_B$?
+
+  \item Why is the degeneracy
+  \[
+    \binom{n_A-1}{k_A}\binom{n_B-1}{k_B}?
+  \]
+
+  \item Can I prove that summing these degeneracies gives $2^N$?
+
+  \item Can I derive $D_{\mathrm{reduced}}=4n_An_B$?
+
+  \item For balanced memories, why does this become $N^2$?
+
+  \item What exact symmetry would be broken by site-dependent couplings, bath
+  strengths, or cue probabilities?
+
+  \item Why is this a strong-lumpability reduction rather than a mean-field
+  approximation?
+
+  \item Which fluctuations remain present in the reduced model that
+  mean-field theory would discard?
+\end{questions}
+
+\section{Bath dynamics and finite-time retrieval}
+
+\begin{questions}[resume]
+  \item What does $\Delta E$ mean in
+  \[
+    w(\Delta E,T)=\frac{\Gamma}{1+e^{\Delta E/T}}?
+  \]
+
+  \item Can I prove
+  \[
+    \frac{w(\Delta E,T)}{w(-\Delta E,T)}
+    =e^{-\Delta E/T}?
+  \]
+
+  \item What happens to uphill, downhill, and zero-energy transitions as
+  $T\to0$?
+
+  \item Why does low temperature not freeze strongly downhill repair in this
+  particular rate model?
+
+  \item What happens as $T\to\infty$?
+
+  \item Why do the columns of the Markov generator sum to zero?
+
+  \item How do the multiplicities of microscopic transitions enter the
+  reduced rate equation?
+
+  \item Why does the stationary probability contain both a Boltzmann factor
+  and a degeneracy factor?
+
+  \item Why is the reported baseline final state not simply a Boltzmann
+  distribution at $T=0.5\Gamma$?
+
+  \item What is the difference between a finite-time dynamical state and an
+  equilibrium state?
+
+  \item If the fixed-control generator is primitive, what happens to the
+  memory label as $t\to\infty$?
+
+  \item Why should the reported effect be described as finite-time or
+  metastable retrieval rather than two permanent asymptotic attractors?
+
+  \item What assumptions are hidden in using instantaneous Davies-type rates
+  while $K(t)$ and $T(t)$ change?
+
+  \item Which real bath effects could invalidate those assumptions?
+\end{questions}
+
+\section{Corrupted cues and the scaling mechanism}
+
+\begin{questions}[resume]
+  \item Can I derive
+  \[
+    F_\mu(0)=(1-q)^N+q^N
+  \]
+  directly from the two error masks that return the same cat?
+
+  \item Why does flipping all $N$ qubits return the original cat?
+
+  \item Why is the claim that all $r>0$ shells have zero overlap only correct
+  on the tested range $1\le r\le N/2$?
+
+  \item Which two error masks map one memory cat to its competitor?
+
+  \item Can I derive
+  \[
+    Q_{\nu\neq\mu|\mu}(0)
+    =q^d(1-q)^{N-d}+q^{N-d}(1-q)^d?
+  \]
+
+  \item For balanced memories, why does this reduce to
+  \[
+    2[q(1-q)]^{N/2}?
+  \]
+
+  \item At $N=4$ and $q=0.20$, can I calculate the initial correct, wrong, and
+  leakage probabilities by hand?
+
+  \item Can I repeat that calculation for $N=12$?
+
+  \item Why can the exact target overlap approach zero while useful
+  information about the target remains in the state?
+
+  \item What information is carried by the signs of the two block
+  magnetizations?
+
+  \item Can I derive the block defect energy
+  \[
+    \Delta E_{\mathrm{block}}(k)
+    =\frac{4J_0}{N}k(n-k)?
+  \]
+
+  \item Why is the maximum barrier approximately $J_0n^2/N$?
+
+  \item Why does balanced separation make this barrier extensive in $N$?
+
+  \item How does concentration of the binomial distribution make the block
+  majority more reliable when $q<1/2$?
+
+  \item Why is the large-deviation argument an explanation rather than a proof
+  of $F_N(t_f)\to1$?
+
+  \item Which entropic and dynamical effects are missing from the simple
+  barrier argument?
+\end{questions}
+
+\section{Optimal-control method}
+
+\begin{questions}[resume]
+  \item Why are seven knots used instead of optimizing an independent control
+  value at every time step?
+
+  \item What physical behavior is encouraged by the terminal, late-window,
+  and whole-trajectory terms?
+
+  \item Why is a high terminal fidelity alone potentially misleading?
+
+  \item What do the slope and curvature penalties prevent?
+
+  \item Why is temperature parameterized through a softplus coordinate?
+
+  \item Does the $1.5\Gamma$ factor in the softplus formula impose an upper
+  bound?
+
+  \item Why does the hot-start experiment show that the removed temperature
+  ceiling was inactive?
+
+  \item What does the discrete adjoint calculate?
+
+  \item Why is it cheaper than finite-differencing every control knot?
+
+  \item What is exact about the adjoint gradient, and what remains
+  approximate?
+
+  \item Why is a separate DOP853 propagation scientifically useful?
+
+  \item Does multi-start Adam prove that the reported schedule is globally
+  optimal?
+
+  \item What does optimal mean operationally in this project?
+
+  \item Why is the schedule reoptimized for each $N$, and how does that limit
+  a scaling claim?
+
+  \item How much of the final improvement comes from collective passive
+  dynamics, and how much comes from optimization?
+\end{questions}
+
+\section{Confusion matrix and leakage}
+
+\begin{questions}[resume]
+  \item In the notation $Q_{\nu|\mu}$, which index denotes the input label and
+  which denotes the output?
+
+  \item For two input memories, what are all possible reported outcomes?
+
+  \item Why should the outside-manifold outcome $\perp$ be included rather
+  than silently discarded?
+
+  \item Can I write the extended confusion matrix explicitly as
+  \[
+    Q=
+    \begin{pmatrix}
+      Q_{0|0} & Q_{0|1}\\
+      Q_{1|0} & Q_{1|1}\\
+      Q_{\perp|0} & Q_{\perp|1}
+    \end{pmatrix}?
+  \]
+
+  \item What is the correct-label probability for each column?
+
+  \item What is the wrong-label probability for each column?
+
+  \item Why is $Q_{\perp|\mu}=1-P_{\mathcal M}$ the leakage probability?
+
+  \item What exactly is the memory-manifold population $P_{\mathcal M}$?
+
+  \item Why must
+  \[
+    Q_{\mu|\mu}
+    +Q_{\nu\neq\mu|\mu}
+    +Q_{\perp|\mu}=1?
+  \]
+
+  \item What is the difference between a wrong-label error and leakage?
+
+  \item Which error means that the dynamics reached a valid stored state but
+  chose the wrong one?
+
+  \item Which error means that the output is not either stored memory?
+
+  \item Why can target fidelity alone not distinguish confusion from leakage?
+
+  \item What does it mean physically that optimized leakage is approximately
+  $10^{-8}$--$10^{-7}$?
+
+  \item If leakage is almost zero but target fidelity is $0.89$, where is the
+  remaining $0.11$ probability?
+
+  \item Does eliminating leakage prove successful associative recall?
+
+  \item What does the low-separation result reveal about label ambiguity?
+
+  \item Why is balanced separation easier than low separation?
+
+  \item How would a controller that merely pumps every state into the memory
+  manifold appear in these plots?
+
+  \item How would a controller that always prepares $\lvert M_0\rangle$ appear
+  in the full confusion matrix?
+
+  \item Why could averaging over the two symmetric input labels conceal a
+  controller bias if the symmetry were imperfect?
+
+  \item Should the poster display the full matrix, the symmetry-averaged
+  three-component partition, or both?
+
+  \item What does the initial/baseline/optimized partition plot say that the
+  final-only plot does not?
+
+  \item Which figure most clearly demonstrates transfer from leakage into the
+  memory manifold?
+
+  \item Which figure most clearly demonstrates that residual error is label
+  confusion?
+
+  \item Why is a logarithmic scale appropriate for optimized leakage but
+  potentially misleading if the caption is unclear?
+
+  \item Can I describe each confusion/leakage figure in one sentence without
+  using the phrase we can see?
+\end{questions}
+
+\section{Critical interpretation and claim boundaries}
+
+\begin{questions}[resume]
+  \item Does zero initial target fidelity imply zero initial label
+  information?
+
+  \item Does increasing final fidelity with $N$ prove a thermodynamic
+  retrieval threshold?
+
+  \item Does $D_{\mathrm{reduced}}=N^2$ prove that the hardware resources scale
+  polynomially?
+
+  \item Does retrieving two nonclassical cat targets prove preservation of an
+  unknown logical qubit?
+
+  \item Does near-zero leakage prove near-perfect quantum memory?
+
+  \item Does high target fidelity prove quantum advantage over a classical
+  decoder?
+
+  \item Does an exact reduction for two patterns imply an efficient reduction
+  when $p$ grows with $N$?
+
+  \item How does the global $X^{\otimes N}$ interaction complicate
+  experimental implementation?
+
+  \item Which conclusion survives if the optimized control is replaced by the
+  constant baseline?
+
+  \item Which conclusion survives if the system is observed for much longer
+  than $16/\Gamma$?
+
+  \item Which claim depends most strongly on balanced separation?
+
+  \item Which claim depends most strongly on the local independent-$X$ cue
+  model?
+
+  \item What alternative explanation could produce an increasing final
+  fidelity with $N$?
+
+  \item What additional plot or calculation would distinguish that alternative
+  explanation from the project's preferred explanation?
+
+  \item Which statement on the poster would a skeptical referee challenge
+  first, and how would I defend or narrow it?
+\end{questions}
+
+\end{document}

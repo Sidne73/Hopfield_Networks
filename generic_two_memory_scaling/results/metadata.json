@@ -1,0 +1,69 @@
+{
+  "study": "generic two-memory local-cue scaling",
+  "n_values": [
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "families": [
+    "no_ancilla",
+    "fully_protected_ancilla",
+    "protected_noisy_ancilla",
+    "unprotected_noisy_ancilla"
+  ],
+  "separation_families": {
+    "low": "round(0.25 N)",
+    "balanced": "N/2"
+  },
+  "independent_q_values": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.4
+  ],
+  "training_q_values": [
+    0.1,
+    0.2
+  ],
+  "training_radius_fractions_of_effective_distance": [
+    0.25,
+    0.4
+  ],
+  "ising_scale_J0": 2.0,
+  "bath_rate_Gamma": 1.0,
+  "total_time": 16.0,
+  "control_knots": 7,
+  "adjoint_steps": 480,
+  "temperature_bounds": [
+    0.15,
+    1.5
+  ],
+  "K_bounds": [
+    0.25,
+    4.0
+  ],
+  "g_bounds": [
+    0.25,
+    4.0
+  ],
+  "objective_weights": {
+    "terminal": 0.55,
+    "retention": 0.35,
+    "trajectory": 0.1
+  },
+  "retention_fraction": 0.25,
+  "slope_penalty": 0.02,
+  "curvature_penalty": 0.01,
+  "optimizer": "fixed-budget projected Adam with exact discrete-adjoint gradient",
+  "validation_integrator": "DOP853",
+  "lumping": "exact agreement/disagreement permutation strong lumping",
+  "total_runtime_seconds": 348.51744170000165,
+  "metric_rows": 2080,
+  "optimization_rows": 20
+}

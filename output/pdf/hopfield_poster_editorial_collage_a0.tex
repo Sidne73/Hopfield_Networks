@@ -1,0 +1,181 @@
+\documentclass[12pt]{article}
+\usepackage[paperwidth=841mm,paperheight=1189mm,left=190mm,right=18mm,top=17mm,bottom=17mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[default]{sourcesanspro}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usetikzlibrary{calc,shapes.geometric}
+\graphicspath{{../../classical_hopfield_networks/plots/}{../../generic_two_memory_balanced_unbounded_temperature/figures/}}
+\input{innovative_poster_content.tex}
+
+\definecolor{Ivory}{HTML}{FFFDF5}
+\definecolor{Cobalt}{HTML}{1847D6}
+\definecolor{Coral}{HTML}{FF5C5C}
+\definecolor{Lemon}{HTML}{F7D63D}
+\definecolor{Ink}{HTML}{171717}
+\definecolor{PaleBlue}{HTML}{EAF0FF}
+\definecolor{PaleCoral}{HTML}{FFEAEA}
+\definecolor{PaleYellow}{HTML}{FFF8CF}
+\pagecolor{Ivory}
+\color{Ink}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.2mm}
+\setlist[itemize,enumerate]{leftmargin=10mm,itemsep=1.2mm,topsep=1mm}
+\newcommand{\bodyfont}{\fontsize{21}{25}\selectfont}
+\newcommand{\edtitle}[3]{%
+  {\color{#1}\fontsize{66}{70}\selectfont\bfseries #2}\hspace{5mm}%
+  {\fontsize{31}{36}\selectfont\bfseries #3}\par\vspace{2mm}}
+\newcommand{\edcaption}[1]{%
+  {\color{Coral}\fontsize{15}{18}\selectfont\bfseries #1}\par}
+\tcbset{
+  paper/.style={enhanced,colback=white,colframe=Ink,boxrule=.7mm,arc=0mm,
+    left=7mm,right=7mm,top=6mm,bottom=6mm},
+  bluepaper/.style={paper,colback=PaleBlue,colframe=Cobalt},
+  coralpaper/.style={paper,colback=PaleCoral,colframe=Coral},
+  yellowpaper/.style={paper,colback=PaleYellow,colframe=Ink}
+}
+
+\begin{document}
+\bodyfont
+
+% Full-height editorial spine and cut-paper background accents.
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[Cobalt] (current page.north west) rectangle ([xshift=17.2cm]current page.south west);
+  \fill[Coral,rotate around={-7:([xshift=47cm,yshift=-32cm]current page.north west)}]
+    ([xshift=37cm,yshift=-27cm]current page.north west) rectangle ++(31cm,-5cm);
+  \fill[Lemon,rotate around={5:([xshift=61cm,yshift=-68cm]current page.north west)}]
+    ([xshift=48cm,yshift=-65cm]current page.north west) rectangle ++(27cm,-5cm);
+  \fill[Coral] ([xshift=79cm,yshift=-104cm]current page.north west) circle (22mm);
+  \node[rotate=90,text=white,font=\bfseries\fontsize{31}{35}\selectfont]
+    at ([xshift=8.6cm,yshift=-59.5cm]current page.north west)
+    {OPEN QUANTUM HOPFIELD NETWORKS};
+  \node[rotate=90,text=Lemon,font=\bfseries\fontsize{18}{22}\selectfont]
+    at ([xshift=3.4cm,yshift=-59.5cm]current page.north west)
+    {CUE / REPAIR / RETRIEVE / REMEMBER};
+  \node[text=white,font=\bfseries\fontsize{48}{52}\selectfont,align=center]
+    at ([xshift=8.6cm,yshift=-14cm]current page.north west) {0.0687\\$\downarrow$\\0.8907};
+  \node[text=white,font=\fontsize{17}{21}\selectfont,align=center,text width=12cm]
+    at ([xshift=8.6cm,yshift=-105cm]current page.north west) {\PosterAuthors\\[2mm]\PosterAffiliations};
+\end{tikzpicture}
+
+% Typographic masthead.
+\begin{minipage}{\linewidth}
+{\color{Coral}\fontsize{22}{26}\selectfont\bfseries RESEARCH, BUT MAKE IT A STORY}\par
+\vspace{3mm}
+{\fontsize{54}{59}\selectfont\bfseries \PosterTitle\par}
+\vspace{3mm}
+{\color{Cobalt}\fontsize{23}{28}\selectfont \PosterSubtitle\par}
+\end{minipage}
+
+\vspace{8mm}
+
+% Row 1.
+\noindent
+\begin{minipage}[t]{0.38\linewidth}
+\begin{tcolorbox}[yellowpaper,height=220mm,valign=top]
+\edtitle{Cobalt}{01}{A memory is an attractor}
+\IntroBlock
+\begin{center}\includegraphics[width=.90\linewidth,height=104mm,keepaspectratio]{mnist_reconstruction.png}\end{center}
+\edcaption{Classical cue / corruption / reconstruction}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.59\linewidth}
+\begin{tcolorbox}[bluepaper,height=220mm,valign=top]
+\edtitle{Coral}{02}{The result arrives before the method}
+\begin{minipage}[t]{0.65\linewidth}
+  \centering\includegraphics[width=.98\linewidth,height=105mm,keepaspectratio]{balanced_noise_scaling.png}
+\edcaption{Balanced retrieval under independent flips}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+{\color{Cobalt}\fontsize{31}{36}\selectfont\bfseries RAW CUE}\par
+{\fontsize{28}{33}\selectfont $0.4112\rightarrow0.0687$}\par\vspace{7mm}
+{\color{Coral}\fontsize{31}{36}\selectfont\bfseries CONTROLLED}\par
+{\fontsize{28}{33}\selectfont $0.6699\rightarrow0.8907$}\par\vspace{7mm}
+At $q=0.20$ and $N:4\rightarrow12$, the cue overlap shrinks while controlled
+associative retrieval becomes stronger.
+\end{minipage}
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{7mm}
+
+% Row 2.
+\noindent
+\begin{minipage}[t]{0.59\linewidth}
+\begin{tcolorbox}[coralpaper,height=250mm,valign=top]
+\edtitle{Cobalt}{03}{The controls learn a choreography}
+\begin{center}\includegraphics[width=.94\linewidth,height=177mm,keepaspectratio]{optimal_controls.png}\end{center}
+\InterpretationBlock
+\edcaption{Temperature and cat-parity schedules across five system sizes}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.38\linewidth}
+\begin{tcolorbox}[paper,height=250mm,valign=top]
+\edtitle{Coral}{04}{Reconstruction starts at zero}
+\begin{center}\includegraphics[width=.96\linewidth,height=150mm,keepaspectratio]{balanced_exact_radius.png}\end{center}
+\ExactResultBlock
+\edcaption{Exact-radius cues contain no target component initially}
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{7mm}
+
+% Row 3.
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\begin{tcolorbox}[paper,height=250mm,valign=top]
+\edtitle{Cobalt}{05}{The mechanism is exact}
+{\fontsize{17}{20}\selectfont
+\FourQBlock
+\begin{center}\includegraphics[width=.90\linewidth,height=78mm,keepaspectratio]{n4_retrieval.png}\end{center}
+\BathBlock
+\ReductionBlock
+}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\begin{tcolorbox}[yellowpaper,height=250mm,valign=top]
+\edtitle{Coral}{06}{Robustness has coordinates}
+{\fontsize{17}{20}\selectfont
+\begin{minipage}[t]{0.54\linewidth}
+\centering\includegraphics[width=.98\linewidth,height=79mm,keepaspectratio]{noise_tolerance_map.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\linewidth}
+\RobustnessBlock
+\vspace{4mm}
+\ControlObjectiveBlock
+\end{minipage}
+\vspace{4mm}
+\begin{center}\includegraphics[width=.75\linewidth,height=44mm,keepaspectratio]{analytic_validation.png}\end{center}
+{\fontsize{14}{17}\selectfont\ValidationBlock}
+}
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{7mm}
+
+\begin{tcolorbox}[enhanced,colback=Ink,colframe=Ink,boxrule=0pt,arc=0mm,
+  height=150mm,left=9mm,right=9mm,top=7mm,bottom=6mm,valign=center]
+\color{white}
+\begin{minipage}[t]{0.34\linewidth}
+{\color{Lemon}\fontsize{32}{37}\selectfont\bfseries THE MEMORY OF THE POSTER}\par\vspace{3mm}
+\ConclusionsBlock
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}
+{\color{Coral}\fontsize{32}{37}\selectfont\bfseries HONEST LIMITS}\par\vspace{3mm}
+\LimitsBlock
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}
+{\color{Cobalt!35!white}\fontsize{32}{37}\selectfont\bfseries NEXT ISSUE}\par\vspace{3mm}
+\NextBlock
+\end{minipage}
+\end{tcolorbox}
+
+\end{document}

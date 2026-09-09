@@ -1,0 +1,596 @@
+% !TeX program = pdflatex
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{lmodern}
+
+\definecolor{deepburgundy}{HTML}{6E1738}
+\definecolor{softivory}{HTML}{FFF9EF}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=deepburgundy,
+  urlcolor=deepburgundy,
+  pdftitle={Question Bank for Rewriting the Quantum Hopfield Poster}
+}
+
+\newlist{questions}{enumerate}{1}
+\setlist[questions]{
+  label=\arabic*.,
+  leftmargin=2.5em,
+  itemsep=0.55em,
+  topsep=0.35em
+}
+
+\newtcolorbox{writingbox}[1]{
+  enhanced,
+  breakable,
+  colback=softivory,
+  colframe=deepburgundy,
+  boxrule=0.7pt,
+  title={#1},
+  fonttitle=\bfseries
+}
+
+\title{\textbf{Question Bank for Rewriting the Poster in Your Own Words}\\
+\large Optimal Control of Quantum Hopfield Networks}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{writingbox}{How to use this document}
+Do not answer these questions in poster language at first. Answer them as if
+you were explaining the project to a colleague at a whiteboard. For each
+poster block, first write a one-sentence claim, then name the evidence for
+that claim, and finally state its most important qualification. Only after
+that should you compress the answer into poster prose.
+
+An effective block usually has the form
+\[
+  \text{question or obstacle}
+  \longrightarrow \text{method}
+  \longrightarrow \text{result}
+  \longrightarrow \text{meaning}.
+\]
+Every numerical or comparative statement should be traceable to a displayed
+equation, plot, table, or explicitly named calculation.
+\end{writingbox}
+
+\begin{writingbox}{Dataset consistency decision required before rewriting}
+The current poster results use the
+\texttt{generic\_two\_memory\_balanced\_unbounded\_temperature} study,
+whereas the existing confusion--leakage report was generated from the joint
+low-temperature and balanced dataset in
+\texttt{generic\_two\_memory\_scaling\_ultracold\_no\_ancilla}.
+The trends are closely related, but the numerical values are not identical.
+Before inserting those plots, decide whether to regenerate them from the
+poster dataset or to change the surrounding text and captions so that the
+older joint study is identified accurately. Do not silently combine the two.
+\end{writingbox}
+
+\section{Narrative spine}
+
+\begin{questions}
+  \item What is the single research question that every poster block should
+  help answer?
+
+  \item Can that question be stated without using the words \emph{novel},
+  \emph{powerful}, \emph{robust}, or \emph{scalable}?
+
+  \item What is the initial condition, what operation is applied, and what
+  observable decides whether retrieval succeeded?
+
+  \item What is the baseline against which the controlled protocol is judged?
+
+  \item Which result is the strongest direct answer to the research question?
+
+  \item Which two supporting results are necessary for interpreting the main
+  result, and which results are merely supplementary?
+
+  \item What should a reader understand after the first 20 seconds, after two
+  minutes, and after a careful reading?
+
+  \item If the poster had only four blocks---problem, model, result, and
+  qualification---what would each block say?
+
+  \item Where does the present draft repeat a claim instead of adding a new
+  link in the argument?
+
+  \item What claim should remain in the conclusion that has already been
+  demonstrated rather than merely proposed?
+\end{questions}
+
+\section{Title and opening claim}
+
+\begin{questions}[resume]
+  \item What does \emph{optimal control} modify in the dynamics?
+
+  \item What precise object is meant by a \emph{quantum Hopfield network} in
+  this work?
+
+  \item Is \emph{scalable} being used to describe a polynomial simulation
+  reduction, an improving retrieval trend with $N$, feasible hardware, or all
+  three? Which meaning is actually supported?
+
+  \item Can the title name the central operational result without claiming
+  more than the finite-size data establish?
+
+  \item What is the shortest opening sentence that distinguishes this project
+  from ordinary quantum state preparation?
+
+  \item Which unfamiliar term in the title or subtitle must be defined in the
+  first block?
+\end{questions}
+
+\section{Classical Hopfield context}
+
+\begin{questions}[resume]
+  \item In your own words, what is an attractor in a classical Hopfield
+  network?
+
+  \item How does a corrupted cue become associated with a stored pattern in
+  the classical picture?
+
+  \item Which part of that picture is preserved by the quantum model and
+  which part is changed?
+
+  \item Why is exact target fidelity a stricter success criterion than a
+  positive average overlap?
+
+  \item Why does the poster need classical Hopfield context at all?
+
+  \item What one sentence of classical context is sufficient for a reader who
+  already knows associative memory?
+
+  \item What limitation of the classical analogy should be stated so that the
+  reader does not imagine a direct neuron-by-neuron quantization?
+\end{questions}
+
+\section{Why an open quantum memory?}
+
+\begin{questions}[resume]
+  \item Why are the stored objects coherent cat states rather than individual
+  computational-basis strings?
+
+  \item What physical resource does the bath provide rather than merely
+  destroy?
+
+  \item Why can dissipation correct a cue here instead of simply decohering it?
+
+  \item What is meant by a \emph{local bath transition} in the model?
+
+  \item What does \emph{memory blind} mean operationally for the control
+  schedule?
+
+  \item Why would a memory-dependent controller weaken the associative-memory
+  interpretation?
+
+  \item What roles are played separately by passive energetics, bath-induced
+  transitions, and time-dependent control?
+
+  \item What claim about quantum advantage is \emph{not} established by this
+  study and therefore should not be implied?
+
+  \item Can the motivation be written as a conflict between two needs, such
+  as correction and coherent stabilization?
+\end{questions}
+
+\section{The four-qubit construction}
+
+\begin{questions}[resume]
+  \item What are the two stored classical patterns in the four-qubit example?
+
+  \item Why is each logical memory represented together with its bitwise
+  complement?
+
+  \item How do the two cat states differ from a classical mixture of a pattern
+  and its complement?
+
+  \item What does the Ising part of the Hamiltonian favor energetically?
+
+  \item What does the global product $X_1X_2X_3X_4$ do to a computational
+  basis string?
+
+  \item Why does that product couple the two branches of each cat state?
+
+  \item What are the meanings and units of the couplings appearing in the
+  four-qubit Hamiltonian?
+
+  \item Which parameter is fixed and which parameters are controlled in time?
+
+  \item Why is the four-qubit example useful pedagogically if the principal
+  claim concerns several values of $N$?
+
+  \item Which details of this example belong in the main text and which belong
+  only in an equation caption?
+\end{questions}
+
+\section{Cues, bath transitions, and retrieval}
+
+\begin{questions}[resume]
+  \item How is an independently corrupted cue generated at flip probability
+  $q$?
+
+  \item Why does its initial target fidelity equal
+  $(1-q)^N+q^N$?
+
+  \item What does the second term $q^N$ represent physically?
+
+  \item How is an exact-radius cue generated, and what is held fixed in that
+  ensemble?
+
+  \item Under what condition is the initial target fidelity actually zero for
+  an exact-radius cue?
+
+  \item Why must the special case $r=N$ be excluded from the statement that
+  every nonzero exact radius has zero target fidelity?
+
+  \item Why does zero exact target overlap not mean that the cue contains no
+  information about the intended memory?
+
+  \item What transitions are produced by the $X$, $Y$, and $Z$ bath channels?
+
+  \item How do the transition rates encode an energetic preference for
+  downhill moves at low temperature?
+
+  \item What does \emph{repair} mean in terms of population flow between
+  sectors, rather than as a metaphor?
+
+  \item What finite evolution time is used, and why does it matter when
+  defining the uncontrolled baseline?
+
+  \item Does the protocol demonstrate convergence to an equilibrium state or
+  successful retrieval at a selected finite time?
+\end{questions}
+
+\section{Gauge transformation and exact reduction}
+
+\begin{questions}[resume]
+  \item What transformation sends the first stored pattern to the all-$+1$
+  configuration?
+
+  \item After that transformation, how are the agreement and disagreement
+  site sets $A$ and $B$ defined?
+
+  \item Why are all sites within a given block dynamically equivalent?
+
+  \item Which symmetry makes a description by block occupations exact rather
+  than approximate?
+
+  \item Why is the reduced dimension $4|A||B|$ in the sector used by the
+  study?
+
+  \item How does this compare with the $2^N$ dimension of the full state
+  space?
+
+  \item What is being reduced---the physical system, the exact population
+  dynamics, or the quantum Hilbert space itself?
+
+  \item Why do balanced memories, $|A|=|B|=N/2$, form the central case?
+
+  \item What feature of the energy landscape changes with the balanced block
+  geometry?
+
+  \item Which part of the scaling evidence depends on this symmetry and may
+  fail for generic pattern pairs?
+
+  \item Can the reduction paragraph state both the computational benefit and
+  its restricted domain in two sentences?
+\end{questions}
+
+\section{Control objective and optimization}
+
+\begin{questions}[resume]
+  \item Which two control functions are optimized, and what physical terms do
+  they multiply?
+
+  \item Why are the controls represented by seven knots?
+
+  \item How is a continuous schedule constructed between those knots?
+
+  \item What constraints or bounds are imposed on the controls?
+
+  \item What is the objective function for one cue, and how is it averaged
+  over memories and corruptions?
+
+  \item Is a separate schedule optimized for each $N$? If so, what comparison
+  across $N$ remains meaningful?
+
+  \item In exactly what sense is one schedule shared between stored targets?
+
+  \item What does the adjoint method compute?
+
+  \item Why is an adjoint gradient useful compared with differentiating once
+  per control parameter?
+
+  \item What does Adam contribute, and what does it not guarantee about the
+  global optimum?
+
+  \item How are the optimized schedules validated after optimization?
+
+  \item What is the uncontrolled reference protocol: zero control, constant
+  control, or another fixed schedule?
+
+  \item Does the plotted gain compare the final controlled state with the
+  initial cue or with a bath-evolved uncontrolled state? Why must those two
+  comparisons not be conflated?
+
+  \item What information about optimization variability or random restarts is
+  needed before calling a schedule optimal?
+\end{questions}
+
+\section{Main scaling result}
+
+\begin{questions}[resume]
+  \item What quantity is plotted on each axis of the main scaling figure?
+
+  \item Which curves correspond to initial fidelity, uncontrolled final
+  fidelity, and optimized final fidelity?
+
+  \item What changes with $N$, and what parameters are held fixed?
+
+  \item Is the optimized final fidelity monotone over every tested size or is
+  the claim only an overall trend?
+
+  \item Why does a smaller initial exact fidelity at larger $N$ make the
+  retrieval task stricter?
+
+  \item Could the apparent improvement arise from changing optimization
+  freedom, simulation time, temperature, or sample composition with $N$?
+
+  \item What evidence rules out those alternative explanations?
+
+  \item What finite range of $N$ was tested?
+
+  \item Which wording accurately reports finite-size evidence without
+  extrapolating to the thermodynamic limit?
+
+  \item Is the most informative comparison an absolute final fidelity, an
+  absolute gain, or a gain relative to the baseline error?
+
+  \item What uncertainty, sampling variation, or optimization variation is
+  shown, and what remains unquantified?
+
+  \item What does the main trend suggest physically about the label-bearing
+  block, and what direct measurement supports that interpretation?
+\end{questions}
+
+\section{Confusion matrix and leakage replacement block}
+
+\begin{questions}[resume]
+  \item What are the mutually exclusive outcomes for a cue intended for
+  memory $\mu$: correct retrieval, retrieval of the other stored memory, and
+  leakage outside the memory subspace?
+
+  \item How are those three quantities calculated from the final density
+  operator or population vector?
+
+  \item Why must they satisfy
+  \[
+    P_{\mathrm{correct}}+P_{\mathrm{wrong}}+P_{\mathrm{leak}}=1?
+  \]
+
+  \item What does each row of a confusion matrix condition on?
+
+  \item What does each memory column represent?
+
+  \item Where should leakage be displayed if it is not itself another stored
+  label?
+
+  \item Why is target fidelity alone unable to distinguish misclassification
+  from failure to enter any memory sector?
+
+  \item Which failure mode dominates before control, and which dominates after
+  control?
+
+  \item Does control increase correct retrieval by reducing wrong-memory
+  confusion, leakage, or both?
+
+  \item Are the two memories treated symmetrically in every plotted case?
+
+  \item If small asymmetries appear, are they physical, statistical, or
+  numerical?
+
+  \item How does the decomposition change with system size $N$?
+
+  \item How does it change with corruption strength $q$ or exact radius $r$?
+
+  \item Which one or two panels are sufficient to teach the concept without
+  overcrowding the poster?
+
+  \item What should the caption teach about reading a row of the matrix before
+  interpreting its colors?
+
+  \item Which dataset generated the proposed confusion and leakage plots?
+
+  \item Does that dataset match the model, temperature assumptions, optimized
+  schedules, and numerical values elsewhere in the poster?
+
+  \item If the existing report is retained, what explicit wording prevents the
+  reader from assuming it is a decomposition of the current scaling curve?
+
+  \item If the plots are regenerated, which cases should be chosen to make a
+  fair before-versus-after comparison?
+
+  \item What new conclusion does this block support that was not visible in
+  the original analytical-validation block?
+\end{questions}
+
+\section{Optimal-control schedule}
+
+\begin{questions}[resume]
+  \item What qualitative phases can actually be read from the optimized
+  $T(t)$ and $K(t)$ curves?
+
+  \item At what times is correction favored and at what times is coherent
+  stabilization favored?
+
+  \item Which observable shows that the cue is being repaired during the first
+  phase?
+
+  \item Which observable shows that cat parity or the target sector is being
+  stabilized during the second phase?
+
+  \item Does the same retrieve-then-stabilize ordering occur for every tested
+  $N$ and every optimizer run?
+
+  \item Is \emph{progressively protects} a direct observation or a mechanistic
+  interpretation?
+
+  \item What alternative interpretation of the schedule should be considered?
+
+  \item Can the prose distinguish what the curves show from what the authors
+  infer?
+
+  \item What minimal annotation on the schedule plot would allow the reader to
+  see the interpretation without a long paragraph?
+\end{questions}
+
+\section{Noise tolerance}
+
+\begin{questions}[resume]
+  \item What kind of noise or cue corruption is being varied in the tolerance
+  panel?
+
+  \item Is the schedule reoptimized for each noise level or reused unchanged?
+
+  \item Why is that distinction essential to the meaning of \emph{robustness}?
+
+  \item What is the corresponding initial target fidelity at each reported
+  corruption level?
+
+  \item What baseline final fidelity should the controlled value be compared
+  with?
+
+  \item Is a final fidelity below one half evidence of useful retrieval? What
+  additional comparison is needed before answering?
+
+  \item Do the data show tolerance, graceful degradation, or robustness over a
+  specified range? Which term is most accurate?
+
+  \item How many system sizes and noise models support the statement?
+\end{questions}
+
+\section{Conclusion}
+
+\begin{questions}[resume]
+  \item What is the strongest result that the data directly establish?
+
+  \item What is the central mechanism suggested by the data?
+
+  \item What is the most important computational contribution?
+
+  \item Which conclusion concerns exact-radius cues, and why is it stronger
+  than simply observing nonzero initial overlap?
+
+  \item Which claim is specific to balanced two-memory geometry?
+
+  \item Which words in the current conclusion overgeneralize from the tested
+  sizes or model?
+
+  \item Can each conclusion bullet be paired mentally with one figure or
+  equation on the poster?
+
+  \item If a conclusion cannot be paired with evidence, should it be removed,
+  weakened, or moved to future work?
+
+  \item What should the reader remember one day after seeing the poster?
+\end{questions}
+
+\section{Scope, limitations, and next steps}
+
+\begin{questions}[resume]
+  \item Which assumptions make the reduced dynamics exact?
+
+  \item How many memories are stored, and how special is their balanced
+  relationship?
+
+  \item Are coherences within and outside the memory sector tracked fully, or
+  is the working dynamics population based?
+
+  \item What assumptions are made about the bath: Markovianity, weak coupling,
+  detailed balance, and channel locality?
+
+  \item Which Hamiltonian term is nonlocal and may be hard to implement?
+
+  \item What range of $N$, $q$, $r$, temperature, and evolution time has been
+  tested?
+
+  \item Has the study demonstrated hardware feasibility or only model-level
+  performance?
+
+  \item What happens for unbalanced pattern pairs?
+
+  \item What happens when more than two memories are stored?
+
+  \item How would imperfect controls or additional decoherence channels alter
+  the conclusion?
+
+  \item Which next step most directly tests whether the observed scaling trend
+  is structural rather than a finite-size coincidence?
+
+  \item Which next step most directly tests the associative rather than
+  memory-specific nature of the controller?
+
+  \item Which next step would make the model more experimentally credible?
+
+  \item Can each proposed next step be stated as a concrete question with a
+  measurable success criterion?
+\end{questions}
+
+\section{Captions, transitions, and natural voice}
+
+\begin{questions}[resume]
+  \item Does every figure caption state what is varied, what is held fixed, and
+  what the reader should notice?
+
+  \item Can each caption be understood without searching the body text for
+  symbol definitions?
+
+  \item Does every numerical value include enough context to reproduce its
+  meaning?
+
+  \item Where does the draft say \emph{we can see} instead of naming the
+  observed trend directly?
+
+  \item Where does it use abstract nouns such as \emph{stabilization},
+  \emph{optimization}, or \emph{reconstruction} where a concrete verb would
+  be clearer?
+
+  \item Which sentences contain more than one scientific claim and should be
+  split?
+
+  \item Which sentences sound interchangeable with the prose of an unrelated
+  machine-learning or quantum-control poster?
+
+  \item What detail from your actual reasoning, debugging, or model choice
+  would make the prose recognizably yours without becoming autobiographical?
+
+  \item Can every use of \emph{this}, \emph{it}, or \emph{they} be traced to
+  one unambiguous noun?
+
+  \item Have \emph{fidelity}, \emph{overlap}, \emph{correct retrieval},
+  \emph{confusion}, and \emph{leakage} been used as distinct quantities rather
+  than rhetorical synonyms?
+
+  \item Does the transition into each block explain why the next calculation
+  or plot is needed?
+
+  \item If you read the text aloud, which phrases would you never naturally
+  say while explaining the work to another physicist?
+
+  \item Can those phrases be replaced by the whiteboard explanation you would
+  actually give?
+
+  \item After compression, has any qualification been removed that changes the
+  truth conditions of the claim?
+\end{questions}
+
+\end{document}

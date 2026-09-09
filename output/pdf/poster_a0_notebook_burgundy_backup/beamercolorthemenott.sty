@@ -1,0 +1,52 @@
+% Notebook-inspired burgundy palette for the SIAC A0 poster.
+
+% Core palette. The underscore spelling is kept because this is the color name
+% chosen for the poster; deepburgundy is a convenience alias for packages that
+% prefer color names without punctuation.
+\definecolor{deep_burgundy}{RGB}{81,1,25}
+\colorlet{deepburgundy}{deep_burgundy}
+\definecolor{coverplum}{RGB}{70,30,90}
+\definecolor{posterivory}{RGB}{252,249,243}
+\definecolor{posterink}{RGB}{39,31,36}
+\definecolor{warmrose}{RGB}{248,235,240}
+\definecolor{softplum}{RGB}{239,232,243}
+\definecolor{antiquegold}{RGB}{160,130,80}
+\definecolor{mutedrose}{RGB}{171,104,130}
+
+% Canvas and core structure.
+\setbeamercolor{background canvas}{bg=posterivory}
+\setbeamercolor{normal text}{fg=posterink,bg=}
+\setbeamercolor{palette primary}{fg=posterink,bg=posterivory}
+\setbeamercolor{palette secondary}{fg=deep_burgundy,bg=posterivory}
+\setbeamercolor{palette tertiary}{fg=white,bg=deep_burgundy}
+\setbeamercolor{palette quaternary}{fg=posterink,bg=posterivory}
+\setbeamercolor{structure}{fg=deep_burgundy}
+
+% Header: the title sits on an ivory panel over the Jiji cover image.
+\setbeamercolor{headline}{fg=white,bg=deep_burgundy}
+\setbeamercolor{headline title}{fg=deep_burgundy}
+\setbeamercolor{headline author}{fg=coverplum}
+\setbeamercolor{headline institute}{fg=posterink}
+\setbeamercolor{headline rule}{bg=antiquegold}
+
+% Ordinary blocks deliberately have transparent backgrounds, allowing the
+% extremely pale arabesque field to read as wallpaper behind the SIAC layout.
+\setbeamercolor{block title}{fg=deep_burgundy,bg=}
+\setbeamercolor{block separator}{bg=mutedrose}
+\setbeamercolor{block body}{fg=posterink,bg=}
+
+% Highlight blocks retain quiet, opaque paper-like panels.
+\setbeamercolor{block alerted title}{fg=deep_burgundy,bg=warmrose}
+\setbeamercolor{block alerted separator}{bg=deep_burgundy}
+\setbeamercolor{block alerted body}{fg=posterink,bg=warmrose}
+\setbeamercolor{block example title}{fg=coverplum,bg=softplum}
+\setbeamercolor{block example separator}{bg=coverplum}
+\setbeamercolor{block example body}{fg=posterink,bg=softplum}
+
+\setbeamercolor{heading}{fg=deep_burgundy}
+\setbeamercolor{item}{fg=deep_burgundy}
+\setbeamercolor{bibliography item}{fg=posterink}
+\setbeamercolor{bibliography entry author}{fg=posterink}
+\setbeamercolor{bibliography entry title}{fg=posterink}
+\setbeamercolor{bibliography entry location}{fg=posterink}
+\setbeamercolor{bibliography entry note}{fg=posterink}

@@ -1,0 +1,202 @@
+\documentclass[12pt]{article}
+\usepackage[paperwidth=841mm,paperheight=1189mm,margin=18mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[default]{sourcesanspro}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usetikzlibrary{calc,decorations.pathmorphing}
+\graphicspath{{../../classical_hopfield_networks/plots/}{../../generic_two_memory_balanced_unbounded_temperature/figures/}}
+\input{innovative_poster_content.tex}
+
+\definecolor{AtlasPaper}{HTML}{F1F8F1}
+\definecolor{AtlasInk}{HTML}{183B3B}
+\definecolor{AtlasTeal}{HTML}{167D78}
+\definecolor{AtlasMint}{HTML}{CDEEE0}
+\definecolor{AtlasOrange}{HTML}{F28C45}
+\definecolor{AtlasPeach}{HTML}{FFE0C7}
+\definecolor{AtlasPurple}{HTML}{7655A6}
+\definecolor{AtlasLavender}{HTML}{E8DFF5}
+\definecolor{AtlasBlue}{HTML}{3E86A0}
+\definecolor{AtlasSky}{HTML}{DDEFF5}
+\definecolor{AtlasYellow}{HTML}{F6D365}
+\pagecolor{AtlasPaper}
+\color{AtlasInk}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.1mm}
+\setlist[itemize,enumerate]{leftmargin=10mm,itemsep=1.2mm,topsep=1mm}
+\newcommand{\bodyfont}{\fontsize{20}{24}\selectfont}
+\newcommand{\atlastitle}[2]{%
+  {\color{#1}\fontsize{30}{35}\selectfont\bfseries #2}\par\vspace{2mm}}
+\newcommand{\atlascaption}[1]{%
+  {\color{AtlasPurple}\fontsize{15}{18}\selectfont\itshape #1}\par}
+\tcbset{
+  atlascard/.style={enhanced,colback=white,colframe=AtlasTeal,boxrule=.9mm,
+    arc=10mm,left=8mm,right=8mm,top=7mm,bottom=7mm},
+  peachcard/.style={atlascard,colback=AtlasPeach,colframe=AtlasOrange},
+  mintcard/.style={atlascard,colback=AtlasMint,colframe=AtlasTeal},
+  lavendercard/.style={atlascard,colback=AtlasLavender,colframe=AtlasPurple},
+  skycard/.style={atlascard,colback=AtlasSky,colframe=AtlasBlue}
+}
+
+\begin{document}
+\bodyfont
+
+% Topographic background and winding path.
+\begin{tikzpicture}[remember picture,overlay]
+  \foreach \s in {1,...,8}{
+    \draw[AtlasTeal,opacity=.10,line width=.45mm]
+      ([xshift=-3cm+\s*0.8cm,yshift=-8cm-\s*0.7cm]current page.north west)
+      ellipse ({10cm+\s*1.2cm} and {5cm+\s*.55cm});
+    \draw[AtlasPurple,opacity=.08,line width=.45mm]
+      ([xshift=80cm-\s*.6cm,yshift=-104cm+\s*.7cm]current page.north west)
+      ellipse ({8cm+\s*1.1cm} and {5cm+\s*.6cm});
+  }
+  \draw[AtlasTeal,opacity=.35,line width=2mm,rounded corners=12mm]
+    ([xshift=42cm,yshift=-19cm]current page.north west)
+    .. controls +(7cm,-8cm) and +(-7cm,8cm) ..
+    ([xshift=42cm,yshift=-39cm]current page.north west)
+    .. controls +(-7cm,-8cm) and +(7cm,8cm) ..
+    ([xshift=42cm,yshift=-60cm]current page.north west)
+    .. controls +(7cm,-8cm) and +(-7cm,8cm) ..
+    ([xshift=42cm,yshift=-81cm]current page.north west)
+    .. controls +(-7cm,-8cm) and +(7cm,8cm) ..
+    ([xshift=42cm,yshift=-102cm]current page.north west);
+  \foreach \y/\n/\c in {19/1/AtlasOrange,39/2/AtlasTeal,60/3/AtlasPurple,81/4/AtlasBlue,102/5/AtlasOrange}{
+    \fill[AtlasPaper] ([xshift=42cm,yshift=-\y cm]current page.north west) circle (10mm);
+    \draw[\c,line width=1.8mm] ([xshift=42cm,yshift=-\y cm]current page.north west) circle (10mm);
+    \node[text=\c,font=\bfseries\fontsize{20}{24}\selectfont] at ([xshift=42cm,yshift=-\y cm]current page.north west) {\n};
+  }
+\end{tikzpicture}
+
+\begin{tcolorbox}[enhanced,colback=AtlasInk,colframe=AtlasInk,boxrule=0pt,
+  arc=12mm,height=145mm,left=13mm,right=13mm,top=12mm,bottom=10mm,valign=center]
+\color{white}
+\begin{minipage}[c]{0.70\linewidth}
+{\color{AtlasYellow}\fontsize{22}{26}\selectfont\bfseries AN ATLAS OF ATTRACTORS}\par
+\vspace{4mm}
+{\fontsize{53}{59}\selectfont\bfseries \PosterTitle\par}
+\vspace{4mm}
+{\color{AtlasMint}\fontsize{23}{28}\selectfont \PosterSubtitle\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.25\linewidth}
+\raggedleft
+{\color{AtlasPeach}\fontsize{25}{30}\selectfont\bfseries \PosterAuthors\par}
+\vspace{3mm}
+{\fontsize{17}{21}\selectfont \PosterAffiliations\par}
+\end{minipage}
+\end{tcolorbox}
+
+\vspace{7mm}
+
+% Station 1.
+\noindent
+\begin{minipage}[t]{0.45\linewidth}
+\begin{tcolorbox}[peachcard,height=175mm,valign=top]
+\atlastitle{AtlasOrange}{Station 1 / A cue enters the landscape}
+\IntroBlock
+\begin{center}\includegraphics[width=.82\linewidth,height=88mm,keepaspectratio]{mnist_reconstruction.png}\end{center}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}
+\begin{tcolorbox}[mintcard,height=175mm,valign=top]
+\atlastitle{AtlasTeal}{The question at the trailhead}
+\begin{tcolorbox}[colback=white,colframe=AtlasOrange,boxrule=.8mm,arc=8mm]
+\centering\bfseries\color{AtlasOrange}\QuantumQuestion
+\end{tcolorbox}
+\FourQBlock
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{7mm}
+
+% Station 2.
+\noindent
+\begin{minipage}[t]{0.45\linewidth}
+\begin{tcolorbox}[skycard,height=185mm,valign=top]
+\atlastitle{AtlasBlue}{Station 2 / Dissipation becomes a guide}
+\BathBlock
+\CueBlock
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}
+\begin{tcolorbox}[lavendercard,height=185mm,valign=top]
+\atlastitle{AtlasPurple}{A small map that scales exactly}
+\begin{center}\includegraphics[width=.90\linewidth,height=106mm,keepaspectratio]{n4_retrieval.png}\end{center}
+\ReductionBlock
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{7mm}
+
+% Station 3.
+\noindent
+\begin{minipage}[t]{0.45\linewidth}
+\begin{tcolorbox}[mintcard,height=205mm,valign=top]
+\atlastitle{AtlasTeal}{Station 3 / The route improves with size}
+\begin{center}\includegraphics[width=.98\linewidth,height=96mm,keepaspectratio]{balanced_noise_scaling.png}\end{center}
+{\color{AtlasOrange}\fontsize{30}{35}\selectfont\bfseries
+$F(0): 0.4112\rightarrow0.0687$}\par
+{\color{AtlasTeal}\fontsize{30}{35}\selectfont\bfseries
+$F(t_f): 0.6699\rightarrow0.8907$}\par
+\MainResultBlock
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}
+\begin{tcolorbox}[peachcard,height=205mm,valign=top]
+\atlastitle{AtlasOrange}{The route can begin at zero}
+\begin{center}\includegraphics[width=.92\linewidth,height=135mm,keepaspectratio]{balanced_exact_radius.png}\end{center}
+\ExactResultBlock
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{7mm}
+
+% Station 4.
+\noindent
+\begin{minipage}[t]{0.45\linewidth}
+\begin{tcolorbox}[lavendercard,height=215mm,valign=top]
+\atlastitle{AtlasPurple}{Station 4 / Controls trace a rhythm}
+\begin{center}\includegraphics[width=.98\linewidth,height=110mm,keepaspectratio]{optimal_controls.png}\end{center}
+{\fontsize{17}{20}\selectfont
+\InterpretationBlock
+\ControlObjectiveBlock
+}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}
+\begin{tcolorbox}[skycard,height=215mm,valign=top]
+\atlastitle{AtlasBlue}{Robustness has its own terrain}
+\begin{center}\includegraphics[width=.90\linewidth,height=88mm,keepaspectratio]{noise_tolerance_map.png}\end{center}
+\RobustnessBlock
+\ValidationBlock
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{7mm}
+
+% Station 5 / destination.
+\begin{tcolorbox}[enhanced,colback=AtlasInk,colframe=AtlasOrange,boxrule=1.2mm,
+  arc=12mm,height=125mm,left=10mm,right=10mm,top=7mm,bottom=6mm,valign=center]
+\color{white}
+\begin{minipage}[t]{0.34\linewidth}
+\atlastitle{AtlasYellow}{Station 5 / What the atlas remembers}
+\ConclusionsBlock
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}
+\atlastitle{AtlasPeach}{Where the map ends}
+\LimitsBlock
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}
+\atlastitle{AtlasMint}{Where the next map begins}
+\NextBlock
+\end{minipage}
+\end{tcolorbox}
+
+\end{document}

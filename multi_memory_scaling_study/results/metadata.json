@@ -1,0 +1,41 @@
+{
+  "study": "exact multi-memory signature reduction and first memory-load diagnostic",
+  "structural_n": [
+    12,
+    16,
+    24
+  ],
+  "structural_p": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "structural_samples_per_cell": 400,
+  "dynamical_n": 10,
+  "dynamical_p": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "dynamical_codebooks": 12,
+  "q_values": [
+    0.1,
+    0.2
+  ],
+  "minimum_projective_code_distance": 3,
+  "temperature": 0.15,
+  "K": 3.33425100215076,
+  "total_time": 16.0,
+  "ising_scale": 2.0,
+  "protocol_note": "constant transfer diagnostic; T and mean K from N=10 p=2 no-ancilla optimum",
+  "runtime_seconds": 60.269149199986714,
+  "maximum_normalization_error": 2.7755575615628914e-14,
+  "minimum_population": 1.3620751930089078e-56
+}

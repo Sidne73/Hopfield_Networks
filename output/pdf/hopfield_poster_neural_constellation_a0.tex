@@ -1,0 +1,196 @@
+\documentclass[12pt]{article}
+\usepackage[paperwidth=841mm,paperheight=1189mm,margin=18mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[default]{sourcesanspro}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usetikzlibrary{calc,positioning,shadows.blur}
+\graphicspath{{../../classical_hopfield_networks/plots/}{../../generic_two_memory_balanced_unbounded_temperature/figures/}}
+\input{innovative_poster_content.tex}
+
+\definecolor{Space}{HTML}{071522}
+\definecolor{SpaceCard}{HTML}{102738}
+\definecolor{SpaceCard2}{HTML}{0C2030}
+\definecolor{GlowCyan}{HTML}{55E7F2}
+\definecolor{GlowMint}{HTML}{5EF0B5}
+\definecolor{GlowPink}{HTML}{FF5AA9}
+\definecolor{GlowGold}{HTML}{FFD166}
+\definecolor{SoftWhite}{HTML}{F4FBFF}
+\definecolor{Muted}{HTML}{B8CFDA}
+\pagecolor{Space}
+\color{SoftWhite}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.2mm}
+\setlist[itemize,enumerate]{leftmargin=10mm,itemsep=1.3mm,topsep=1mm}
+\newcommand{\bodyfont}{\fontsize{21}{25}\selectfont}
+\newcommand{\smallfont}{\fontsize{17}{21}\selectfont}
+\newcommand{\cardtitle}[2]{%
+  {\color{#1}\fontsize{29}{34}\selectfont\bfseries #2}\par\vspace{2mm}}
+\newcommand{\captiontext}[1]{%
+  {\color{Muted}\fontsize{15}{18}\selectfont\itshape #1}\par}
+\newcommand{\metric}[2]{%
+  {\color{#1}\fontsize{35}{40}\selectfont\bfseries #2}\par}
+\tcbset{
+  starcard/.style={enhanced,colback=SpaceCard,colframe=GlowCyan,coltext=SoftWhite,
+    boxrule=0.8mm,arc=4mm,left=7mm,right=7mm,top=6mm,bottom=6mm,
+    drop shadow southeast},
+  pinkcard/.style={starcard,colframe=GlowPink,colback=SpaceCard2},
+  mintcard/.style={starcard,colframe=GlowMint,colback=SpaceCard2},
+  goldcard/.style={starcard,colframe=GlowGold,colback=SpaceCard}
+}
+
+\begin{document}
+\bodyfont
+
+% Constellation background.
+\begin{tikzpicture}[remember picture,overlay]
+  \foreach \x/\y/\r/\c in {
+    4/9/1.2/GlowPink,13/17/0.7/GlowCyan,25/8/0.5/GlowGold,
+    36/19/0.9/GlowMint,49/7/0.6/GlowPink,63/16/1.0/GlowCyan,
+    77/8/0.6/GlowGold,8/58/0.6/GlowCyan,76/63/0.9/GlowPink,
+    4/103/0.8/GlowMint,79/106/1.1/GlowCyan}
+    \fill[\c,opacity=.38] ([xshift=\x cm,yshift=-\y cm]current page.north west) circle (\r mm);
+  \draw[GlowCyan,opacity=.18,line width=.7mm]
+    ([xshift=3cm,yshift=-33cm]current page.north west)
+    .. controls +(18cm,-9cm) and +(-15cm,8cm) ..
+    ([xshift=42cm,yshift=-63cm]current page.north west)
+    .. controls +(16cm,-10cm) and +(-12cm,10cm) ..
+    ([xshift=80cm,yshift=-103cm]current page.north west);
+  \foreach \x/\y/\n/\c in {8/35/1/GlowPink,28/48/2/GlowCyan,44/65/3/GlowMint,62/82/4/GlowGold,78/102/5/GlowPink}{
+    \fill[Space] ([xshift=\x cm,yshift=-\y cm]current page.north west) circle (8mm);
+    \draw[\c,line width=1.4mm] ([xshift=\x cm,yshift=-\y cm]current page.north west) circle (8mm);
+    \node[text=\c,font=\bfseries\fontsize{18}{20}\selectfont] at ([xshift=\x cm,yshift=-\y cm]current page.north west) {\n};
+  }
+\end{tikzpicture}
+
+\begin{tcolorbox}[enhanced,colback=SpaceCard2,colframe=SpaceCard2,coltext=SoftWhite,boxrule=0pt,
+  arc=6mm,height=170mm,left=13mm,right=13mm,top=12mm,bottom=10mm,valign=center]
+\begin{minipage}[c]{0.72\linewidth}
+{\color{GlowCyan}\fontsize{25}{29}\selectfont\bfseries A MAP OF MEMORY RETRIEVAL}\par
+\vspace{4mm}
+{\fontsize{54}{60}\selectfont\bfseries \PosterTitle\par}
+\vspace{5mm}
+{\color{Muted}\fontsize{24}{29}\selectfont \PosterSubtitle\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.24\linewidth}
+\raggedleft
+{\color{GlowPink}\fontsize{26}{31}\selectfont\bfseries \PosterAuthors\par}
+\vspace{4mm}
+{\color{Muted}\fontsize{18}{22}\selectfont \PosterAffiliations\par}
+\end{minipage}
+\end{tcolorbox}
+
+\vspace{7mm}
+
+% Row 1: intuition and hero result.
+\noindent
+\begin{minipage}[t]{0.31\linewidth}
+\begin{tcolorbox}[goldcard,height=245mm,valign=top]
+\cardtitle{GlowGold}{01 / Corrupted cue}
+\IntroBlock
+\begin{center}\includegraphics[width=.88\linewidth,height=135mm,keepaspectratio]{mnist_reconstruction.png}\end{center}
+\captiontext{Classical associative recall: prototype, corrupted cue, and reconstruction.}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.67\linewidth}
+\begin{tcolorbox}[pinkcard,height=245mm,valign=top]
+\cardtitle{GlowPink}{The paradox that makes the poster}
+\begin{minipage}[t]{0.60\linewidth}
+\begin{center}\includegraphics[width=.98\linewidth]{balanced_noise_scaling.png}\end{center}
+\captiontext{Balanced-pattern retrieval under independent flips.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\linewidth}
+\metric{GlowGold}{$F(0)$ falls}
+{\fontsize{31}{36}\selectfont $0.4112\rightarrow0.0687$}\par\vspace{7mm}
+\metric{GlowMint}{$F(t_f)$ rises}
+{\fontsize{31}{36}\selectfont $0.6699\rightarrow0.8907$}\par\vspace{8mm}
+\MainResultBlock
+\end{minipage}
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{7mm}
+
+% Row 2: model, method, and exact reconstruction.
+\noindent
+\begin{minipage}[t]{0.32\linewidth}
+\begin{tcolorbox}[starcard,height=250mm,valign=top]
+\cardtitle{GlowCyan}{02 / Encode the attractor}
+\FourQBlock
+\begin{center}\includegraphics[width=.96\linewidth]{n4_retrieval.png}\end{center}
+\captiontext{The four-qubit benchmark before scaling.}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\begin{tcolorbox}[mintcard,height=250mm,valign=top]
+\cardtitle{GlowMint}{03 / Let dissipation repair}
+\BathBlock
+\CueBlock
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\begin{tcolorbox}[goldcard,height=250mm,valign=top]
+\cardtitle{GlowGold}{04 / Reconstruct from zero}
+\begin{center}\includegraphics[width=.95\linewidth]{balanced_exact_radius.png}\end{center}
+\ExactResultBlock
+\captiontext{Every exact-radius cue begins with zero target fidelity.}
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{7mm}
+
+% Row 3: reduction, controls, robustness.
+\noindent
+\begin{minipage}[t]{0.30\linewidth}
+\begin{tcolorbox}[pinkcard,height=245mm,valign=top]
+\cardtitle{GlowPink}{Exact, not approximate}
+\ReductionBlock
+\ControlObjectiveBlock
+\begin{tcolorbox}[colback=Space,colframe=GlowPink,boxrule=.6mm,arc=3mm]
+\centering\color{GlowPink}\bfseries\QuantumQuestion
+\end{tcolorbox}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\linewidth}
+\begin{tcolorbox}[starcard,height=245mm,valign=top]
+\cardtitle{GlowCyan}{05 / The controls learn a rhythm}
+\begin{center}\includegraphics[width=.98\linewidth,height=154mm,keepaspectratio]{optimal_controls.png}\end{center}
+\InterpretationBlock
+\captiontext{Optimized temperature and cat-parity schedules for five system sizes.}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{tcolorbox}[mintcard,height=245mm,valign=top]
+\cardtitle{GlowMint}{Noise still has a map}
+\begin{center}\includegraphics[width=.96\linewidth]{noise_tolerance_map.png}\end{center}
+\RobustnessBlock
+\ValidationBlock
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{7mm}
+
+\begin{tcolorbox}[enhanced,colback=SpaceCard2,colframe=GlowPink,coltext=SoftWhite,boxrule=1.2mm,
+  arc=5mm,height=125mm,left=10mm,right=10mm,top=8mm,bottom=7mm,valign=center]
+\begin{minipage}[t]{0.32\linewidth}
+\cardtitle{GlowPink}{What survives the journey}
+\ConclusionsBlock
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\cardtitle{GlowGold}{What this does not claim}
+\LimitsBlock
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\cardtitle{GlowMint}{Where the constellation goes next}
+\NextBlock
+\end{minipage}
+\end{tcolorbox}
+
+\end{document}

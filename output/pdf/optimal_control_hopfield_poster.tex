@@ -1,0 +1,360 @@
+\documentclass[12pt]{article}
+
+\usepackage[paperwidth=841mm,paperheight=1189mm,margin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[default]{sourcesanspro}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{microtype}
+
+\graphicspath{{../../classical_hopfield_networks/plots/}{../../generic_two_memory_balanced_unbounded_temperature/figures/}}
+
+\definecolor{PosterNavy}{HTML}{16324F}
+\definecolor{PosterBlue}{HTML}{315B7D}
+\definecolor{PosterTeal}{HTML}{1F9D8A}
+\definecolor{PosterOrange}{HTML}{E69F00}
+\definecolor{PosterInk}{HTML}{1F2937}
+\definecolor{PosterPale}{HTML}{F3F7FA}
+\definecolor{PosterMint}{HTML}{E8F5F1}
+\definecolor{PosterGold}{HTML}{FFF3D6}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.2mm}
+\setlist[itemize]{leftmargin=12mm,itemsep=2.2mm,topsep=2mm}
+\setlist[enumerate]{leftmargin=13mm,itemsep=2.2mm,topsep=2mm}
+
+\newcommand{\bodyfont}{\fontsize{25}{30}\selectfont}
+\newcommand{\smallfont}{\fontsize{21}{25}\selectfont}
+\newcommand{\captionfont}{\fontsize{18}{22}\selectfont}
+\newcommand{\boxheading}[2]{%
+  {\color{PosterNavy}\fontsize{34}{39}\selectfont\bfseries #1\enspace #2}\par\vspace{3mm}%
+}
+\newcommand{\minorheading}[1]{%
+  {\color{PosterBlue}\fontsize{28}{33}\selectfont\bfseries #1}\par\vspace{2mm}%
+}
+\newcommand{\figcaption}[1]{%
+  {\captionfont\itshape\color{PosterInk}#1}\par%
+}
+
+\tcbset{
+  posterbox/.style={
+    enhanced,
+    colback=white,
+    colframe=PosterNavy,
+    boxrule=1.3mm,
+    arc=3mm,
+    left=7mm,right=7mm,top=7mm,bottom=7mm,
+    before skip=0mm,after skip=8mm,
+    shadow={2mm}{-2mm}{0mm}{black!12}
+  },
+  softbox/.style={
+    enhanced,
+    colback=PosterPale,
+    colframe=PosterBlue!55,
+    boxrule=0.8mm,
+    arc=2.5mm,
+    left=7mm,right=7mm,top=6mm,bottom=6mm,
+    before skip=0mm,after skip=8mm
+  },
+  resultbox/.style={
+    enhanced,
+    colback=PosterMint,
+    colframe=PosterTeal,
+    boxrule=1.5mm,
+    arc=3mm,
+    left=8mm,right=8mm,top=7mm,bottom=7mm,
+    before skip=0mm,after skip=8mm
+  }
+}
+
+\begin{document}
+\color{PosterInk}
+\bodyfont
+
+% Header
+\begin{tcolorbox}[
+  enhanced,
+  colback=PosterPale,
+  colframe=PosterNavy,
+  boxrule=2mm,
+  arc=4mm,
+  height=145mm,
+  left=14mm,right=14mm,top=10mm,bottom=8mm,
+  valign=center
+]
+  \centering
+  {\color{PosterNavy}\fontsize{60}{66}\selectfont\bfseries
+  Optimal-Control Enhancement of Associative Retrieval\\
+  in an Open Quantum Hopfield Network\par}
+  \vspace{5mm}
+  {\color{PosterBlue}\fontsize{29}{34}\selectfont\itshape
+  Two balanced memories $\bullet$ local corruption $\bullet$ no ancilla
+  $\bullet$ exact scaling from four to twelve data qubits\par}
+  \vspace{8mm}
+  {\fontsize{30}{35}\selectfont\bfseries Mirela B. R. Pereira$^{1}$
+  \hspace{25mm} Sidney Natzuka Jr.$^{2}$\par}
+  \vspace{3mm}
+  {\fontsize{22}{27}\selectfont
+  $^{1}$Universidade Federal do Rio de Janeiro
+  \hspace{20mm}
+  $^{2}$Instituto de Fisica Teorica, Unesp\par}
+\end{tcolorbox}
+
+\vspace{9mm}
+
+% Three-column poster body
+\noindent
+\begin{minipage}[t]{0.318\textwidth}
+\vspace{0pt}
+
+\begin{tcolorbox}[posterbox]
+\boxheading{1}{From associative memory to quantum retrieval}
+
+Classical Hopfield networks store patterns as attractors. For bipolar neurons
+$s_i\in\{-1,+1\}$ and stored patterns $\bm{\xi}^{\mu}$,
+\[
+W_{ij}=\frac{1}{N}\sum_{\mu}\xi_i^{\mu}\xi_j^{\mu},
+\qquad
+E(\bm{s})=-\frac12\sum_{i\ne j}W_{ij}s_is_j.
+\]
+Asynchronous updates descend the energy landscape, so a corrupted cue can
+relax toward a nearby memory. The task is reconstruction rather than
+classification.
+
+\begin{center}
+\includegraphics[width=0.93\linewidth]{mnist_reconstruction.png}
+\end{center}
+\figcaption{Figure 1. Classical associative recall: stored digit prototypes,
+40\% bipolar corruption, and reconstructed states.}
+\end{tcolorbox}
+
+\begin{tcolorbox}[softbox]
+\minorheading{Why an open quantum memory?}
+\begin{itemize}
+  \item Encode memories as coherent quantum states.
+  \item Use local bath transitions as a repair resource.
+  \item Optimize one memory-blind protocol without knowing which memory was cued.
+\end{itemize}
+
+\begin{tcolorbox}[colback=PosterGold,colframe=PosterOrange,boxrule=1mm,arc=2mm]
+\centering\bfseries
+Can a single control schedule reconstruct locally corrupted quantum memories
+and become more effective as $N$ grows?
+\end{tcolorbox}
+\end{tcolorbox}
+
+\begin{tcolorbox}[posterbox]
+\boxheading{2}{Minimal four-qubit construction}
+
+The two cat memories are
+\[
+\lvert M_0\rangle=\frac{\lvert0000\rangle+\lvert1111\rangle}{\sqrt2},
+\qquad
+\lvert M_1\rangle=\frac{\lvert0011\rangle+\lvert1100\rangle}{\sqrt2}.
+\]
+The controlled Hamiltonian is
+\[
+H_4(t)=-(Z_1Z_2+Z_3Z_4)-K(t)X^{\otimes4}.
+\]
+The Ising checks identify the classical pattern sectors, while the parity
+term selects and stabilizes the desired coherent memory sector.
+
+\begin{center}
+\includegraphics[width=0.96\linewidth]{n4_retrieval.png}
+\end{center}
+\figcaption{Figure 2. The four-qubit benchmark demonstrates retention and
+reconstruction under independent and fixed-radius errors.}
+\end{tcolorbox}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.318\textwidth}
+\vspace{0pt}
+
+\begin{tcolorbox}[posterbox]
+\boxheading{3}{Bath-assisted retrieval and noisy cues}
+
+Local $X_i$, $Y_i$, and $Z_i$ bath channels are resolved against the
+instantaneous Hamiltonian. A transition with energy change $\Delta E$ occurs
+at rate
+\[
+w(\Delta E,T)=\frac{\Gamma}{1+\exp(\Delta E/T)}.
+\]
+Energetically favorable transitions repair local errors while the controls
+$T(t)$ and $K(t)$ balance correction and stabilization.
+
+\minorheading{Independent local flips}
+\[
+\rho_{\mu,q}(0)=\sum_E q^{|E|}(1-q)^{N-|E|}
+X_E\lvert M_\mu\rangle\!\langle M_\mu\rvert X_E.
+\]
+The exact initial target fidelity is
+$F_\mu(0)=(1-q)^N+q^N$, which decreases rapidly with size.
+
+\minorheading{Exact-radius shells}
+\[
+\rho_{\mu,r}(0)=\binom Nr^{-1}\sum_{|E|=r}
+X_E\lvert M_\mu\rangle\!\langle M_\mu\rvert X_E.
+\]
+For every $r>0$, the initial target fidelity is zero. Any later overlap is
+therefore genuine reconstruction, not retention of an initially correct
+component.
+\end{tcolorbox}
+
+\begin{tcolorbox}[posterbox]
+\boxheading{4}{Exact scaling beyond four qubits}
+
+For arbitrary bipolar patterns $\bm{\xi}^{0}$ and $\bm{\xi}^{1}$, use
+\[
+J_{ij}=\frac{J_0}{N}
+\left(\xi_i^0\xi_j^0+\xi_i^1\xi_j^1\right),
+\qquad
+H(t)=-\sum_{i<j}J_{ij}Z_iZ_j-K(t)X^{\otimes N}.
+\]
+Gauge the first pattern to all $+1$ and partition sites into an agreement
+block $A$ and a disagreement block $B$. Then
+\[
+H_Z=-\frac{J_0}{N}\left(M_A^2+M_B^2-N\right).
+\]
+Permutation symmetry within each block produces an exact strong-lumping
+reduction with
+\[
+D_{\mathrm{reduced}}=4|A||B|
+\]
+states instead of $2^N$. This is exact for the stated Hamiltonian, local bath,
+and symmetric cue ensembles, not a mean-field approximation.
+
+We focus on balanced memories, $d_{\mathrm{eff}}=N/2$. The disagreement block
+is then maximized, giving more qubits a direct vote for the intended label.
+\end{tcolorbox}
+
+\begin{tcolorbox}[softbox]
+\minorheading{Optimal-control protocol}
+For each $N$, one seven-knot schedule is trained jointly across representative
+balanced cues. The fidelity objective combines terminal, late-time, and
+time-averaged retrieval,
+\[
+\mathcal{J}_F=0.55F(t_f)+0.35\overline{F}_{\mathrm{late}}
++0.10\overline{F}_{\mathrm{all}},
+\]
+with slope and curvature penalties for smooth controls. Optimization uses a
+discrete adjoint and Adam; all reported trajectories are independently
+recomputed with high-accuracy continuous propagation.
+\end{tcolorbox}
+
+\begin{tcolorbox}[resultbox]
+\minorheading{Numerical audit}
+Probability is conserved to numerical precision, populations remain
+nonnegative, and the two memory labels stay symmetric. Five independently
+optimized sizes and 260 cue/memory/protocol cases were validated.
+
+\begin{center}
+\includegraphics[width=0.96\linewidth]{analytic_validation.png}
+\end{center}
+\figcaption{Figure 5. Direct propagation confirms that the compact analytic
+interpolants reproduce the optimized control dynamics.}
+\end{tcolorbox}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.318\textwidth}
+\vspace{0pt}
+
+\begin{tcolorbox}[resultbox]
+\boxheading{5}{Retrieval strengthens with size}
+
+\begin{center}
+\includegraphics[width=0.98\linewidth]{balanced_noise_scaling.png}
+\end{center}
+
+\begin{tcolorbox}[colback=white,colframe=PosterTeal,boxrule=1mm,arc=2mm]
+\centering
+{\fontsize{29}{34}\selectfont\bfseries
+$q=0.20$, $N:4\rightarrow12$\par}
+\vspace{2mm}
+{\fontsize{27}{32}\selectfont
+Input fidelity: $0.4112\rightarrow0.0687$\par
+Optimized final fidelity: $0.6699\rightarrow0.8907$\par}
+\end{tcolorbox}
+
+The raw overlap with the exact memory becomes smaller, yet controlled
+associative retrieval becomes stronger. At $N=12$, the optimized protocol
+improves the $q=0.20$ cue by $0.8220$ in absolute target fidelity.
+
+\figcaption{Figure 3. Balanced-pattern retrieval under independent bit flips.
+Optimized control increasingly separates the recovered memory from both the
+raw cue and a constant-control baseline.}
+\end{tcolorbox}
+
+\begin{tcolorbox}[resultbox]
+\boxheading{6}{Genuine reconstruction}
+
+\begin{center}
+\includegraphics[width=0.96\linewidth]{balanced_exact_radius.png}
+\end{center}
+
+For $r\simeq0.4d_{\mathrm{eff}}$, every cue begins with $F(0)=0$. Optimized
+final fidelity rises from $0.50$ at $N=4$ to $0.75$, $0.78$, $0.90$, and
+essentially $1.00$ at $N=6,8,10,12$.
+
+\figcaption{Figure 4. Exact-radius retrieval isolates genuine reconstruction:
+no target component is present initially.}
+\end{tcolorbox}
+
+\begin{tcolorbox}[softbox]
+\minorheading{Robustness and control picture}
+At $N=12$, optimized final fidelity is $0.98$ for $q=0.10$, $0.89$ for
+$q=0.20$, $0.73$ for $q=0.30$, and $0.57$ for $q=0.40$. The schedules support
+a retrieve-then-stabilize interpretation: dissipation repairs the cue while
+the cat-parity control protects the recovered memory sector.
+
+\begin{center}
+\includegraphics[width=0.92\linewidth]{noise_tolerance_map.png}
+\end{center}
+\figcaption{Figure 6. Optimized final fidelity across independent-flip noise
+levels and system sizes.}
+\end{tcolorbox}
+
+\end{minipage}
+
+\vspace{8mm}
+
+% Bottom conclusion strip
+\begin{tcolorbox}[
+  enhanced,
+  colback=PosterNavy,
+  colframe=PosterNavy,
+  boxrule=1.5mm,
+  arc=3mm,
+  left=10mm,right=10mm,top=8mm,bottom=8mm
+]
+\color{white}
+\begin{minipage}[t]{0.31\textwidth}
+{\fontsize{31}{36}\selectfont\bfseries Take-home message}\par\vspace{3mm}
+\smallfont
+Controlled retrieval improves with system size even as raw cue fidelity falls.
+Exact-radius tests confirm reconstruction rather than retention.
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+{\fontsize{31}{36}\selectfont\bfseries Scope}\par\vspace{3mm}
+\smallfont
+The results establish a finite-size trend through $N=12$, not a thermodynamic
+retrieval threshold or a claim of quantum computational advantage.
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+{\fontsize{31}{36}\selectfont\bfseries Next steps}\par\vspace{3mm}
+\smallfont
+Extend to more stored memories, broader noise models, and hardware-local
+implementations of the effective parity control.
+\end{minipage}
+\end{tcolorbox}
+
+\end{document}

@@ -1,0 +1,299 @@
+% !TeX program = lualatex
+% !TeX encoding = UTF-8
+
+% Unofficial University of Cambridge Poster Template
+% https://github.com/andiac/gemini-cam
+% a fork of https://github.com/anishathalye/gemini
+% also refer to https://github.com/k4rtik/uchicago-poster
+
+\documentclass[final]{beamer}
+
+% ====================
+% Packages
+% ====================
+\usepackage[brazilian]{babel}
+\usepackage[orientation=portrait,size=a2,scale=1.15]{beamerposter}
+\usetheme{gemini}
+\usecolortheme{nott}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.14}
+\usepackage{anyfontsize}
+\usepackage{bm}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+
+\graphicspath{{../../classical_hopfield_networks/plots/}{../../generic_two_memory_balanced_unbounded_temperature/figures/}}
+
+% ====================
+% Lengths
+% ====================
+
+% If you have N columns, choose \sepwidth and \colwidth such that
+% (N+1)*\sepwidth + N*\colwidth = \paperwidth
+\newlength{\sepwidth}
+\newlength{\colwidth}
+\setlength{\sepwidth}{0.025\paperwidth}
+\setlength{\colwidth}{0.3\paperwidth}
+
+\newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+% ====================
+% Title
+% ====================
+
+\title{Ondas Esféricas e a Expansão em Multipolos}
+
+\author{Mirela B. R. Pereira \inst{1} \and Lucas Bianchi \inst{1} \and Paulo A. M. Neto \inst{1}}
+
+\institute[shortinst]{\inst{1} Universidade Federal do Rio de Janeiro}
+
+% ====================
+% Footer (optional)
+% ====================
+
+\footercontent{
+%  \href{https://utfpr.edu.br/ct/ppgca}{utfpr.edu.br/ct/ppgca}
+  \hfill
+  13$^a$ Semana de Integração Acadêmica da UFRJ, 23 a 29 de Novembro de 2024, Rio de Janeiro, Brasil \hfill
+%  \href{mailto:ppgca-ct@utfpr.edu.br}{ppgca-ct@utfpr.edu.br}
+}
+% (can be left out to remove footer)
+
+
+% ====================
+% Logo (optional)
+% ====================
+
+% use this to include logos on the left and/or right side of the header:
+\logoright{\includegraphics[height=6cm]{logos/minerva2.png}}
+\logoleft{\includegraphics[height=2.2cm]{logos/siac.png}}
+
+% ====================
+% Body
+% ====================
+
+\begin{document}
+
+% Refer to https://github.com/k4rtik/uchicago-poster
+% logo: https://www.cam.ac.uk/brand-resources/about-the-logo/logo-downloads
+% \addtobeamertemplate{headline}{}
+% {
+%     \begin{tikzpicture}[remember picture,overlay]
+%       \node [anchor=north west, inner sep=3cm] at ([xshift=-2.5cm,yshift=1.75cm]current page.north west)
+%       {\includegraphics[height=7cm]{logos/unott-logo.eps}}; 
+%     \end{tikzpicture}
+% }
+
+\begin{frame}[t]
+\begin{columns}[t]
+\separatorcolumn
+
+\begin{column}{\colwidth}
+
+  \begin{block}{Introduction - Hopfield Networks}
+
+    Classical Hopfield networks store patterns as attractors. For bipolar neurons
+    $s_i\in\{-1,+1\}$ and stored patterns $\bm{\xi}^{\mu}$,
+    \[
+    W_{ij}=\frac{1}{N}\sum_{\mu}\xi_i^{\mu}\xi_j^{\mu},
+    \qquad
+    E(\bm{s})=-\frac12\sum_{i\ne j}W_{ij}s_is_j.
+    \]
+    
+    \begin{center}
+    \includegraphics[width=0.88\linewidth]{mnist_reconstruction.png}
+    \end{center}
+    \figurecaption{Figure 1. Classical associative recall with 40\% bipolar corruption.}
+
+    \end{block}
+
+    \begin{alertblock}{Why an open quantum memory?}
+        \begin{itemize}
+            \item Encode memories as coherent quantum states.
+            \item Use local bath transitions as a repair resource.
+            \item Optimize one memory-blind protocol for every stored target.
+        \end{itemize}
+    \end{alertblock}
+
+    \heading{Four-qubit construction}
+
+\begin{block}
+
+    The minimal memories are
+    \[
+    \lvert M_0\rangle=\frac{\lvert0000\rangle+\lvert1111\rangle}{\sqrt2},
+    \qquad
+    \lvert M_1\rangle=\frac{\lvert0011\rangle+\lvert1100\rangle}{\sqrt2},
+    \]
+    with controlled Hamiltonian
+    \[
+    H_4(t)=-(Z_1Z_2+Z_3Z_4)-K(t)X^{\otimes4}.
+    \]
+    The Ising checks identify the pattern sectors; the parity term selects and
+    stabilizes the coherent memory sector.
+
+    \begin{center}
+    \includegraphics[width=0.96\linewidth]{n4_retrieval.png}
+    \end{center}
+    \figurecaption{Figure 2. The four-qubit benchmark under independent and
+    fixed-radius errors.}
+
+    \textcolor{deepcontrast}{\textbf{Comentário}}: Essa expressão para os campos é particularmente conveniente para o processo de quantização, nesse caso $\alpha_{\epsilon}$ e $\alpha_{\epsilon}^*$ se tornam operadores os de aniquilação e criação.
+
+  \end{block}
+
+\end{column}
+
+\separatorcolumn
+
+\begin{column}{\colwidth}
+
+  \begin{block}{Metodologia}
+
+ Para obter uma expansão em ondas esféricas, ao invés de construirmos uma base de autofunções do operador momento linear, construímos uma base de autofunções vetoriais dos operadores $\bm{J_z}$ e $\bm{J^2}$. 
+\begin{equation}
+    \bm{\Psi}_{k_{0}J M}(\bm{k}) = \frac{1}{k_0}\delta(k-k_0)\bm{\Psi}_{JM}(\bm{\kappa})
+\end{equation}
+
+A dependência angular dessas autofunções envolve os \textbf{harmônicos esféricos vetoriais}, construídos a partir dos harmônicos esféricos escalares. Definindo um operador vetorial orbital $\bm{V}$, $\bm{V} Y_{J M} (\bm{\kappa})$ é autofunção vetorial de $\bm{J^2}$ e $\bm{J_z}$. Para a autofunção longitudinal, temos:
+\begin{equation}
+    \bm{N_{J M}}(\bm{\kappa}) = \bm{\kappa} Y_{J M}(\bm{\kappa})
+\end{equation}
+
+Para as autofunções transversais, temos:
+\begin{equation}
+    \begin{aligned}
+        \bm{Z_{J M}}(\bm{\kappa}) &= \frac{1}{\sqrt{J(J+1)}}\bm{\nabla{\kappa}} Y_{J M}(\bm{\kappa}) \\
+        \bm{X_{J M}}(\bm{\kappa}) &= \frac{1}{\sqrt{J(J+1)}}(\bm{\kappa} \times \bm{\nabla_{\kappa}}) Y_{J M}(\bm{\kappa}) \\ &= \frac{i}{\hbar\sqrt{J(J+1)}}\bm{L} Y_{J M}(\bm{\kappa})
+    \end{aligned}
+\end{equation}
+
+O conjunto de funções:
+\begin{equation}
+    \begin{aligned}
+        &\bm{\Psi}_{k_0 J M X}(\bm{k}) = \frac{1}{k_0}\delta(k-k_0)\bm{X}_{J M}(\bm{\kappa}) \\
+        &\bm{\Psi}_{k_0 J M Z}(\bm{k}) = \frac{1}{k_0}\delta(k-k_0)\bm{Z}_{J M}(\bm{\kappa})
+    \end{aligned}
+\end{equation}
+Forma uma base para os campos transversais no espaço recíproco.
+
+  \end{block}
+
+  \begin{block}{Resultados}
+
+  \heading{Ondas de Multipolo Elétrico}
+Essas ondas correspondem a $\bm{\alpha}(\bm{k})=\bm{\Psi}_{k_0 J M Z}(\bm{k})$. Os campos tomam a forma:
+\begin{equation}
+    \begin{aligned}
+        \bm{E}_{\perp k_0 J M Z}(\bm{r}, t) &= i (2\pi)^{3/2} \mathcal{E}_{\omega_0} \bm{I}_{k_0 J M Z}(\bm{r}) e^{-i\omega_0 t} - \text{c.c.}, \\
+c \bm{B}_{k_0 J M Z}(\bm{r}, t) &= i (2\pi)^{3/2} \mathcal{E}_{\omega_0} \bm{I}_{k_0 J M X}(\bm{r}) e^{-i\omega_0 t} - \text{c.c.}
+    \end{aligned}
+\end{equation}
+
+Onde $\bm{I}_{k_0 J M X}(\bm{r})$,$\bm{I}_{k_0 J M Z}(\bm{r})$ são transformadas de Fourier de $\bm{\Psi}_{k_0 J M X}$ e $\bm{\Psi}_{k_0 J M Z}$, cujas partes radiais envolvem funções de Bessel esféricas $j_J(k_0 r)$.
+\heading{Ondas de Multipolo Magnético}
+Essas ondas correspondem a $\bm{\alpha}(\bm{k})=\bm{\Psi}_{k_0 J M X}(\bm{k})$:
+\begin{equation}
+    \begin{aligned}
+        \bm{E}_{\perp k_0 J M X}(\bm{r},t) &= i (2\pi)^{3/2} \mathcal{E}_{\omega_0} \bm{I}_{k_0 J M X}(\bm{r}) e^{-i\omega_0 t} - \text{c.c.}, \\
+c \bm{B}_{k_0 J M X}(\bm{r}, t) &= -i (2\pi)^{3/2} \mathcal{E}_{\omega_0} \bm{I}_{k_0 J M Z}(\bm{r}) e^{-i\omega_0 t} - \text{c.c.}
+    \end{aligned}
+\end{equation}
+
+\textbf{Ou seja,} \hspace{3.5em} $\bm{E}_{\perp k_0 J M Z} \xrightarrow{} - \bm{B}_{k_0 J M X}$
+
+\hspace{8em}$\bm{B}_{k_0 J M Z} \xrightarrow{} \bm{E}_{\perp k_0 J M X}$
+
+  \end{block}
+
+  \begin{alertblock}{Comportamento na zona de radiação}
+Comportamento assintótico de $j_J(k_0 r)$ para $k_0 r \gg 1$:
+\begin{equation}
+    j_J(k_0 r) \simeq \frac{1}{k_0 r}\sin{\left(k_0 r - J\frac{\pi}{2}\right)}
+\end{equation}
+Portanto, os campos na zona de radiação para um multipolo elétrico tem a forma:
+
+\begin{equation}
+    \begin{gathered}
+    \begin{aligned}        
+        \bm{E}(\bm{r}, t) \simeq 4 \pi \mathcal{E}_{\omega_0} \Big\{\frac{1}{r} \cos\left( k_0 r - J \frac{\pi}{2} \right) \bm{Z}_{JM}(\bm{\rho}) (i)^{J} &e^{-i \omega_0 t} \\ &- \text{c.c.} \Big\}     \end{aligned} \\
+    \begin{aligned}        
+        c\bm{B}(\bm{r}, t) \simeq 4 \pi \mathcal{E}_{\omega_0} \Big\{\frac{1}{r} \sin\left( k_0 r - J \frac{\pi}{2} \right) \bm{X}_{JM}(\bm{\rho}) (i)&^{J+1} e^{-i \omega_0 t} \\ &- \text{c.c.} \Big\}     \end{aligned}       
+    \end{gathered}
+\end{equation}
+
+A expressão correspondente ao multipolo magnético é análoga.
+
+  \end{alertblock}
+
+  \end{column}
+\separatorcolumn
+
+\begin{column}{\colwidth}
+  
+  \begin{exampleblock}{Caso Particular: Dipolo Elétrico}
+  No caso do dipolo, temos $J = 1$. Para um dipolo no eixo z os campos na zona de radiação tomam a forma:
+  \begin{equation}
+      \begin{aligned}
+          &\bm{E}_{\perp k_0 10} = 2\pi \epsilon_0 \frac{e^{i k_0 r}}{r} e^{-i \omega_0 t} \sqrt{\frac{3}{\pi}} \sin{\theta} \hat{\theta} \\
+          &c\bm{B}_{k_0 10} = 2\pi \epsilon_0 \frac{e^{i k_0 r}}{r} e^{-i \omega_0 t} \sqrt{\frac{3}{\pi}} \sin{\theta} \hat{\phi}
+      \end{aligned}
+  \end{equation}
+
+  Potência irradiada por unidade de ângulo sólido:
+\begin{equation}
+\frac{dP}{d\Omega} = \frac{1}{32 \pi \epsilon_0} \frac{\omega_0^4}{c^3} \left| \vec{p_0} \right|^2 \sin^2 \theta
+\end{equation}
+
+
+  Para um dipolo oscilando no plano XY, os campos na zona de radiação tomam a forma
+    \begin{equation}
+      \begin{aligned}
+          &\bm{E}_{\perp k_0 11} = - 2\pi \epsilon_0 \frac{e^{i k_0 r}}{r} e^{-i \omega_0 t} \sqrt{\frac{3}{2\pi}} e^{i \phi} (\cos{\theta}\hat{\theta} + i\hat{\phi})\\
+          &c\bm{B}_{k_0 11} =  - 2\pi \epsilon_0 \frac{e^{i k_0 r}}{r} e^{-i \omega_0 t} \sqrt{\frac{3}{2\pi}} e^{i \phi} (-i\hat{\theta} + \cos{\theta}\hat{\phi})
+      \end{aligned}
+  \end{equation}
+
+  \end{exampleblock}
+
+    \begin{figure}
+      \centering
+      \includegraphics[width=0.7\linewidth]{imagens/PolarPlot.png}
+      \caption{Distribuição angular da radiação de um dipolo oscilando na direção $\mathcal{Z}$. Onde $f(r)\propto \sin^2{\theta}$.}
+      \label{fig:dipolo-radiacao}
+  \end{figure}
+
+    \begin{block}{Conclusão}
+
+     As ondas eletromagnéticas obtidas dessa forma são ondas esféricas que correspondem a momentos  multipolares bem definidos. O caso particular simples do momento de dipolo elétrico foi investigado em detalhe. O resultados obtidos estão de acordo com os resultados bem conhecidos para os campos do dipolo elétrico. Também investigamos em detalhe o comportamento na zona de radiação para um multipolo genérico.
+
+
+  \end{block}
+
+  \begin{block}{Referências}
+
+    \nocite{*}
+    \footnotesize{\bibliographystyle{unsrt}\bibliography{poster}}
+
+    \end{block}
+
+  \begin{block}{Agradecimentos}
+        \begin{center}
+           \includegraphics[width=0.35\linewidth]{logos/if.png} \quad
+            \includegraphics[width=0.40\linewidth]{logos/cnpq.png}
+        \end{center}
+  \end{block}
+
+\end{column}
+\separatorcolumn
+
+
+
+\end{columns}
+\end{frame}
+
+\end{document}

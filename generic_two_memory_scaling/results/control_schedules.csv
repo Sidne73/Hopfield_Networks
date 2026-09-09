@@ -1,0 +1,141 @@
+n_qubits,model,model_title,knot,time,T,K,g
+4,no_ancilla,No ancilla,0,0.0,0.20237896833577623,1.9459123997053946,
+4,no_ancilla,No ancilla,1,2.6666666666666665,0.17489650815158853,2.1156667562425047,
+4,no_ancilla,No ancilla,2,5.333333333333333,0.15,2.4356296874133543,
+4,no_ancilla,No ancilla,3,8.0,0.15,2.6982542398265976,
+4,no_ancilla,No ancilla,4,10.666666666666666,0.15,2.872455741940881,
+4,no_ancilla,No ancilla,5,13.333333333333332,0.15,3.0066346765822978,
+4,no_ancilla,No ancilla,6,16.0,0.15,3.4274237477426035,
+6,no_ancilla,No ancilla,0,0.0,0.15,3.1925507316310053,
+6,no_ancilla,No ancilla,1,2.6666666666666665,0.15,3.189608010268369,
+6,no_ancilla,No ancilla,2,5.333333333333333,0.15,3.1640077684960235,
+6,no_ancilla,No ancilla,3,8.0,0.15,3.0899151008770755,
+6,no_ancilla,No ancilla,4,10.666666666666666,0.15,2.9650034975040858,
+6,no_ancilla,No ancilla,5,13.333333333333332,0.15,2.809952541387741,
+6,no_ancilla,No ancilla,6,16.0,0.15,2.712915292265644,
+8,no_ancilla,No ancilla,0,0.0,0.15,3.2257255148291986,
+8,no_ancilla,No ancilla,1,2.6666666666666665,0.15,3.1580243600429347,
+8,no_ancilla,No ancilla,2,5.333333333333333,0.15,3.0924012904308658,
+8,no_ancilla,No ancilla,3,8.0,0.15,3.0962202298980928,
+8,no_ancilla,No ancilla,4,10.666666666666666,0.15,3.014577648498415,
+8,no_ancilla,No ancilla,5,13.333333333333332,0.15,2.9388962050143177,
+8,no_ancilla,No ancilla,6,16.0,0.15,2.920568940580915,
+10,no_ancilla,No ancilla,0,0.0,0.15,3.6451312290432814,
+10,no_ancilla,No ancilla,1,2.6666666666666665,0.15,3.5390045400092425,
+10,no_ancilla,No ancilla,2,5.333333333333333,0.15,3.467047378020513,
+10,no_ancilla,No ancilla,3,8.0,0.15,3.3544955367285687,
+10,no_ancilla,No ancilla,4,10.666666666666666,0.15,3.1916616583438353,
+10,no_ancilla,No ancilla,5,13.333333333333332,0.15,3.099435024447402,
+10,no_ancilla,No ancilla,6,16.0,0.15,3.0429816484625056,
+12,no_ancilla,No ancilla,0,0.0,0.15,3.4502212858631625,
+12,no_ancilla,No ancilla,1,2.6666666666666665,0.15,3.491302169094044,
+12,no_ancilla,No ancilla,2,5.333333333333333,0.15,3.4730765918362883,
+12,no_ancilla,No ancilla,3,8.0,0.15,3.4474451194737874,
+12,no_ancilla,No ancilla,4,10.666666666666666,0.15,3.4565554366612883,
+12,no_ancilla,No ancilla,5,13.333333333333332,0.15,3.472634883086877,
+12,no_ancilla,No ancilla,6,16.0,0.15,3.474255166344202,
+4,fully_protected_ancilla,Protected addressed tag,0,0.0,0.15,0.25,1.5238168525835116
+4,fully_protected_ancilla,Protected addressed tag,1,2.6666666666666665,0.15,1.0735313775438433,1.9995873682887504
+4,fully_protected_ancilla,Protected addressed tag,2,5.333333333333333,0.15,1.7750714519000335,2.3631362112464345
+4,fully_protected_ancilla,Protected addressed tag,3,8.0,0.15,2.285776135376774,2.577683179311762
+4,fully_protected_ancilla,Protected addressed tag,4,10.666666666666666,0.15,2.5329971379677074,2.6779928075719246
+4,fully_protected_ancilla,Protected addressed tag,5,13.333333333333332,0.15,2.574956879970656,2.7325777695160296
+4,fully_protected_ancilla,Protected addressed tag,6,16.0,0.15,2.6310749864537453,2.7843507032074273
+6,fully_protected_ancilla,Protected addressed tag,0,0.0,0.15,0.4770516255020304,1.4104534112901677
+6,fully_protected_ancilla,Protected addressed tag,1,2.6666666666666665,0.15,0.4426001248514173,1.6450821172287744
+6,fully_protected_ancilla,Protected addressed tag,2,5.333333333333333,0.15,0.6715987652351342,1.7522121784616336
+6,fully_protected_ancilla,Protected addressed tag,3,8.0,0.15,0.994389160687948,1.9018789619723488
+6,fully_protected_ancilla,Protected addressed tag,4,10.666666666666666,0.15,1.2442518913517866,1.975285629603613
+6,fully_protected_ancilla,Protected addressed tag,5,13.333333333333332,0.15,1.671170326319209,2.1981366230680077
+6,fully_protected_ancilla,Protected addressed tag,6,16.0,0.15,2.1620181501504296,2.298105340881203
+8,fully_protected_ancilla,Protected addressed tag,0,0.0,0.15,0.5686291940136627,0.6902861901921984
+8,fully_protected_ancilla,Protected addressed tag,1,2.6666666666666665,0.46081747352505087,1.3439501150295368,1.5708422310932504
+8,fully_protected_ancilla,Protected addressed tag,2,5.333333333333333,0.5313003378190123,1.4153291076742716,2.685923668001425
+8,fully_protected_ancilla,Protected addressed tag,3,8.0,0.4837928020198211,0.9982883826314246,3.048333501141908
+8,fully_protected_ancilla,Protected addressed tag,4,10.666666666666666,0.26157821792223684,0.3849475749875978,2.7438064342960042
+8,fully_protected_ancilla,Protected addressed tag,5,13.333333333333332,0.15,0.9424712830152232,2.340091435240259
+8,fully_protected_ancilla,Protected addressed tag,6,16.0,0.15,1.0800703844658137,1.9979772186434446
+10,fully_protected_ancilla,Protected addressed tag,0,0.0,0.15,0.4117247772352396,0.6583293219077138
+10,fully_protected_ancilla,Protected addressed tag,1,2.6666666666666665,0.4956005453027035,0.887600166439518,1.9484166826172424
+10,fully_protected_ancilla,Protected addressed tag,2,5.333333333333333,0.5865809498534172,0.8965406335766196,2.6310514433544996
+10,fully_protected_ancilla,Protected addressed tag,3,8.0,0.563215160559092,0.8138453560421197,2.9192633196319413
+10,fully_protected_ancilla,Protected addressed tag,4,10.666666666666666,0.15,1.086351992184695,2.8121901835835112
+10,fully_protected_ancilla,Protected addressed tag,5,13.333333333333332,0.15,1.297233516744303,2.6949266930419142
+10,fully_protected_ancilla,Protected addressed tag,6,16.0,0.15,1.3645387931983284,2.781731673628755
+12,fully_protected_ancilla,Protected addressed tag,0,0.0,0.15,0.544477404713175,0.8141073421327343
+12,fully_protected_ancilla,Protected addressed tag,1,2.6666666666666665,0.15,0.48103791995666856,1.5533861790115053
+12,fully_protected_ancilla,Protected addressed tag,2,5.333333333333333,0.15,0.6409278765178805,1.6660120717834932
+12,fully_protected_ancilla,Protected addressed tag,3,8.0,0.15,0.9136358470027232,1.8277541162069246
+12,fully_protected_ancilla,Protected addressed tag,4,10.666666666666666,0.15,0.8927451354423677,1.9881405129418124
+12,fully_protected_ancilla,Protected addressed tag,5,13.333333333333332,0.15,1.0718218008662317,2.2758803491934083
+12,fully_protected_ancilla,Protected addressed tag,6,16.0,0.15,1.344549764595463,2.510075232921432
+4,protected_noisy_ancilla,Protected maximally mixed tag,0,0.0,0.15,1.5941405873140297,0.25
+4,protected_noisy_ancilla,Protected maximally mixed tag,1,2.6666666666666665,0.15,1.9965500987305922,0.25
+4,protected_noisy_ancilla,Protected maximally mixed tag,2,5.333333333333333,0.15,2.361145041766264,0.25
+4,protected_noisy_ancilla,Protected maximally mixed tag,3,8.0,0.15,2.521044767331945,0.6423772497967893
+4,protected_noisy_ancilla,Protected maximally mixed tag,4,10.666666666666666,0.15,2.608564496002706,1.7908939911379196
+4,protected_noisy_ancilla,Protected maximally mixed tag,5,13.333333333333332,0.15,2.6504922907988195,2.5890556330768515
+4,protected_noisy_ancilla,Protected maximally mixed tag,6,16.0,0.15,2.662682553608223,2.968627634792474
+6,protected_noisy_ancilla,Protected maximally mixed tag,0,0.0,0.15,0.8052210752762067,0.25
+6,protected_noisy_ancilla,Protected maximally mixed tag,1,2.6666666666666665,0.15,0.7103458356774166,0.25
+6,protected_noisy_ancilla,Protected maximally mixed tag,2,5.333333333333333,0.15,1.2474593667832337,0.25
+6,protected_noisy_ancilla,Protected maximally mixed tag,3,8.0,0.15,1.5563724409199287,0.5860300026667173
+6,protected_noisy_ancilla,Protected maximally mixed tag,4,10.666666666666666,0.15,1.8967990954277176,0.6088038634605961
+6,protected_noisy_ancilla,Protected maximally mixed tag,5,13.333333333333332,0.15,2.0681490911431726,0.25
+6,protected_noisy_ancilla,Protected maximally mixed tag,6,16.0,0.15,2.0027657658342775,0.3179856278649808
+8,protected_noisy_ancilla,Protected maximally mixed tag,0,0.0,0.15,0.25,0.25
+8,protected_noisy_ancilla,Protected maximally mixed tag,1,2.6666666666666665,0.15,0.6771173445190319,0.25
+8,protected_noisy_ancilla,Protected maximally mixed tag,2,5.333333333333333,0.15,1.2488599172490038,0.25
+8,protected_noisy_ancilla,Protected maximally mixed tag,3,8.0,0.15,1.599984735242702,0.25
+8,protected_noisy_ancilla,Protected maximally mixed tag,4,10.666666666666666,0.15,1.6559204360241622,0.25
+8,protected_noisy_ancilla,Protected maximally mixed tag,5,13.333333333333332,0.15,1.6929424442684518,0.25
+8,protected_noisy_ancilla,Protected maximally mixed tag,6,16.0,0.15,1.7912374736555041,0.25
+10,protected_noisy_ancilla,Protected maximally mixed tag,0,0.0,0.15,0.3664389828836937,0.25
+10,protected_noisy_ancilla,Protected maximally mixed tag,1,2.6666666666666665,0.15,0.7517354777543593,0.25
+10,protected_noisy_ancilla,Protected maximally mixed tag,2,5.333333333333333,0.15,1.1765814049581338,0.25
+10,protected_noisy_ancilla,Protected maximally mixed tag,3,8.0,0.15,1.311781308151857,0.25
+10,protected_noisy_ancilla,Protected maximally mixed tag,4,10.666666666666666,0.15,1.278549615644824,0.25
+10,protected_noisy_ancilla,Protected maximally mixed tag,5,13.333333333333332,0.15,1.3334042041252105,0.25
+10,protected_noisy_ancilla,Protected maximally mixed tag,6,16.0,0.15,1.4362921494366736,0.25
+12,protected_noisy_ancilla,Protected maximally mixed tag,0,0.0,0.15,0.3366240153577944,0.25
+12,protected_noisy_ancilla,Protected maximally mixed tag,1,2.6666666666666665,0.15,0.35101097547524013,0.25
+12,protected_noisy_ancilla,Protected maximally mixed tag,2,5.333333333333333,0.15,1.010844656004855,0.25
+12,protected_noisy_ancilla,Protected maximally mixed tag,3,8.0,0.15,1.150058601024213,0.25
+12,protected_noisy_ancilla,Protected maximally mixed tag,4,10.666666666666666,0.15,1.1897071331340718,0.25
+12,protected_noisy_ancilla,Protected maximally mixed tag,5,13.333333333333332,0.15,1.270609656981962,0.25
+12,protected_noisy_ancilla,Protected maximally mixed tag,6,16.0,0.15,1.363829658805249,0.25
+4,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,0,0.0,0.15,2.2301962870016103,0.25342903983337606
+4,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,1,2.6666666666666665,0.15,2.513910736626653,1.678313056549411
+4,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,2,5.333333333333333,0.15,2.5406737907040156,2.8795643273465865
+4,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,3,8.0,0.15,2.603976564376847,3.162469031802874
+4,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,4,10.666666666666666,0.15,2.6480761675064812,3.0773943595868687
+4,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,5,13.333333333333332,0.15,2.686927781302772,2.935466792185007
+4,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,6,16.0,0.15,2.7307609869234097,2.8185732039071953
+6,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,0,0.0,0.15,3.023404427815406,0.3670335265728267
+6,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,1,2.6666666666666665,0.15,2.8610626195843802,0.3055821074145336
+6,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,2,5.333333333333333,0.15,2.8366378704506445,0.3988359081507795
+6,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,3,8.0,0.15,2.782962902666726,1.0234723506468693
+6,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,4,10.666666666666666,0.15,2.7003875025042485,2.0008825232257017
+6,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,5,13.333333333333332,0.15,2.664170399361895,2.722434334894755
+6,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,6,16.0,0.15,2.6698001319910487,3.142633990636792
+8,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,0,0.0,0.15,3.32248124946644,0.25
+8,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,1,2.6666666666666665,0.15,3.2439545630897335,0.25
+8,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,2,5.333333333333333,0.15,3.190261189947784,0.5217794610357525
+8,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,3,8.0,0.15,3.0673562340574625,0.9408432642629949
+8,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,4,10.666666666666666,0.15,2.900238553007627,1.0583094439814187
+8,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,5,13.333333333333332,0.15,2.8051276689658904,0.981056162795339
+8,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,6,16.0,0.15,2.767595433373744,0.8499817134698464
+10,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,0,0.0,0.15,3.505304234200774,0.25
+10,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,1,2.6666666666666665,0.15,3.5110969218933747,0.25
+10,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,2,5.333333333333333,0.15,3.41831266287661,0.7303816236860523
+10,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,3,8.0,0.15,3.3190550929033082,1.0212704362081886
+10,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,4,10.666666666666666,0.15,3.3276363914915827,1.1799698191362706
+10,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,5,13.333333333333332,0.15,3.3243575530727023,1.3050006779795933
+10,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,6,16.0,0.15,3.2623224336464913,1.2642311090655722
+12,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,0,0.0,0.15,3.440201314466851,0.25
+12,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,1,2.6666666666666665,0.15,3.4323596517755717,0.25
+12,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,2,5.333333333333333,0.15,3.4076670917854113,0.47830145833608295
+12,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,3,8.0,0.15,3.379970209495639,0.6639963252804999
+12,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,4,10.666666666666666,0.15,3.3773223305349505,0.9986262691741857
+12,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,5,13.333333333333332,0.15,3.374020634058496,1.151255263980399
+12,unprotected_noisy_ancilla,Bath-coupled maximally mixed tag,6,16.0,0.15,3.3578004080558945,0.9936411963156505

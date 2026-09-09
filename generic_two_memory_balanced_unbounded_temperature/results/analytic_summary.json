@@ -1,0 +1,10 @@
+{
+  "method": "shape-preserving piecewise cubic Hermite interpolation",
+  "validation_cases": 20,
+  "mean_absolute_terminal_difference": 0.00010653256023993585,
+  "maximum_absolute_terminal_difference": 0.000525205032366749,
+  "maximum_absolute_trajectory_difference": 0.0015742879285948197,
+  "maximum_absolute_objective_difference": 0.0005213848836248363,
+  "maximum_normalization_error": 1.9984014443252818e-15,
+  "minimum_population": 0.0
+}

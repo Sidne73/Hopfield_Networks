@@ -1,0 +1,9 @@
+{
+  "validation_cases": 40,
+  "mean_absolute_terminal_difference": 2.545052390362512e-07,
+  "maximum_absolute_terminal_difference": 5.087548773152761e-06,
+  "maximum_absolute_trajectory_difference": 0.0031585363660368015,
+  "maximum_absolute_objective_difference": 1.889824987374971e-05,
+  "maximum_normalization_error": 1.7763568394002505e-15,
+  "minimum_population": -1.439358872125909e-107
+}

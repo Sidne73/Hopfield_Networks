@@ -1,0 +1,215 @@
+\documentclass[12pt]{article}
+\usepackage[paperwidth=841mm,paperheight=1189mm,margin=16mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[default]{sourcesanspro}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usetikzlibrary{patterns.meta,calc}
+\graphicspath{{../../classical_hopfield_networks/plots/}{../../generic_two_memory_balanced_unbounded_temperature/figures/}}
+\input{innovative_poster_content.tex}
+
+\definecolor{Cream}{HTML}{FFF8E8}
+\definecolor{ArcadePurple}{HTML}{532A8C}
+\definecolor{ArcadeNavy}{HTML}{172B4D}
+\definecolor{ArcadeCoral}{HTML}{FF6B6B}
+\definecolor{ArcadeAqua}{HTML}{35C9C1}
+\definecolor{ArcadeYellow}{HTML}{FFD93D}
+\definecolor{ArcadeBlue}{HTML}{3A86FF}
+\definecolor{ArcadeInk}{HTML}{242038}
+\pagecolor{Cream}
+\color{ArcadeInk}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2mm}
+\setlist[itemize,enumerate]{leftmargin=10mm,itemsep=1.2mm,topsep=1mm}
+\newcommand{\bodyfont}{\fontsize{20}{24}\selectfont}
+\newcommand{\leveltitle}[3]{%
+  {\color{#1}\fontsize{23}{27}\selectfont\ttfamily\bfseries LEVEL #2}\par
+  \vspace{4mm}
+  {\color{ArcadeNavy}\fontsize{35}{40}\selectfont\bfseries #3}\par}
+\newcommand{\screenlabel}[1]{%
+  {\color{ArcadePurple}\fontsize{25}{29}\selectfont\ttfamily\bfseries [#1]}\par\vspace{2mm}}
+\newcommand{\arcadecaption}[1]{%
+  {\color{ArcadePurple}\fontsize{15}{18}\selectfont\ttfamily #1}\par}
+\tcbset{
+  levelband/.style={enhanced,colframe=ArcadeNavy,boxrule=1.1mm,arc=0mm,
+    left=8mm,right=8mm,top=7mm,bottom=7mm},
+  screen/.style={enhanced,colback=white,colframe=ArcadePurple,boxrule=1mm,
+    arc=2mm,left=6mm,right=6mm,top=5mm,bottom=5mm},
+  score/.style={enhanced,colback=ArcadeNavy,colframe=ArcadeYellow,boxrule=1.2mm,
+    arc=2mm,left=7mm,right=7mm,top=5mm,bottom=5mm}
+}
+
+\begin{document}
+\bodyfont
+
+\begin{tikzpicture}[remember picture,overlay]
+  \foreach \x/\y/\c in {2/2/ArcadeYellow,4/2/ArcadeCoral,6/2/ArcadeAqua,
+    78/2/ArcadeAqua,80/2/ArcadeYellow,82/2/ArcadeCoral,
+    2/116/ArcadeCoral,4/116/ArcadeYellow,6/116/ArcadeAqua,
+    78/116/ArcadeYellow,80/116/ArcadeAqua,82/116/ArcadeCoral}
+    \fill[\c] ([xshift=\x cm,yshift=-\y cm]current page.north west) rectangle ++(1.2cm,-1.2cm);
+\end{tikzpicture}
+
+\begin{tcolorbox}[enhanced,colback=ArcadePurple,colframe=ArcadePurple,boxrule=0pt,
+  arc=0mm,height=140mm,left=13mm,right=13mm,top=11mm,bottom=9mm,valign=center]
+\color{white}
+\begin{minipage}[c]{0.14\linewidth}
+\centering
+{\fontsize{28}{32}\selectfont\ttfamily\bfseries INSERT\\CUE\\TO START\par}
+\vspace{5mm}
+{\fontsize{18}{22}\selectfont\ttfamily 0000\quad0011\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.69\linewidth}
+\centering
+{\color{ArcadeYellow}\fontsize{19}{23}\selectfont\ttfamily\bfseries
+NEW GAME: ASSOCIATIVE RETRIEVAL}\par\vspace{4mm}
+{\fontsize{51}{57}\selectfont\bfseries \PosterTitle\par}
+\vspace{5mm}
+{\fontsize{23}{28}\selectfont \PosterAuthors\par}
+{\fontsize{17}{21}\selectfont \PosterAffiliations\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.14\linewidth}
+\centering
+{\color{ArcadeAqua}\fontsize{22}{26}\selectfont\ttfamily\bfseries HIGH SCORE\par}
+\vspace{3mm}
+{\color{ArcadeYellow}\fontsize{42}{46}\selectfont\ttfamily\bfseries 0.8907\par}
+\end{minipage}
+\end{tcolorbox}
+
+\vspace{6mm}
+
+% Level 1
+\begin{tcolorbox}[levelband,colback=ArcadeYellow!32,height=185mm,valign=center]
+\begin{minipage}[c]{0.15\linewidth}
+\leveltitle{ArcadeCoral}{01}{LOAD\\THE CUE}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}
+\screenlabel{ATTRACTOR MEMORY}
+\IntroBlock
+\begin{tcolorbox}[score]
+\centering\color{ArcadeYellow}\bfseries\QuantumQuestion
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}
+\begin{tcolorbox}[screen]
+  \centering\includegraphics[width=.90\linewidth,height=138mm,keepaspectratio]{mnist_reconstruction.png}
+\arcadecaption{SPRITE SHEET 01 / prototype - corruption - reconstruction}
+\end{tcolorbox}
+\end{minipage}
+\end{tcolorbox}
+
+\vspace{6mm}
+
+% Level 2
+\begin{tcolorbox}[levelband,colback=ArcadeAqua!20,height=210mm,valign=center]
+\begin{minipage}[c]{0.15\linewidth}
+\leveltitle{ArcadeAqua}{02}{BUILD\\THE REPAIR\\ENGINE}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.32\linewidth}
+\screenlabel{FOUR-QUBIT TUTORIAL}
+\FourQBlock
+\begin{center}\includegraphics[width=.96\linewidth,height=105mm,keepaspectratio]{n4_retrieval.png}\end{center}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}
+\begin{tcolorbox}[screen]
+\screenlabel{PHYSICS ENGINE}
+\BathBlock
+\CueBlock
+\end{tcolorbox}
+\begin{tcolorbox}[screen]
+\screenlabel{COMPRESSION BONUS}
+\ReductionBlock
+\end{tcolorbox}
+\end{minipage}
+\end{tcolorbox}
+
+\vspace{6mm}
+
+% Level 3
+\begin{tcolorbox}[levelband,colback=ArcadeCoral!14,height=235mm,valign=center]
+\begin{minipage}[c]{0.15\linewidth}
+\leveltitle{ArcadeCoral}{03}{SCALE\\THE MAP}
+\vspace{10mm}
+{\color{ArcadePurple}\fontsize{18}{22}\selectfont\ttfamily
+N = 4, 6, 8, 10, 12\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}
+\begin{tcolorbox}[screen]
+\screenlabel{BOSS FIGHT / RAW CUE VS CONTROL}
+  \centering\includegraphics[width=.98\linewidth,height=126mm,keepaspectratio]{balanced_noise_scaling.png}
+\end{tcolorbox}
+\begin{tcolorbox}[score]
+\color{white}\centering
+{\color{ArcadeYellow}\fontsize{30}{35}\selectfont\ttfamily\bfseries
+F(0): 0.4112 $\rightarrow$ 0.0687}\par
+{\color{ArcadeAqua}\fontsize{30}{35}\selectfont\ttfamily\bfseries
+$F(t_f)$: 0.6699 $\rightarrow$ 0.8907}\par
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\linewidth}
+\begin{tcolorbox}[screen]
+\screenlabel{SECRET LEVEL / START FROM ZERO}
+  \centering\includegraphics[width=.96\linewidth,height=132mm,keepaspectratio]{balanced_exact_radius.png}
+\ExactResultBlock
+\end{tcolorbox}
+\end{minipage}
+\end{tcolorbox}
+
+\vspace{6mm}
+
+% Level 4
+\begin{tcolorbox}[levelband,colback=ArcadeBlue!12,height=240mm,valign=center]
+\begin{minipage}[c]{0.15\linewidth}
+\leveltitle{ArcadeBlue}{04}{LEARN\\THE RHYTHM}
+\vspace{8mm}
+{\color{ArcadePurple}\fontsize{17}{21}\selectfont\ttfamily
+retrieve $\rightarrow$ stabilize\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.43\linewidth}
+\begin{tcolorbox}[screen]
+\screenlabel{CONTROL SEQUENCER}
+  \centering\includegraphics[width=.98\linewidth,height=142mm,keepaspectratio]{optimal_controls.png}
+\InterpretationBlock
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.35\linewidth}
+\begin{tcolorbox}[screen]
+\screenlabel{NOISE MAP}
+  \centering\includegraphics[width=.95\linewidth,height=83mm,keepaspectratio]{noise_tolerance_map.png}
+\RobustnessBlock
+\end{tcolorbox}
+\begin{tcolorbox}[score]
+\color{white}
+\screenlabel{WIN CONDITION}
+\ConclusionsBlock
+\end{tcolorbox}
+\end{minipage}
+\end{tcolorbox}
+
+\vspace{6mm}
+
+\begin{tcolorbox}[enhanced,colback=ArcadeNavy,colframe=ArcadeNavy,boxrule=0pt,
+  arc=0mm,height=70mm,left=9mm,right=9mm,top=7mm,bottom=6mm,valign=center]
+\color{white}
+\begin{minipage}[t]{0.31\linewidth}
+\screenlabel{TECHNICAL INTEGRITY}
+\ControlObjectiveBlock
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\screenlabel{BOUNDARIES OF THE GAME}
+\LimitsBlock
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\screenlabel{NEXT RELEASE}
+\NextBlock
+\end{minipage}
+\end{tcolorbox}
+
+\end{document}

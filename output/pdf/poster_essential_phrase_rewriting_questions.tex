@@ -1,0 +1,170 @@
+% !TeX program = pdflatex
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{lmodern}
+
+\definecolor{deepburgundy}{HTML}{6E1738}
+\definecolor{softivory}{HTML}{FFF9EF}
+\definecolor{softgray}{HTML}{F5F5F5}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=deepburgundy,
+  urlcolor=deepburgundy,
+  pdftitle={Essential Phrase-by-Phrase Poster Rewriting Worksheet}
+}
+
+\newcounter{rewrite}
+\newtcolorbox{rewritebox}[1]{
+  enhanced,
+  breakable,
+  colback=softivory,
+  colframe=deepburgundy,
+  boxrule=0.7pt,
+  title={\refstepcounter{rewrite}\therewrite. #1},
+  fonttitle=\bfseries
+}
+
+\newcommand{\current}[1]{%
+  \begin{tcolorbox}[colback=softgray,colframe=gray!55,boxrule=0.4pt,
+    title={Current wording},fonttitle=\bfseries]
+  \itshape #1
+  \end{tcolorbox}}
+
+\newcommand{\answerlines}{%
+  \par\smallskip
+  \textbf{My replacement:}\par\medskip
+  \rule{\linewidth}{0.35pt}\par\bigskip
+  \rule{\linewidth}{0.35pt}\par\bigskip
+  \rule{\linewidth}{0.35pt}}
+
+\title{\textbf{Essential Phrase-by-Phrase Rewriting Worksheet}\\
+\large Optimal Control of Quantum Hopfield Networks}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[enhanced,breakable,colback=softivory,
+  colframe=deepburgundy,boxrule=0.7pt,title={Use},fonttitle=\bfseries]
+Answer the questions aloud, then write one compact replacement in language
+you would naturally use with another physicist. Keep only claims that you can
+connect to an equation or plot. This worksheet is deliberately short; use the
+full rewriting bank only when a block still feels unclear.
+\end{tcolorbox}
+
+\begin{rewritebox}{Opening context}
+\current{Classical Hopfield networks store patterns as attractors of a
+dynamical system.}
+What aspect of an attractor is actually carried into this model? What must the
+reader know immediately about the move from classical patterns to quantum cat
+states? Write a concrete opening rather than a textbook definition.
+\answerlines
+\end{rewritebox}
+
+\begin{rewritebox}{Motivation and research question}
+\current{Encode memories as coherent quantum states. Use local bath
+transitions as a repair resource. Optimize one memory-blind protocol for every
+stored target. Can one control schedule reconstruct locally corrupted memories
+and become more effective as the system grows?}
+What is the input, what is controlled, and what observable counts as successful
+retrieval? In what exact sense is the schedule memory blind? Replace
+``become more effective'' with the finite-size trend that was actually measured.
+\answerlines
+\end{rewritebox}
+
+\begin{rewritebox}{Model and physical mechanism}
+\current{The minimal memories are [the two displayed cat states].
+Energetically favorable transitions repair local errors while the controls
+$T(t)$ and $K(t)$ balance correction and stabilization.}
+Why are a bit string and its complement combined coherently? Which Hamiltonian
+term stores the patterns, which term couples the cat branches, and what do
+$T(t)$ and $K(t)$ physically change? State how population flow realizes
+``repair'' instead of using the word as a metaphor.
+\answerlines
+\end{rewritebox}
+
+\begin{rewritebox}{Corrupted cues}
+\current{The exact initial target fidelity is
+$F=(1-q)^N+q^N$, which decreases rapidly with size. For every $r>0$, the
+initial target fidelity is zero.}
+What events give the two terms in $F$? Over which tested range does the first
+trend hold? Correct the exact-radius sentence: which $r$ values give zero
+fidelity, and why is $r=N$ an exception?
+\answerlines
+\end{rewritebox}
+
+\begin{rewritebox}{Exact symmetry reduction}
+\current{After gauging the first pattern to all $+1$, sites divide into
+agreement and disagreement blocks. Permutation symmetry gives the exact
+reduction $D=4|A||B|$ instead of $2^N$ states. We focus on balanced memories.}
+Define $A$ and $B$ in words. Which symmetry makes the reduction exact? What
+object has dimension $D$? Why is the balanced case scientifically important,
+and what limitation does that choice introduce?
+\answerlines
+\end{rewritebox}
+
+\begin{rewritebox}{Optimization and main scaling result}
+\current{For each size, one seven-knot schedule [is optimized]. We can see
+that, as $N$ grows, while the initial overlap becomes smaller, the controlled
+associative retrieval improves.}
+What objective and baseline define improvement? Is a new shared schedule
+optimized at every $N$? Name the observed trend directly, give the tested size
+range, and avoid treating finite-size evidence as an asymptotic result.
+\answerlines
+\end{rewritebox}
+
+\begin{rewritebox}{New confusion and leakage block}
+The analytical-validation block will be replaced by plots from the confusion
+and leakage report. Define a row of the confusion matrix. Explain the three
+outcomes
+\[
+P_{\mathrm{correct}},\qquad P_{\mathrm{wrong}},\qquad
+P_{\mathrm{leak}},
+\]
+and why they sum to one. Then state whether control mainly reduces confusion,
+leakage, or both. Before writing numbers, decide whether to regenerate these
+plots from the current poster dataset or explicitly label the older joint
+low-temperature/balanced dataset; the two must not be silently mixed.
+\answerlines
+\end{rewritebox}
+
+\begin{rewritebox}{Interpreting the control schedule}
+\current{The schedules support a retrieve-then-stabilize picture. Dissipation
+first repairs the cue, while the cat-parity coupling progressively protects
+the recovered memory sector.}
+Which plotted observables support the claimed ordering? What is directly seen
+and what is a mechanistic interpretation? Does the pattern hold for every
+tested size, or should the wording be qualified?
+\answerlines
+\end{rewritebox}
+
+\begin{rewritebox}{Noise statement}
+\current{At $N=12$, optimized final fidelity is [the reported numerical
+values].}
+For each value, what is the corruption level, initial fidelity, and
+uncontrolled final baseline? Was the same schedule reused or reoptimized?
+After answering, choose between the narrower claims ``improves retrieval'' and
+``degrades gradually'' rather than asserting undefined robustness.
+\answerlines
+\end{rewritebox}
+
+\begin{rewritebox}{Conclusion, scope, and next step}
+\current{Controlled retrieval improves with size. Exact-radius tests
+demonstrate reconstruction from zero overlap. Balanced memory geometry
+strengthens the label-bearing block.}
+Which figure supports each sentence? Restrict the first claim to the tested
+sizes, correct the exact-radius domain, and identify which part is an
+interpretation. Finish with one limitation and one next experiment that would
+test whether the trend survives beyond two balanced memories.
+\answerlines
+\end{rewritebox}
+
+\end{document}

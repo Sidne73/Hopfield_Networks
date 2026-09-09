@@ -1,0 +1,6 @@
+n_qubits,model,model_title,training_tasks,objective,fidelity_objective,regularization,success,message,iterations,evaluations,runtime_seconds,start_objectives
+4,no_ancilla,No ancilla,6,0.5827179891431228,0.582803181708095,8.519256497219191e-05,True,fixed-budget projected Adam completed; best bounded iterate retained,20,24,1.3910306000034325,0.502834427874;0.515852133179
+6,no_ancilla,No ancilla,6,0.7663536921404053,0.7663668215719784,1.31294315731596e-05,True,fixed-budget projected Adam completed; best bounded iterate retained,20,24,2.7165629000082845,0.567262610131;0.756464425396
+8,no_ancilla,No ancilla,7,0.8635350163148728,0.8635430087781106,7.992463237787131e-06,True,fixed-budget projected Adam completed; best bounded iterate retained,20,24,4.470707600004971,0.618939840631;0.863529879347
+10,no_ancilla,No ancilla,7,0.8807167196522351,0.8807247121154729,7.992463237787131e-06,True,fixed-budget projected Adam completed; best bounded iterate retained,20,24,5.765436999994563,0.655339865728;0.880716719652
+12,no_ancilla,No ancilla,6,0.9049033757325877,0.9049109291026637,7.553370075936713e-06,True,fixed-budget projected Adam completed; best bounded iterate retained,20,24,7.9168207999900915,0.657400653746;0.904902936655
