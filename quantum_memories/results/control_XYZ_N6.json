@@ -1,0 +1,161 @@
+{
+  "training_q": [
+    0.1,
+    0.2
+  ],
+  "objective": "terminal Haar-average unconditional fidelity",
+  "constant_scan": [
+    {
+      "temperature": 0.05,
+      "score": 0.7792371100874123
+    },
+    {
+      "temperature": 0.06022753118571415,
+      "score": 0.7792373408001013
+    },
+    {
+      "temperature": 0.07254711025452343,
+      "score": 0.7792387701797485
+    },
+    {
+      "temperature": 0.08738666690575507,
+      "score": 0.7792451138975451
+    },
+    {
+      "temperature": 0.10526166412563961,
+      "score": 0.7792663355414382
+    },
+    {
+      "temperature": 0.1267930031757426,
+      "score": 0.7793206114624622
+    },
+    {
+      "temperature": 0.1527285910579479,
+      "score": 0.7794092389610392
+    },
+    {
+      "temperature": 0.18396931961785484,
+      "score": 0.7793164393861098
+    },
+    {
+      "temperature": 0.22160035868997938,
+      "score": 0.7776925210366814
+    },
+    {
+      "temperature": 0.26692885027532354,
+      "score": 0.7694198669104485
+    },
+    {
+      "temperature": 0.32152931308647753,
+      "score": 0.7420297171461969
+    },
+    {
+      "temperature": 0.38729833462074165,
+      "score": 0.6807554654049928
+    },
+    {
+      "temperature": 0.4665204505309175,
+      "score": 0.5930135102181745
+    },
+    {
+      "temperature": 0.5,
+      "score": 0.5602256797742631
+    },
+    {
+      "temperature": 0.5619474996624853,
+      "score": 0.509782459930891
+    },
+    {
+      "temperature": 0.6768942112131286,
+      "score": 0.43936180226917876
+    },
+    {
+      "temperature": 0.8153533443053619,
+      "score": 0.373582387456175
+    },
+    {
+      "temperature": 0.9821343794305504,
+      "score": 0.30804804980658934
+    },
+    {
+      "temperature": 1.18303057931431,
+      "score": 0.24416669888501652
+    },
+    {
+      "temperature": 1.4250202221861221,
+      "score": 0.18784090485377825
+    },
+    {
+      "temperature": 1.7165089974397598,
+      "score": 0.14266305223806403
+    },
+    {
+      "temperature": 2.067621983477242,
+      "score": 0.10865170681197167
+    },
+    {
+      "temperature": 2.4905553498028765,
+      "score": 0.08393623462794311
+    },
+    {
+      "temperature": 3.0,
+      "score": 0.06623734101572663
+    },
+    {
+      "temperature": 0.1637533099842482,
+      "score": 0.7794262437476793
+    }
+  ],
+  "best_constant_temperature": 0.1637533099842482,
+  "best_constant_score": 0.7794262437475755,
+  "selected_knots": [
+    0.2635141847806399,
+    0.10962492086947982,
+    0.09776007829597767,
+    0.09138860605396888,
+    0.09209534162692207,
+    0.08987264888678603,
+    0.09439189331605935
+  ],
+  "selected_score": 0.7798938030986293,
+  "gain_over_best_constant": 0.0004675593510538034,
+  "starts": [
+    {
+      "start": 0,
+      "success": true,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+      "iterations": 17,
+      "evaluations": 26,
+      "last_score": 0.7798938030986491,
+      "best_score_so_far": 0.7798938030986491
+    },
+    {
+      "start": 1,
+      "success": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "iterations": 14,
+      "evaluations": 17,
+      "last_score": 0.7798937647693875,
+      "best_score_so_far": 0.7798938030986491
+    },
+    {
+      "start": 2,
+      "success": true,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+      "iterations": 22,
+      "evaluations": 37,
+      "last_score": 0.7798937359500762,
+      "best_score_so_far": 0.7798938030986491
+    },
+    {
+      "start": 3,
+      "success": true,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+      "iterations": 12,
+      "evaluations": 28,
+      "last_score": 0.7798937352516888,
+      "best_score_so_far": 0.7798938030986491
+    }
+  ],
+  "global_optimality_certified": false
+}

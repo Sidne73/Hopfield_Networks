@@ -1,0 +1,13 @@
+- The paper needs a clearer explanation of what is \M (the memory state manifold). As defined as the span of the memory states, it is simply a Hilbert subspace (with all its linear properties). The manifold aspect appears when we start fixing other conditions like normalized states, yielding a projective space. A discussion and examples would be welcome, like if d_L=2 the normalized purê states become CP1.
+
+- In the encoding isometry, the new Hilbert space is called H_phys, but it was never defined. I think that we should define everything with logical terms, like "logical subspace".
+
+- When defining the fou spin hopfield model, more focus should be put into why caring about the commuting observables and definig the stabilizer as X1X2X3X4.
+
+- ret underline stands for retrieval. We should explain in the retrieval bath and phase noise section (IIIB) why we choose the two noises and what they do, what they are trying to model. (Retrieval noise is a necessity for decaying into H ground state, while phase noise accounts form ambiente uncontrolled random fluctuations yielding decoherence.). We should study more the effects of varying \kappa_\phi.
+
+- Below eq.3, it only says explicit outside outcome. We should define Q_{\mu \mu}= F_{\mu}, and explicitly write equation 52 of the explanation, so everything gets clearer.
+
+- \chi definition (eq.4) is bad, the text should explain what is the necessity of such a measure, and what it is actually measuring, the text only says ("is useful as a failure witness, but it is not a complete certification"), well, this paragraph is really hard to read and make sense of. Why not obtain the Choi matrix?
+
+- I need to understand better the sections 3.1.4, 3.1.5 and 3.2 of explanation. They regard section II of the paper

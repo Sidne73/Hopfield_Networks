@@ -1,0 +1,128 @@
+{
+  "X_N4_reference": {
+    "max_trace_error": 1.3322676295501878e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 1.1102230246251565e-15,
+    "rhs_evaluations": 2562
+  },
+  "X_N4_best_constant": {
+    "max_trace_error": 8.881784197001252e-16,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 4.440892098500626e-16,
+    "rhs_evaluations": 2517
+  },
+  "X_N4_temperature_control": {
+    "max_trace_error": 8.881784197001252e-16,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 4.440892098500626e-16,
+    "rhs_evaluations": 2517
+  },
+  "X_N6_reference": {
+    "max_trace_error": 1.7763568394002505e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 8.881784197001252e-16,
+    "rhs_evaluations": 2577
+  },
+  "X_N6_best_constant": {
+    "max_trace_error": 2.220446049250313e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 1.1102230246251565e-15,
+    "rhs_evaluations": 2547
+  },
+  "X_N6_temperature_control": {
+    "max_trace_error": 2.220446049250313e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 1.1102230246251565e-15,
+    "rhs_evaluations": 2547
+  },
+  "X_N8_reference": {
+    "max_trace_error": 5.329070518200751e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 9.992007221626409e-16,
+    "rhs_evaluations": 2577
+  },
+  "X_N8_best_constant": {
+    "max_trace_error": 5.10702591327572e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 6.661338147750939e-16,
+    "rhs_evaluations": 2577
+  },
+  "X_N8_temperature_control": {
+    "max_trace_error": 5.10702591327572e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 6.661338147750939e-16,
+    "rhs_evaluations": 2577
+  },
+  "XYZ_N4_reference": {
+    "max_trace_error": 1.7763568394002505e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 6.661338147750939e-16,
+    "rhs_evaluations": 2697
+  },
+  "XYZ_N4_best_constant": {
+    "max_trace_error": 8.881784197001252e-16,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": -4.336808689942018e-18,
+    "tight_terminal_coefficient_error": 6.661338147750939e-16,
+    "rhs_evaluations": 2637
+  },
+  "XYZ_N4_temperature_control": {
+    "max_trace_error": 8.881784197001252e-16,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": -4.336808689942018e-18,
+    "tight_terminal_coefficient_error": 6.661338147750939e-16,
+    "rhs_evaluations": 2637
+  },
+  "XYZ_N6_reference": {
+    "max_trace_error": 2.9976021664879227e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 1.1102230246251565e-15,
+    "rhs_evaluations": 2682
+  },
+  "XYZ_N6_best_constant": {
+    "max_trace_error": 3.3306690738754696e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 9.992007221626409e-16,
+    "rhs_evaluations": 2622
+  },
+  "XYZ_N6_temperature_control": {
+    "max_trace_error": 2.1094237467877974e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 9.992007221626409e-16,
+    "rhs_evaluations": 2622
+  },
+  "XYZ_N8_reference": {
+    "max_trace_error": 8.43769498715119e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": 0.0,
+    "tight_terminal_coefficient_error": 4.440892098500626e-16,
+    "rhs_evaluations": 2667
+  },
+  "XYZ_N8_best_constant": {
+    "max_trace_error": 5.551115123125783e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": -9.486769009248164e-20,
+    "tight_terminal_coefficient_error": 1.1102230246251565e-15,
+    "rhs_evaluations": 2607
+  },
+  "XYZ_N8_temperature_control": {
+    "max_trace_error": 5.551115123125783e-15,
+    "minimum_population": 0.0,
+    "minimum_choi_eigenvalue": -9.486769009248164e-20,
+    "tight_terminal_coefficient_error": 1.1102230246251565e-15,
+    "rhs_evaluations": 2607
+  }
+}

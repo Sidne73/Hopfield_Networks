@@ -52,3 +52,6 @@ _minted-*/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local build and visual-review scratch files
+/tmp/

@@ -1,0 +1,18 @@
+{
+  "reproduced_poster_cases": 260,
+  "new_constant_control_cases": 130,
+  "maximum_terminal_reproduction_error": 0.0,
+  "maximum_normalization_error": 3.4416913763379853e-15,
+  "minimum_population": 0.0,
+  "constant_temperature": 0.05,
+  "constant_K": 4.0,
+  "horizon": 16.0,
+  "caveat": "One admissible constant control; no static search and no global optimality claim.",
+  "source_sha256": {
+    "generic_two_memory_balanced_unbounded_temperature/results/metrics.csv": "dd7c6b8a5f672ff028c94fe01e1185468eff4820b559b6ad21d8fb696466e5cb",
+    "generic_two_memory_balanced_unbounded_temperature/results/control_schedules.csv": "6146996e6235664297ae018a81f296bd8441684767db0c18a01e648ff9893cdb",
+    "confusion_leakage_scaling/results/q_components.csv": "75a28ab0f3d4504ce1c6a90bca179fb1b18821418c2b1a5994af06f4d4a6bd43",
+    "generic_two_memory_scaling/model.py": "86a69303ddcf699648715c89f52c90a6f30a0b9b88ec7032dc186267cae79658",
+    "output/pdf/poster_a0_notebook_burgundy/poster.tex": "e2f65583fadd5b58ad5e1997123e16ebdb6f6167b3891c859beae2207ce4adad"
+  }
+}

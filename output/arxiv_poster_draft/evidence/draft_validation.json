@@ -1,0 +1,14 @@
+{
+  "citations": 54,
+  "labels": 35,
+  "figures": 5,
+  "numerical_tables_checked": 2,
+  "pdf_pages": {
+    "manuscript": 15,
+    "publication_assessment": 6
+  },
+  "missing_references": 0,
+  "overfull_boxes": 0,
+  "source_archive_members": 8,
+  "note": "Visual page inspection was performed separately; scientific audit is in audit.json."
+}

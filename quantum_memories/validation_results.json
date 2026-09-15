@@ -1,0 +1,26 @@
+{
+  "X": {
+    "pauli_map_error": 2.220446049250313e-16,
+    "full_generator_derivative_error": 1.942890293094024e-16,
+    "full_constant_density_error": 5.841062812151806e-16,
+    "full_constant_fidelity_error": 8.881784197001252e-16,
+    "full_controlled_density_error": 2.2276053367624993e-16,
+    "sensitivity_gradient_error": 3.4434809387598464e-11
+  },
+  "XYZ": {
+    "pauli_map_error": 2.220446049250313e-16,
+    "full_generator_derivative_error": 3.885780586188048e-16,
+    "full_constant_density_error": 2.7478206194965604e-15,
+    "full_constant_fidelity_error": 5.773159728050814e-15,
+    "full_controlled_density_error": 1.4157311978369858e-15,
+    "sensitivity_gradient_error": 2.99185966799731e-11
+  },
+  "X_N6": {
+    "full_constant_density_error": 1.8040929861168406e-10,
+    "note": "Independent physical generator rounds Bohr gaps to 8 decimals"
+  },
+  "XYZ_N6": {
+    "full_constant_density_error": 2.2728968707141927e-10,
+    "note": "Independent physical generator rounds Bohr gaps to 8 decimals"
+  }
+}

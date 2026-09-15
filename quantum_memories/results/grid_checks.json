@@ -1,0 +1,6 @@
+{
+  "maximum_grid_extrema_error": 2.220446049250313e-16,
+  "maximum_reciprocal_r_error": 4.440892098500626e-16,
+  "maximum_phase_periodicity_error": 3.3306690738754696e-16,
+  "maximum_objective_replay_error": 6.661338147750939e-16
+}

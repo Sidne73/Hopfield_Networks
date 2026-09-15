@@ -1,0 +1,728 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm,booktabs,graphicx}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage[section]{placeins}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{2em}
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\bra}[1]{\langle#1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\!\bra{#1}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\D}{\mathcal{D}}
+\graphicspath{{figures/}}
+
+\title{Finite-time retrieval of two cat-state memories\\
+in a controlled open Hopfield model}
+\author{Mirela B. R. Pereira$^{1}$ \and Sidney Natzuka Jr.$^{2}$}
+\date{\small $^{1}$Universidade Federal do Rio de Janeiro, Brazil\\
+$^{2}$Instituto de F\'isica Te\'orica, UNESP, Brazil\\[5pt]
+Working manuscript draft --- September 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate finite-time associative retrieval of two orthogonal cat-state
+memories in an open quantum Hopfield model with controlled temperature and a
+global parity coupling. For two stored binary patterns, a gauge transformation
+separates the Hebbian Ising Hamiltonian into agreement and disagreement blocks.
+The resulting permutation symmetry reduces the relevant cat-basis population
+dynamics exactly to $4n_a n_b$ variables, or $N^2$ for balanced separation.
+We use this reduction to optimize one label-independent, seven-knot control
+schedule for each $N=4,6,8,10,12$, and validate it on independent bit-flip cues
+and fixed-radius error shells. At a per-qubit flip probability $q=0.20$, the
+final target fidelity increases from $0.6699$ to $0.8907$ as $N$ grows, whereas
+the input fidelity decreases from $0.4112$ to $0.06872$. The corresponding
+fixed-reference fidelities are $0.5111$ and $0.8007$. A conditional confusion
+analysis shows that the controlled final leakage is below $2\times10^{-8}$
+throughout this size sweep: almost all residual failure is wrong-memory
+population. Fixed-radius cues demonstrate recovery from zero target overlap,
+with an exact ambiguity limiting the four-qubit one-flip shell to fidelity
+$1/2$. An additional constant-control audit shows that the selected schedules
+are not globally optimal and do not establish a general benefit from time
+dependence. The results provide a reproducible finite-size benchmark for
+retrieval of individual entangled labels; they do not establish quantum
+advantage, extensive memory capacity, or preservation of arbitrary logical
+superpositions.
+\end{abstract}
+
+\section{Introduction}
+Associative memory is the recovery of a stored pattern from an incomplete or
+corrupted cue. In the Hopfield model, symmetric couplings associate patterns
+with low-energy configurations, and relaxation supplies the retrieval
+mechanism \cite{Hopfield1982}. Spin-glass analyses established the retrieval,
+mixture, and glassy phases of the classical model and separated typical
+storage from rigorous capacity questions
+\cite{Amit1985,Amit1985Capacity,McEliece1987,Gardner1988}.
+
+``Quantum associative memory'' consequently names several inequivalent
+constructions. Equilibrium transverse-field models quantize the Hopfield
+energy landscape \cite{Nishimori1996}, while algorithmic proposals use
+amplitude encoding, Grover-type search, postselection, adiabatic evolution,
+or quantum circuits to return a classical label
+\cite{Ventura2000,Trugenberger2001,Diamantini2006,Neigovzen2009,Inoue2011,Schuld2014,Rebentrost2018,Meinhardt2020}. Photonic quantum stochastic walks,
+superconducting-gate demonstrations, annealing classifiers, swap-test
+recognizers, and stochastic circuit neurons further illustrate that quantum
+hardware can emulate parts of an associative-recall pipeline
+\cite{Tang2019,Miller2021,Quiroz2021,Das2023,Rosenhahn2026}. These works do
+not by themselves imply storage of an unknown quantum state.
+
+The model lineage closest to the present work is the open quantum Hopfield
+network of Rotondo et al., which combines operator-valued Glauber rates with
+a coherent transverse field and studies thermodynamic mean-field phases
+\cite{Rotondo2018}. Subsequent work examined rotated dissipators and faster
+thermal approach \cite{Fiorelli2019}, multistate Potts memories
+\cite{Fiorelli2022}, rigorous mean-field limits and their quantum
+fluctuations \cite{Fiorelli2023MeanField,Fiorelli2024Fluctuations}, higher-order
+interactions \cite{Kimura2025}, and extensive storage capacity
+\cite{Boedeker2023}. General bounds also support time-dependent mean-field
+descriptions for broad infinite-range open systems \cite{Carollo2024}.
+Most importantly for our scope, Torres and Manzano directly simulated finite
+open networks and showed that finite size damps mean-field limit cycles while
+quantum fluctuations can assist escape from spurious states
+\cite{Torres2024}. Their work is therefore a finite-size predecessor, but it
+uses classical pattern overlaps and quantum trajectories rather than
+cat-state labels, an exact two-pattern quotient, or conditional
+target--confusion--leakage probabilities.
+
+Other analog approaches store information in driven nonlinear oscillators
+\cite{LabayMora2023,LabayMora2024}, formulate memory as a quantum channel
+and characterize its coherence resources
+\cite{Lewenstein2021,Marconi2022,LabayMora2025}, or realize Hopfield-like retrieval in
+multimode cavity and photonic systems
+\cite{Fiorelli2020Dicke,Carollo2021Dicke,Marsh2021}. Recent experiments and
+preprints pursue high capacity in a driven quantum-optical spin glass,
+multiphoton higher-order Hopfield Hamiltonians, and intrinsically quantum
+vector spins \cite{Marsh2025,Zanfardino2026,Giordani2026,Barney2026}. These
+are important comparisons for capacity and physical realization, but their
+retrieved outputs are classical spin configurations rather than two
+orthogonal entangled labels.
+
+Dissipation can also engineer target states \cite{Verstraete2009}, stabilize
+long-lived information \cite{Lieu2020}, and create metastable manifolds with
+effective classical or quantum dynamics
+\cite{Macieszczak2016,Macieszczak2021}. Recovery within a metastable
+decoherence-free subspace is an especially close conceptual precedent
+\cite{Botzung2025}. Nevertheless, successful population transfer into a
+memory subspace need not recover the intended associative label, and good
+basis-state fidelity need not preserve an arbitrary encoded superposition;
+the latter requires channel or entanglement-fidelity tests
+\cite{Knill1997,Nielsen1996}.
+
+These developments motivate a deliberately limited control question. Given a fixed
+set of stored quantum states and a specified corrupted-cue ensemble, how much
+can a common dissipative protocol improve retrieval during a finite time
+window? Successful population transfer into a memory subspace does not by
+itself answer this question: the final state can lie almost entirely in that
+subspace while carrying the wrong memory label. Conversely, a controller can
+recover each of several entangled target states without implementing a
+quantum memory for unknown superpositions of those states. The distinction
+is essential when interpreting state fidelities as evidence for associative
+recall or error correction \cite{LabayMora2025,Knill1997}.
+
+We study this question for two cat states generated from binary patterns and
+their complements. Our Hamiltonian combines Hebbian Ising couplings with a
+global $X$-parity term. Local Pauli system--bath couplings induce
+energy-resolved transitions with a thermal logistic rate. The controls are
+the temperature and parity-coupling strength; they do not depend on the
+intended memory label. This deliberately restricted setting admits an exact
+population reduction and makes the relation between retrieval, confusion,
+and leakage transparent.
+
+The literature leaves a specific intersection open: multiple orthogonal
+cat-state labels in a Hebbian spin Hamiltonian, an exact finite-size
+population quotient for corrupted-cue dynamics, one label-independent
+time-dependent dissipative protocol, and a conditional separation of target,
+competing-memory, and out-of-memory probability. Our contribution occupies
+this intersection. It is a finite-time associative-retrieval benchmark, not a
+claim to the first quantum associative memory or to an asymptotically stable
+quantum memory. It has three connected parts:
+an explicit exact reduction for two patterns, a numerical study of common
+finite-time retrieval schedules, and a decomposition of the residual error.
+The main numerical results are the results underlying the poster
+\emph{Optimal Control of Quantum Hopfield Networks}. We add a small
+constant-control check to assess what those results establish about control.
+We restrict the study to two memories and leave memory-load scaling,
+protection of logical coherence, additional correction resources, and
+microscopic hardware modeling to subsequent investigations. No comparison
+with a classical decoder is performed here.
+
+\section{Model and operational task}\label{sec:model}
+\subsection{Stored states and Hamiltonian}
+Let $\bm\xi^\mu\in\{-1,+1\}^N$, $\mu=0,1$, be two patterns which are
+neither identical nor complementary. We identify $+1$ and $-1$ with
+computational-basis states $\ket{0}$ and $\ket{1}$, respectively, and define
+\begin{equation}
+ \ket{M_\mu^+}=\frac{\ket{\bm\xi^\mu}+\ket{-\bm\xi^\mu}}{\sqrt{2}}.
+ \label{eq:memories}
+\end{equation}
+The two states are orthogonal. A pattern and its global complement denote
+the same cat memory. Accordingly, if the ordinary Hamming distance is $d$,
+the relevant pattern separation is $d_{\mathrm{eff}}=\min(d,N-d)$.
+
+With $\hbar=k_B=1$, the controlled Hamiltonian is
+\begin{align}
+ H(t)&=-\sum_{i<j}J_{ij} Z_i Z_j-K(t)P_X, & P_X&=X_1\cdots X_N,
+ \label{eq:hamiltonian}\\
+ J_{ij}&=\frac{J_0}{N}\left(\xi_i^0\xi_j^0+\xi_i^1\xi_j^1\right),
+ & J_{ii}&=0. \label{eq:hebb}
+\end{align}
+All calculations use $J_0/\Gamma=2$, where $\Gamma$ is the single-channel
+rate scale and also sets the energy unit through $\hbar=1$. The positive
+$K$ term favors the even cat sector. For the canonical four-qubit pair,
+\begin{equation}
+ \ket{M_0^+}=\frac{\ket{0000}+\ket{1111}}{\sqrt2},\qquad
+ \ket{M_1^+}=\frac{\ket{0011}+\ket{1100}}{\sqrt2},
+\end{equation}
+the Hamiltonian becomes $H_4/\Gamma=-(Z_1Z_2+Z_3Z_4)-(K/\Gamma)X^{\otimes4}$.
+The parity coupling does not energetically distinguish the two stored
+labels. There are no ancillas, measurements, feedback operations, or
+label-conditioned actuators in the present model.
+
+\subsection{Thermal transition model}\label{sec:bath}
+For a transition from energy $E$ to energy $E'=E+\Delta E$, define
+\begin{equation}
+ w(\Delta E,T)=\frac{\Gamma}{1+\exp(\Delta E/T)}.
+ \label{eq:rate}
+\end{equation}
+This Glauber-type rate \cite{Glauber1963} satisfies
+$w(\Delta E,T)/w(-\Delta E,T)=\exp(-\Delta E/T)$. The bath couples
+independently and with equal rate scales through $X_i,Y_i,Z_i$. One
+Lindblad representation of the assumed instantaneous generator is
+\begin{align}
+ \dot\rho&=-i[H(t),\rho]+\sum_{i,\alpha,\Delta E}
+ w(\Delta E,T(t))\D[A_{i\alpha}(\Delta E;t)]\rho,
+ \label{eq:lindblad}\\
+ A_{i\alpha}(\Delta E;t)&=\sum_{E'-E=\Delta E}
+ \Pi_{E'}(t)\sigma_i^\alpha\Pi_E(t),\qquad \alpha\in\{x,y,z\},\\
+ \D[A]\rho&=A\rho A^\dagger-\tfrac12\{A^\dagger A,\rho\}.
+\end{align}
+Here $\Pi_E(t)$ is an energy projector. The sign convention in
+Eq.~\eqref{eq:rate} uses destination minus source energy, so downhill
+transitions have rates approaching $\Gamma$ at low temperature. Exactly
+degenerate transitions retain rate $\Gamma/2$.
+
+Equation~\eqref{eq:lindblad} is a phenomenological thermal model of
+Davies type, with a completely positive
+Gorini--Kossakowski--Sudarshan--Lindblad generator at each instant
+\cite{Davies1974,Gorini1976,Lindblad1976}. It is not a microscopic derivation for an
+arbitrarily modulated physical reservoir. In particular, changing $T(t)$
+and $K(t)$ assumes that the instantaneous rates remain applicable. Local
+system--bath coupling operators do not imply spatially local
+energy-resolved jump operators: the projectors depend on the interacting
+Hamiltonian. The implementation and cost of the global $N$-body parity
+term are also outside the model.
+
+\subsection{Corrupted cues and figures of merit}\label{sec:cues}
+The first cue family applies independent physical $X$ errors before
+retrieval. With $X_E=\prod_{i\in E}X_i$, it is
+\begin{equation}
+ \rho_{\mu,q}^{C}(0)=\sum_{E\subseteq\{1,\ldots,N\}}
+ q^{|E|}(1-q)^{N-|E|}X_E\proj{M_\mu^+}X_E.
+ \label{eq:independent}
+\end{equation}
+The input target fidelity is exactly
+\begin{equation}
+ F_{\mu,q}(0)=\bra{M_\mu^+}\rho_{\mu,q}^{C}(0)\ket{M_\mu^+}
+ =(1-q)^N+q^N, \label{eq:input}
+\end{equation}
+because both the empty error and a flip of all qubits leave the cat memory
+unchanged. Initial bit-flip corruption and the subsequent thermal Pauli
+bath are distinct ingredients; $q$ is not a rate of ongoing noise.
+
+The second family distributes the error uniformly over a fixed Hamming
+shell,
+\begin{equation}
+ \rho_{\mu,r}^{C}(0)=\binom Nr^{-1}\sum_{|E|=r}
+ X_E\proj{M_\mu^+}X_E. \label{eq:shell}
+\end{equation}
+Its initial target fidelity is zero for $0<r<N$, and one for $r=0$ or $r=N$.
+We evaluate only $0\leq r\leq N/2$. Thus every nonzero shell evaluated here
+starts with zero target overlap. This property demonstrates reconstruction
+when fidelity subsequently increases, but does not guarantee that the
+intended label is distinguishable from the competing label.
+
+For a fixed cue ensemble, let
+\begin{equation}
+ Q_{\nu|\mu}(t)=\bra{M_\nu^+}\rho_\mu^C(t)\ket{M_\nu^+},\qquad
+ L_\mu(t)=1-\sum_{\nu=0}^{1}Q_{\nu|\mu}(t). \label{eq:confusion}
+\end{equation}
+The intended label $\mu$ labels a column, and the output label $\nu$ a row.
+Consequently the normalization is per input:
+$Q_{\mu|\mu}+Q_{1-\mu|\mu}+L_\mu=1$. The target fidelity is
+$F_\mu=Q_{\mu|\mu}$; the second term is wrong-memory population, and $L_\mu$
+is population outside the span of the two positive-parity cat states.
+For an average over input labels, all three quantities are averaged with
+the same prior. Summing all entries of the confusion matrix and subtracting
+from one would be incorrect. A projection onto the two associated
+\emph{computational-basis} states would also be a different observable:
+it would include their negative-parity cat.
+
+\section{Exact two-block population reduction}\label{sec:reduction}
+Gauge the first pattern to all $+1$ with local $X$ rotations where needed.
+The second gauged pattern is $\eta_i=\xi_i^0\xi_i^1$. The sites divide
+into an agreement block $a$, with $\eta_i=+1$, and a disagreement block
+$b$, with $\eta_i=-1$, of sizes $n_a=N-d$ and $n_b=d$. Couplings between
+the blocks vanish, while intrablock couplings equal $2J_0/N$. If $m_a$
+and $m_b$ are the gauged block magnetizations, the Ising energy is
+\begin{equation}
+ E_Z=-\frac{J_0}{N}(m_a^2+m_b^2-N). \label{eq:blockenergy}
+\end{equation}
+This factorization is special to two stored patterns.
+
+Choose a root spin in each block. Let $k_a$ and $k_b$ count non-root
+spins opposite to their respective roots, so
+$0\leq k_a<n_a$ and $0\leq k_b<n_b$. The relative root orientation is
+an interblock label $\ell\in\{0,1\}$. Quotienting by global inversion
+and recording global cat parity $\pi\in\{0,1\}$ gives a macrostate
+\begin{equation}
+ a=(k_a,k_b,\pi,\ell),\qquad
+ E_a(t)=-\frac{J_0}{N}\left[(n_a-2k_a)^2+(n_b-2k_b)^2-N\right]
+ -K(t)(-1)^\pi. \label{eq:macroenergy}
+\end{equation}
+The degeneracy is $g_a=\binom{n_a-1}{k_a}\binom{n_b-1}{k_b}$, and
+\begin{equation}
+ D_{\mathrm{red}}=4n_a n_b,\qquad \sum_a g_a=2^N. \label{eq:dimension}
+\end{equation}
+At balanced separation $n_a=n_b=N/2$, there are $N^2$ macrostate
+populations, compared with $2^N$ microscopic cat-basis populations.
+This is not a compression of an arbitrary $4^N$-component density matrix.
+
+The reduction is exact for the stated observables and dynamics. The
+Hamiltonians at different times commute and share a fixed cat eigenbasis.
+Every Pauli operator maps a cat basis state to a single other cat basis
+state up to phase. The initial states in Eqs.~\eqref{eq:independent}
+and \eqref{eq:shell} are diagonal in this basis, and the generator preserves
+that diagonal sector, including at degeneracies. Within each macrostate,
+all microscopic configurations have the same total outgoing rates to every
+other macrostate, because only the two syndrome counts and the discrete
+labels affect energies and transition multiplicities. This is strong
+lumpability of the classical population chain in the continuous-time sense
+\cite{BallYeo1993}.
+
+For example, a non-root $X$ in block $a$ raises $k_a$ at multiplicity
+$n_a-1-k_a$ or lowers it at multiplicity $k_a$. A root $X$ maps
+$k_a\mapsto n_a-1-k_a$ and toggles $\ell$. The corresponding $Y$ operations
+also toggle $\pi$. Every $Z_i$ toggles only $\pi$, giving multiplicity $N$.
+The rules for block $b$ are analogous. Each edge is weighted by
+Eq.~\eqref{eq:rate} with the appropriate change in Eq.~\eqref{eq:macroenergy}.
+Thus, with column-vector populations,
+\begin{equation}
+ \dot p_a=\sum_b G_{ab}(t)p_b,\qquad
+ G_{ab}=m_{a\leftarrow b}w(E_a-E_b,T)\quad(a\ne b),\qquad
+ \sum_aG_{ab}=0, \label{eq:population}
+\end{equation}
+where multiple physical channels joining the same states are summed.
+At constant controls and positive temperature, the stationary weights are
+$p_a^{\mathrm{eq}}\propto g_a e^{-E_a/T}$. They are unique for this
+connected population chain. The label symmetry makes equilibrium target
+probabilities equal, each at most $1/2$. High label fidelity is therefore a
+finite-time phenomenon, not evidence for distinct asymptotic attractors.
+
+The gauge and permutation equivalences also mean that sampling many
+balanced pattern pairs would not provide independent disorder samples
+under these assumptions. The calculations below cover one representative
+of each size and balanced-distance equivalence class, with both intended
+labels verified separately. They do not probe heterogeneous couplings or
+generic disorder that breaks the symmetry.
+
+\section{Control protocol and numerical methods}\label{sec:methods}
+We use a fixed terminal time $t_f=16/\Gamma$ and seven equally spaced
+control knots. Physical $T$ and $K$ values are interpolated linearly
+between knots. Positivity of the temperature knots is enforced by
+\begin{equation}
+ \frac{T_j}{\Gamma}=10^{-6}+1.5\log(1+e^{z_j}),\qquad
+ 0.25\leq\frac{K_j}{\Gamma}\leq4. \label{eq:controls}
+\end{equation}
+The coordinates $z_j$ have no upper bound. The factor $1.5$ is a scale
+for parameterization and regularization, not a temperature ceiling.
+The reference protocol is constant $T/\Gamma=0.50$ and $K/\Gamma=1$.
+It is a declared comparison point, not an optimized static benchmark.
+
+For each size, one common schedule is trained on independent cues at
+$q=0.10,0.20$ and the distinct radii generated by
+\begin{equation}
+ \mathcal R_N=\left\{\max[1,\operatorname{round}(0.25d_{\mathrm{eff}})],
+ \max[1,\operatorname{round}(0.40d_{\mathrm{eff}})]\right\}. \label{eq:trainr}
+\end{equation}
+The implementation uses nearest-integer rounding with ties to even.
+The training radii are $\mathcal R_4=\mathcal R_6=\{1\}$,
+$\mathcal R_8=\mathcal R_{10}=\{1,2\}$, and $\mathcal R_{12}=\{2\}$.
+Training on label zero suffices because exchanging the two labels is an
+exact symmetry of the Hamiltonian, bath, cues, and cost. Both labels are
+propagated for validation. The controller can depend on $N$ and the known
+stored geometry, but not on the intended label or the realized error.
+
+The fidelity part of the objective is the equal-weight mean over training
+tasks of
+\begin{equation}
+ \mathcal J_F=0.55F(t_f)+0.35\overline F_{\mathrm{late}}
+ +0.10\overline F_{\mathrm{all}}, \label{eq:cost}
+\end{equation}
+where the late average covers $[12,16]/\Gamma$ and the full average covers
+$[0,16]/\Gamma$. Thus ``robust'' here denotes averaging over declared cue
+ensembles, not a worst-case or adversarial guarantee. The optimized
+quantity is $\mathcal J=\langle\mathcal J_F\rangle_{\mathrm{tasks}}-R$,
+with normalized knot-difference penalties
+\begin{equation}
+ R=\frac{0.020}{12}\sum_{j=0}^{5}\sum_{c=1}^{2}
+ (\widetilde u_{j+1,c}-\widetilde u_{j,c})^2
+ +\frac{0.010}{10}\sum_{j=0}^{4}\sum_{c=1}^{2}
+ (\widetilde u_{j+2,c}-2\widetilde u_{j+1,c}+\widetilde u_{j,c})^2,
+ \label{eq:penalty}
+\end{equation}
+where $\widetilde u_{j,1}=T_j/(1.5\Gamma)$ and
+$\widetilde u_{j,2}=K_j/(3.75\Gamma)$.
+
+Training uses a 480-step forward-Euler discretization and its discrete
+adjoint, with Adam updates \cite{Kingma2015}. This is a finite-budget
+application of quantum optimal-control methodology rather than a global
+optimality construction \cite{Koch2022}. There are 20 updates per
+start, moment parameters $(0.9,0.999)$, learning rate
+$0.055(0.97)^{k-1}$, and denominator offset $10^{-8}$. The $K$ coordinate
+is projected onto its admissible interval. Starts include a
+retrieval--freezing schedule, a hot schedule beginning at $T/\Gamma=3$,
+and, for $N>4$, the selected schedule at the preceding size. The fixed
+reference is retained as a candidate. This fixed-budget procedure returns
+the best iterate encountered; completion is not a convergence certificate
+or proof of global optimality.
+
+Independent continuous-time validation uses DOP853 with relative tolerance
+$2\times10^{-10}$, absolute tolerance $2\times10^{-12}$, and maximum step
+$t_f/480$. Trajectory metrics use 201 output times and trapezoidal
+integration. Validation includes $q=0,0.05,0.10,0.15,0.20,0.25,0.30,0.40$
+and every integer radius $0\leq r\leq N/2$, for both labels and both
+reference and selected controls: 260 cases in total. These are exact
+ensemble evolutions, not Monte Carlo trajectories; no sampling error bars
+are implied. Appendix~\ref{app:audit} describes additional verification.
+
+\section{Results}\label{sec:results}
+\subsection{Retrieval improves with size at fixed corruption}
+Figure~\ref{fig:scaling} and Table~\ref{tab:scaling} summarize the main
+poster result. At $q=0.20$, the input target fidelity falls from $0.4112$
+at $N=4$ to $0.0687195$ at $N=12$. Nevertheless, the selected-control
+final fidelity increases from $0.669936$ to $0.890741$. At the largest
+size, retrieval gains $0.822021$ in absolute fidelity over the cue and
+$0.090079$ over the fixed reference. These are different comparisons:
+the former measures reconstruction, while the latter measures improvement
+over one declared control choice.
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{retrieval_scaling.pdf}
+ \caption{Finite-time retrieval at balanced separation, using a separate
+ common schedule for each size. The input value is Eq.~\eqref{eq:input};
+ the two final values are evaluated at $\Gamma t_f=16$. The fixed
+ reference has $(T/\Gamma,K/\Gamma)=(0.50,1)$. Every point is an average
+ of the two symmetry-equivalent intended labels, evaluated separately.}
+ \label{fig:scaling}
+\end{figure}
+
+\begin{table}[htbp]
+ \centering\small
+ \caption{Poster results for independent corruption $q=0.20$.
+ $\Delta F_{\mathrm{ref}}$ is selected-control minus reference fidelity;
+ $Q_{\mathrm{wrong}}$ is the selected-control final competing fidelity.}
+ \label{tab:scaling}
+ \begin{tabular}{rrrrrr}\toprule
+ $N$ & $F(0)$ & $F_{\mathrm{ref}}(t_f)$ & $F_{\mathrm{sel}}(t_f)$ &
+ $\Delta F_{\mathrm{ref}}$ & $Q_{\mathrm{wrong}}(t_f)$\\\midrule
+ 4 & 0.411200 & 0.511111 & 0.669936 & +0.158825 & 0.330064\\
+ 6 & 0.262208 & 0.603635 & 0.706699 & +0.103064 & 0.293301\\
+ 8 & 0.167775 & 0.705367 & 0.812816 & +0.107449 & 0.187184\\
+ 10 & 0.107374 & 0.757308 & 0.833007 & +0.075699 & 0.166993\\
+ 12 & 0.068719 & 0.800662 & 0.890741 & +0.090079 & 0.109259\\
+ \bottomrule\end{tabular}
+\end{table}
+
+The fixed-reference dynamics also improves with size. Increasing $N$
+simultaneously increases the separation $d_{\mathrm{eff}}=N/2$ while
+keeping the memory number equal to two. The result therefore concerns
+redundancy at fixed memory count and changing absolute distance. It is
+not a measurement of capacity at extensive load, and the decreasing raw
+cue overlap is not by itself evidence for a uniquely quantum mechanism.
+Indeed, the reported population dynamics has an exact classical Markov
+description in the cat basis.
+
+\subsection{Reconstruction from exact error shells}
+For the one-flip shell, selected-control fidelities are approximately
+$0.5000$, $0.7457$, $0.9992$, $1.0000$, and $1.0000$ for
+$N=4$, $6$, $8$, $10$, and $12$, respectively.
+All start from zero target overlap. Figure~\ref{fig:shells} also includes
+$r=2$ to display a less favorable regime rather than only successful
+cues. At $N=4,r=2$, the selected-control fidelity is $0.3427$, below
+the reference value $0.4387$. Optimizing an ensemble-averaged objective
+does not ensure improvement for every held-out shell.
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{exact_radius.pdf}
+ \caption{Retrieval from uniform fixed-radius $X$-error ensembles, with
+ zero initial target fidelity in every plotted case. The dotted line
+ marks $1/2$ as a visual reference. At $N=4,r=1$ it is an exact
+ label-ambiguity bound, not an error-correction success threshold.
+ Keeping $r$ fixed while increasing $N$ decreases the error fraction.}
+ \label{fig:shells}
+\end{figure}
+
+The four-qubit one-flip result needs a specific qualification. For the
+canonical memories, the four one-flip cat states generated from memory
+zero are the same set as those generated from memory one. Thus
+$\rho_{0,1}^{C}(0)=\rho_{1,1}^{C}(0)$. Any label-independent channel
+$\mathcal E$ acts on the same input in both cases. Writing that input as
+$\rho^C$, the equal-prior mean success obeys
+\begin{equation}
+ \frac12\sum_{\mu=0}^{1}\Tr\!\left[
+ \proj{M_\mu^+}\mathcal E(\rho^C)\right]
+ =\frac12\Tr\!\left[P_{\mathcal M}\mathcal E(\rho^C)\right]
+ \leq\frac12. \label{eq:ambiguity}
+\end{equation}
+The near-$1/2$ value therefore demonstrates recovery of the memory
+manifold while saturating a label ambiguity. It does not demonstrate
+unambiguous correction of a single unknown bit flip at $N=4$.
+
+\subsection{Selected schedules and noise response}
+The selected controls in Fig.~\ref{fig:controls} remain at low
+temperature; the largest temperature knot is $0.361318\Gamma$, even
+though the temperature coordinate has no upper ceiling and one start
+explicitly explores above $1.5\Gamma$. This describes the selected
+solutions only. Comparisons with an earlier ceiling-constrained study
+are not a clean ceiling ablation, because its training geometries also
+differed, and we do not use that comparison to infer a causal effect.
+
+Cooling suppresses energetically uphill transitions, and the parity
+coupling changes rates that reverse cat parity. These features suggest
+a competition between early redistribution and subsequent retention.
+However, the waveforms alone do not establish a universal
+retrieve--then--stabilize mechanism. In this diagonal sector the
+Hamiltonian commutator vanishes; $K(t)$ affects populations through
+transition energies, rather than coherent tunneling between memory
+labels. The control audit below further limits claims about the need
+for time dependence.
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{controls.pdf}
+ \caption{Seven-knot temperature and global-parity schedules underlying
+ the poster. Segments represent linear interpolation of physical control
+ values. The numerical temperature floor $10^{-6}\Gamma$ is below the
+ resolution of the left panel. $K/\Gamma$ is constrained to $[0.25,4]$;
+ temperature has no upper bound. These are selected finite-budget
+ solutions, not certified optimal protocols.}
+ \label{fig:controls}
+\end{figure}
+
+The full independent-noise response is shown in Fig.~\ref{fig:noise}.
+At $N=12$, final fidelities at $q=0.10,0.20,0.30,0.40$ are
+$0.982991,0.890741,0.726889,0.566601$, respectively. Only the first two
+noise levels were used in training. The last value is above equal-label
+guessing, but its excess is modest and should not be described as
+high-fidelity correction at 40\% noise. At $q=0$, clean four-qubit
+memories end at fidelity $0.9720$, showing that the common schedule
+still damages an initially ideal memory. The task is ensemble retrieval,
+not exact preservation for every possible input.
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{noise_map.pdf}
+ \caption{Final target fidelities for the poster schedules across the
+ evaluated independent-flip probabilities. Columns are distinct evaluated
+ noise levels, not a continuous interpolation or a threshold estimate.
+ Values are rounded to three decimals.}
+ \label{fig:noise}
+\end{figure}
+
+\subsection{Leakage suppression and residual label confusion}
+At $q=0.20$, the initial probabilities are
+\begin{align}
+ Q_{\mu|\mu}(0)&=(1-q)^N+q^N,\\
+ Q_{1-\mu|\mu}(0)&=q^d(1-q)^{N-d}+q^{N-d}(1-q)^d,\\
+ L_\mu(0)&=1-Q_{\mu|\mu}(0)-Q_{1-\mu|\mu}(0).
+ \label{eq:initialpartition}
+\end{align}
+The initial leakage grows from $0.5376$ at $N=4$ to $0.931247$ at
+$N=12$. The selected dynamics transfers almost all of this probability
+into the two-memory span (Fig.~\ref{fig:partition}). Its final leakage
+is $1.81\times10^{-8},1.57\times10^{-8},8.29\times10^{-9},
+3.37\times10^{-12},2.17\times10^{-11}$ across the five sizes.
+These small quantities are best interpreted as near-complete manifold
+recovery within numerical precision, not as precise experimental error
+floors or a monotonic leakage scaling law.
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{confusion_leakage.pdf}
+ \caption{Conditional probability partition at $q=0.20$. Each bar sums
+ to one for a single intended-label ensemble, with the two equivalent
+ labels averaged. Gray denotes probability outside the span of the two
+ positive-parity cat memories. Selected-control leakage is below
+ $2\times10^{-8}$ and is invisible on this linear scale. The orange
+ wrong-memory component remains substantial.}
+ \label{fig:partition}
+\end{figure}
+
+The final wrong-memory probability falls from $0.330064$ to $0.109259$,
+while the reference leakage is between approximately $0.0530$ and
+$0.0336$. Thus optimizing against the reference improves both the
+probability of reaching the memory manifold and the distribution within
+that manifold. Yet once leakage has been suppressed, the remaining
+infidelity is almost entirely a label error. Stabilizing a subspace is
+therefore insufficient as a retrieval diagnostic even in this small
+two-memory setting.
+
+\subsection{Additional constant-control audit}\label{sec:constant}
+To test the interpretation of the poster comparison, we also propagated
+one admissible constant protocol, $(T/\Gamma,K/\Gamma)=(0.05,4)$, through
+the identical generator, cue ensembles, and time horizon. This is an
+additional manuscript-preparation audit, not part of the original
+poster optimization and not a search for the best constant protocol.
+Table~\ref{tab:constant} reports both terminal performance at $q=0.20$
+and the full training-ensemble fidelity objective evaluated continuously.
+
+\begin{table}[htbp]
+ \centering\small
+ \caption{Comparison with one cold constant control. $\mathcal J_F$ is
+ Eq.~\eqref{eq:cost}, averaged over the same training tasks. It is
+ evaluated with DOP853 and trajectory quadrature for both protocols.
+ No regularization is included in these two objective columns; the
+ constant protocol has zero regularization.}
+ \label{tab:constant}
+ \begin{tabular}{rrrrr}\toprule
+ $N$ & $F_{\mathrm{sel}}(.20)$ & $F_{\mathrm{const}}(.20)$ &
+ $\mathcal J_{F,\mathrm{sel}}$ & $\mathcal J_{F,\mathrm{const}}$\\\midrule
+ 4 & 0.669936 & 0.680000 & 0.656382 & 0.665658\\
+ 6 & 0.706699 & 0.680000 & 0.764687 & 0.719581\\
+ 8 & 0.812816 & 0.813632 & 0.882012 & 0.880759\\
+ 10 & 0.833007 & 0.813632 & 0.919905 & 0.900278\\
+ 12 & 0.890741 & 0.890869 & 0.953877 & 0.950335\\
+ \bottomrule\end{tabular}
+\end{table}
+
+The constant protocol exceeds the poster schedule in terminal fidelity
+at $N=4,8,12$, although the differences at $N=8,12$ are small. The
+selected schedule has the larger full fidelity objective at
+$N=6,8,10,12$, so a terminal-only comparison would overlook the training
+criterion. At $N=4$, however, the constant protocol also improves the
+full objective, and its regularization vanishes. The same ordering is
+confirmed directly in the original discrete regularized objective.
+Consequently the four-qubit solution is demonstrably not globally
+optimal, and the other solutions have no global certificate. These
+results preserve the comparison against the declared reference but
+preclude a blanket claim that time-dependent control is necessary or
+outperforms all static choices.
+
+\section{Discussion and scope}\label{sec:discussion}
+The quantum character of the targets and the computational character
+of the simulations should be distinguished. Each $\ket{M_\mu^+}$ is
+an entangled state, and its projector is sensitive to coherence
+between complementary computational strings. Nevertheless, all the
+tested cues are diagonal mixtures in a common cat basis. Their evolution
+is exactly a stochastic population process, and no computational
+advantage over a classical representation is demonstrated.
+In particular, a coherent input
+$a\ket{M_0^+}+b\ket{M_1^+}$ lies outside the evaluated diagonal ensemble.
+High basis-label fidelities do not determine the channel acting on
+$\ket{M_0^+}\bra{M_1^+}$. Logical process or entanglement-fidelity tests
+are needed before interpreting the model as a quantum-information
+memory \cite{Knill1997}.
+
+The favorable size trend has similarly restricted meaning. There are
+always two memories, their distance grows with system size, and the
+Hamiltonian includes a global $N$-body interaction. Neither an extensive
+capacity nor a realizable hardware scaling follows. Established
+capacity questions concern the number of reliably stored patterns as
+the network grows \cite{Boedeker2023}; they require a different study.
+For the present family, increasing block size supplies redundancy and
+changes the paths by which local thermal transitions confuse the labels.
+An analytical distance-dependent decoder bound and a matched classical
+retrieval benchmark would help identify how much of the observed trend
+is explained by this geometry.
+
+Finally, the fixed positive-temperature model has a unique equilibrium
+population distribution. The selected end-of-protocol plateaus cannot
+be extrapolated to indefinite storage. The time-dependent bath is also
+idealized: no independent physical temperature slew constraint, bath
+memory, energetic control cost, or implementation of the parity term
+is included. These limitations define a tractable mechanism benchmark
+and specify the additional evidence required for stronger physical
+claims. They do not invalidate the finite-time populations reported here.
+
+\section{Conclusion}
+An exact two-block reduction makes it possible to study common
+finite-time retrieval controls for two cat-state memories without a
+mean-field approximation. In the balanced $N=4$--$12$ family, the
+selected schedules improve retrieval over the declared thermal
+reference even while the raw cue overlap decreases. The confusion
+analysis identifies the limiting error after control as wrong-memory
+population rather than leakage, and fixed-radius tests separate
+reconstruction from retention, including an exact four-qubit ambiguity.
+The constant-control audit shows why these results should be presented
+as finite-budget control benchmarks rather than globally optimal
+solutions. This establishes a narrow, reproducible starting point for
+later studies of memory load, logical coherence, error-correction
+resources, and more realistic open-system dynamics.
+
+\section*{Data and code availability}
+The poster results and simulator are in the project repository at
+\href{https://github.com/Sidne73/Hopfield_Networks/tree/d6d3a06a0b92aef8309de24e666de317004d89aa}{commit \texttt{d6d3a06}}.
+The primary dataset is
+\texttt{generic\_two\_memory\_balanced\_unbounded\_temperature/results},
+with the conditional decomposition in
+\texttt{confusion\_leakage\_scaling/results}.
+The manuscript-preparation audit is provided with this draft in
+\texttt{evidence/}, together with its script and source hashes; it is
+additional to the frozen commit and has not yet been archived as a
+public release. All five manuscript figures are regenerated from the
+frozen tabular data. Author details follow the poster and remain subject
+to author review before submission.
+
+\appendix
+\section{Numerical checks and reproducibility}\label{app:audit}
+The selected poster dataset contains five schedules, 35 control knots,
+and 260 memory-resolved validation cases. The largest normalization
+error reported in the dataset is $3.44\times10^{-15}$, with minimum
+population zero. The maximum difference between the two intended-label
+fidelities is $1.22\times10^{-15}$. The largest discrepancy between
+the training-discretization fidelity objective and the continuous
+validation estimate is $1.76\times10^{-4}$; this includes their different
+time quadratures and does not certify optimizer convergence.
+
+During manuscript preparation, all 260 frozen-control cases were
+propagated again. Terminal fidelities matched the stored values to the
+reported floating-point precision (maximum measured difference zero).
+This is a reproduction with the same simulator, not an independent
+implementation. Another 130 cases evaluate the one constant control
+in Sec.~\ref{sec:constant}. Across the combined audit, probability
+normalization remained within $3.44\times10^{-15}$ and no negative
+populations occurred. Fifteen existing tests passed, including the
+four-qubit parent-generator comparison, detailed balance, exact cue
+normalization, and finite-difference checks of the discrete-adjoint
+gradient. The analytical transition construction in
+Sec.~\ref{sec:reduction} supplies the reduction argument; the four-qubit
+test alone is not an independent full-space validation at larger $N$.
+
+The existing smooth-interpolation check replaces linear schedules by
+shape-preserving piecewise cubic Hermite interpolants through the same
+knots. Over 20 selected balanced-cue propagations, the worst absolute
+terminal-fidelity change is $5.25\times10^{-4}$ and the maximum
+trajectory difference is $1.57\times10^{-3}$. This supports limited
+interpolation robustness. It does not establish a universal analytic
+control law in $N$, or robustness to arbitrary calibration errors.
+
+The reproduction environment used Python 3.12.11, NumPy 2.3.1,
+SciPy 1.16.0, and Matplotlib 3.10.3. A separate evidence file records
+SHA-256 hashes of the frozen datasets, model source, and poster source.
+The optimization itself was not rerun during manuscript preparation;
+the published knot schedules were replayed, and the selected objectives
+were reevaluated. The main study can be regenerated from the repository
+root with \texttt{python -m
+generic\_two\_memory\_balanced\_unbounded\_temperature.run\_study}.
+The audit and figure-generation commands are provided in the accompanying
+README. A source archive containing the manuscript, bibliography,
+tables, and figures is supplied for further author revision.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

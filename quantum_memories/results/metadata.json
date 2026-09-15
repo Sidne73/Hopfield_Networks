@@ -1,0 +1,58 @@
+{
+  "settings": {
+    "total_time": 16.0,
+    "ising_scale": 2.0,
+    "parity_strength": 1.0,
+    "reference_temperature": 0.5,
+    "min_temperature": 0.05,
+    "max_temperature": 3.0,
+    "n_knots": 7
+  },
+  "sizes": [
+    4,
+    6,
+    8
+  ],
+  "baths": [
+    "X",
+    "XYZ"
+  ],
+  "cues": [
+    [
+      "iid",
+      0.0
+    ],
+    [
+      "iid",
+      0.1
+    ],
+    [
+      "iid",
+      0.2
+    ],
+    [
+      "iid",
+      0.3
+    ],
+    [
+      "shell",
+      1.0
+    ]
+  ],
+  "grid_shape": [
+    61,
+    73
+  ],
+  "grid_csv_rows": 400770,
+  "python": "3.12.11 (main, Jun  7 2025, 12:31:34)  [GCC UCRT 15.1.0 64 bit (AMD64)]",
+  "executable": "C:\\msys64\\ucrt64\\bin\\python.exe",
+  "numpy": "2.3.1",
+  "scipy": "1.16.0",
+  "matplotlib": "3.10.3",
+  "elapsed_seconds": 32.949496699999145,
+  "command_arguments": {
+    "reuse_controls": true,
+    "max_iterations": 55
+  },
+  "source_model": "output/pdf/arxiv_poster_draft/manuscript.pdf"
+}

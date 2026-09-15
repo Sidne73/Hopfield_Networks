@@ -1,0 +1,2405 @@
+% Source attachment: :contentReference[oaicite:0]{index=0}
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=green!40!black,
+  urlcolor=blue!60!black,
+  pdftitle={Masterclass on Memory-Compatible Control in a Four-Qubit Stabilizer-Assisted Hopfield Model},
+  pdfauthor={Pedagogical guide generated from the supplied manuscript source}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\allowdisplaybreaks
+
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\braket}[2]{\left\langle#1\middle|#2\right\rangle}
+\newcommand{\mel}[3]{\left\langle#1\middle|#2\middle|#3\right\rangle}
+\newcommand{\proj}[1]{\ket{#1}\!\bra{#1}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\Lind}{\mathcal{L}}
+\newcommand{\Rpar}{\mathcal{R}_{\mathrm{par}}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\id}{\mathbb{I}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\order}{\mathcal{O}}
+\newcommand{\CA}{\ket{C_A}}
+\newcommand{\CB}{\ket{C_B}}
+\newcommand{\CAL}{\ket{0_L}}
+\newcommand{\CBL}{\ket{1_L}}
+
+\newtcolorbox{insightbox}[1][]{
+  enhanced,
+  breakable,
+  colback=blue!3,
+  colframe=blue!55!black,
+  fonttitle=\bfseries,
+  title={Crucial insight},
+  #1
+}
+
+\newtcolorbox{derivationbox}[1][]{
+  enhanced,
+  breakable,
+  colback=green!3,
+  colframe=green!45!black,
+  fonttitle=\bfseries,
+  title={Derivation checkpoint},
+  #1
+}
+
+\newtcolorbox{warningbox}[1][]{
+  enhanced,
+  breakable,
+  colback=red!3,
+  colframe=red!55!black,
+  fonttitle=\bfseries,
+  title={Subtlety or limitation},
+  #1
+}
+
+\newtcolorbox{folklorebox}[1][]{
+  enhanced,
+  breakable,
+  colback=yellow!6,
+  colframe=yellow!45!black,
+  fonttitle=\bfseries,
+  title={Subfield folklore made explicit},
+  #1
+}
+
+\title{A First-Principles Masterclass on\\
+Memory-Compatible Control in a Four-Qubit\\
+Stabilizer-Assisted Hopfield Model}
+\author{Pedagogical guide to the supplied manuscript source}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\begin{warningbox}[title={Scope of this guide}]
+The supplied raw source is an excerpt: it contains the introduction, the
+operational definitions, the complete four-qubit Hamiltonian and bath
+specification, several reported numerical audits, and the definition of the
+parity-feedback map, but it ends immediately after that map is introduced.
+Consequently, this guide derives every result that follows from the supplied
+equations and explains all numerical values quoted in the excerpt, but it does
+not invent missing later figures, optimization data, appendices, or
+terminal-recovery results. Whenever a conclusion is a deduction from the
+displayed model rather than a verbatim result reported in the excerpt, it is
+identified as such.
+\end{warningbox}
+
+\section{Executive Summary \& Broad Landscape}
+
+\subsection{The classical associative-memory paradigm}
+
+A classical Hopfield network stores binary patterns as minima of an energy
+function. If a noisy input lies in the basin of attraction of one minimum,
+dissipative dynamics lowers the energy and returns the state to the stored
+pattern. The two essential functions are therefore
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{storage}: the desired patterns are stable states of a common
+  dynamical system, and
+  \item \emph{associative recall}: corrupted versions of a pattern are driven
+  toward the correct stable state.
+\end{enumerate}
+The original Hopfield construction implements this idea using Ising spins with
+Hebbian couplings \cite{Hopfield1982,Amit1985}.
+
+The quantum problem is more demanding. A quantum memory must preserve not only
+a list of distinguishable labels but also arbitrary coherent superpositions of
+those labels. If
+\begin{equation}
+  \ket{\psi_L}=\alpha\ket{\xi^A}+\beta\ket{\xi^B},
+\end{equation}
+then preserving the probabilities \(\abs{\alpha}^2\) and \(\abs{\beta}^2\) is
+insufficient. One must also preserve the relative phase contained in the
+off-diagonal operator
+\begin{equation}
+  \alpha\beta^*\ket{\xi^A}\!\bra{\xi^B}.
+\end{equation}
+A channel may leave both basis-state projectors invariant while destroying
+this operator completely. Such a channel stores a classical bit but not a
+quantum bit.
+
+\subsection{Three logically nested claims}
+
+The paper's central conceptual move is to separate three claims that are often
+conflated:
+\begin{center}
+\begin{tabular}{
+  >{\raggedright\arraybackslash}p{0.22\textwidth}
+  >{\raggedright\arraybackslash}p{0.68\textwidth}}
+\toprule
+Claim & Operational question \\
+\midrule
+Associative-label recall
+&
+Does a corrupted cue evolve toward the intended label more successfully than
+it would without the retrieval dynamics?
+\\
+Selected-pattern retention
+&
+If the device is initialized in any one of several designated nonclassical
+target states, does one common controller preserve the correct target for a
+useful time?
+\\
+Identity-channel storage
+&
+Does the effective logical channel approximate the identity on the entire span
+of the stored states, including all coherences and entanglement with an
+external reference?
+\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The implications run downward:
+\begin{equation}
+  \text{identity-channel storage}
+  \Longrightarrow
+  \text{basis-label retention},
+\end{equation}
+but the converse is false. Associative recall is a further dynamical
+requirement because it concerns off-manifold inputs and basin contraction, not
+merely the survival of states already placed at an attractor.
+
+\begin{insightbox}
+The paper is not primarily asking whether dissipation can cool a system into a
+low-energy subspace. It asks whether a \emph{single label-blind controller} can
+simultaneously
+\begin{enumerate}[label=(\alph*)]
+  \item contract corrupted cues toward a multi-label memory manifold,
+  \item avoid transferring population between the stored labels, and
+  \item avoid learning or randomizing the logical phase between them.
+\end{enumerate}
+These are distinct constraints, and satisfying only the first can actively
+conflict with the other two.
+\end{insightbox}
+
+\subsection{The status quo before the paper's construction}
+
+Several neighboring research programs already supplied pieces of the puzzle:
+\begin{itemize}
+  \item Quantum associative-memory models proposed open spin systems,
+  cavity-QED networks, nonlinear oscillators, and channel-based definitions of
+  recall.
+  \item Reservoir engineering showed that dissipation can stabilize a target
+  state or a protected subspace.
+  \item Quantum error correction established that a syndrome may reveal which
+  error occurred only when it reveals no encoded logical information; the
+  exact algebraic criterion is the Knill--Laflamme condition
+  \cite{Knill1997}.
+  \item Metastable and decoherence-free subspaces showed how long-lived
+  logical sectors can emerge even when the full dynamics is dissipative.
+\end{itemize}
+What was not cleanly isolated was the compatibility of all these demands in
+one minimal, exactly solvable, multi-memory device.
+
+\subsection{The paper's precise conceptual leap}
+
+The paper makes a deliberately modest but sharp contribution. It constructs
+one four-qubit Hamiltonian whose two-dimensional ground space is spanned by two
+cat-state labels, places that Hamiltonian in a common thermalizing bath, adds
+independent phase noise, and applies one label-blind parity controller. It then
+asks different questions with different metrics rather than calling every
+increase in low-energy population ``memory improvement.''
+
+The model exposes two no-go mechanisms:
+\begin{enumerate}[label=(\arabic*)]
+  \item A primitive thermal generator with a unique Gibbs state eventually
+  forgets the initial label, even if almost all equilibrium population lies in
+  the desired ground manifold.
+  \item A parity check can detect that an odd number of phase flips occurred
+  without identifying where the error occurred. The prescribed correction
+  therefore restores the measured stabilizer but can leave an undetected
+  logical \(Z\) operation inside the memory span.
+\end{enumerate}
+
+\begin{insightbox}[title={The mixed conclusion in one sentence}]
+The controller can improve finite-time fidelities of the selected cat labels,
+yet it is not a quantum-memory recovery: asymptotic thermalization mixes the
+labels, and parity feedback can preserve each label projector while dephasing
+coherent superpositions across the two-label span.
+\end{insightbox}
+
+\section{The Structural Core \& Physical Intuition}
+
+\subsection{Hilbert space, labels, and logical encoding}
+
+There are \(N=4\) physical qubits, so
+\begin{equation}
+  \cH_{\mathrm{phys}}=(\mathbb{C}^2)^{\otimes 4},
+  \qquad
+  \dim\cH_{\mathrm{phys}}=16.
+\end{equation}
+The two designated memories are
+\begin{align}
+  \ket{C_A}
+  &=\frac{\ket{0000}+\ket{1111}}{\sqrt{2}},
+  \\
+  \ket{C_B}
+  &=\frac{\ket{0011}+\ket{1100}}{\sqrt{2}}.
+  \label{eq:guide-cats}
+\end{align}
+They are orthonormal because none of the computational basis strings appearing
+in \(\ket{C_A}\) appears in \(\ket{C_B}\):
+\begin{align}
+ \braket{C_A}{C_B}
+ &=\frac{1}{2}
+ (\bra{0000}+\bra{1111})
+ (\ket{0011}+\ket{1100})
+ \\
+ &=0.
+\end{align}
+The memory manifold is therefore
+\begin{equation}
+  \M=\Span\{\ket{C_A},\ket{C_B}\},
+  \qquad
+  d_L=\dim\M=2,
+\end{equation}
+and its projector is
+\begin{equation}
+  P_\M=\proj{C_A}+\proj{C_B}.
+\end{equation}
+It is useful to identify this two-dimensional space with one logical qubit:
+\begin{equation}
+  \ket{0_L}\equiv\ket{C_A},
+  \qquad
+  \ket{1_L}\equiv\ket{C_B}.
+\end{equation}
+The encoding isometry \(V:\mathbb{C}^2\to\cH_{\mathrm{phys}}\) is
+\begin{equation}
+  V=\ket{C_A}\!\bra{0}+\ket{C_B}\!\bra{1},
+  \qquad
+  V^\dagger V=\id_2,
+  \qquad
+  VV^\dagger=P_\M.
+\end{equation}
+
+\subsection{Why complement-paired cats are chosen}
+
+The classical binary-to-Ising convention is
+\begin{equation}
+  0\longmapsto +1,
+  \qquad
+  1\longmapsto -1.
+\end{equation}
+The representatives
+\begin{equation}
+  \bm\xi^A=(1,1,1,1),
+  \qquad
+  \bm\xi^B=(1,1,-1,-1)
+\end{equation}
+correspond to \(0000\) and \(0011\). Their bitwise complements are \(1111\)
+and \(1100\). A pair of complementary strings has the same pairwise Ising
+products because
+\begin{equation}
+  (-\xi_i)(-\xi_j)=\xi_i\xi_j.
+\end{equation}
+Thus a quadratic Ising Hamiltonian cannot energetically distinguish a pattern
+from its global complement. The natural quantum eigenstates within each
+complement pair are the even and odd cats
+\begin{equation}
+  \ket{C_{A,\pm}}
+  =\frac{\ket{0000}\pm\ket{1111}}{\sqrt{2}},
+  \qquad
+  \ket{C_{B,\pm}}
+  =\frac{\ket{0011}\pm\ket{1100}}{\sqrt{2}}.
+\end{equation}
+The stored memories are the plus cats.
+
+\begin{folklorebox}
+In Ising-based associative memories, global spin inversion is often an exact
+symmetry. If one wants a unique representative rather than a complement pair,
+one must break that symmetry with fields, higher-order interactions, boundary
+conditions, or an explicit decoding convention. Here the authors embrace the
+symmetry and store coherent superpositions of each complement pair.
+\end{folklorebox}
+
+\subsection{The Hebbian matrix and why only two bonds survive}
+
+The paper defines
+\begin{equation}
+  J_{ij}=\frac{1}{4}\sum_{\mu=A,B}\xi_i^\mu\xi_j^\mu,
+  \qquad
+  J_{ii}=0.
+\end{equation}
+Let us calculate every distinct off-diagonal entry. For spins \(1\) and \(2\),
+both patterns have equal signs:
+\begin{equation}
+  J_{12}
+  =\frac{1}{4}
+  \left[(+1)(+1)+(+1)(+1)\right]
+  =\frac{1}{2}.
+\end{equation}
+Likewise, spins \(3\) and \(4\) agree in both patterns:
+\begin{equation}
+  J_{34}
+  =\frac{1}{4}
+  \left[(+1)(+1)+(-1)(-1)\right]
+  =\frac{1}{2}.
+\end{equation}
+A cross-pair example gives cancellation:
+\begin{equation}
+  J_{13}
+  =\frac{1}{4}
+  \left[(+1)(+1)+(+1)(-1)\right]
+  =0.
+\end{equation}
+The same cancellation holds for \((1,4),(2,3),(2,4)\). Hence
+\begin{equation}
+J=
+\begin{pmatrix}
+0 & \tfrac12 & 0 & 0\\
+\tfrac12 & 0 & 0 & 0\\
+0 & 0 & 0 & \tfrac12\\
+0 & 0 & \tfrac12 & 0
+\end{pmatrix}.
+\end{equation}
+With a conventional sum over \(i<j\), the raw Hebbian energy would be
+proportional to
+\begin{equation}
+  -\frac12 Z_1Z_2-\frac12 Z_3Z_4.
+\end{equation}
+The paper rescales the overall energy unit by a factor of two and writes
+\begin{equation}
+  H_{\mathrm{Hebb}}=-(Z_1Z_2+Z_3Z_4).
+\end{equation}
+This rescaling changes time and temperature units but not the eigenvectors or
+the energy-landscape topology.
+
+\subsection{Why the four-body stabilizer is needed}
+
+The full Hamiltonian is
+\begin{equation}
+  H(\lambda)
+  =-(Z_1Z_2+Z_3Z_4)-\lambda X_1X_2X_3X_4.
+  \label{eq:guide-H}
+\end{equation}
+Define the three commuting observables
+\begin{equation}
+  A=Z_1Z_2,
+  \qquad
+  B=Z_3Z_4,
+  \qquad
+  C=X_1X_2X_3X_4.
+\end{equation}
+The commutation with \(C\) follows because \(X\) anticommutes with \(Z\) on
+one qubit, but each pair operator overlaps with \(C\) on two qubits:
+\begin{align}
+  (Z_1Z_2)C
+  &=(Z_1X_1)(Z_2X_2)X_3X_4
+  \\
+  &=(-X_1Z_1)(-X_2Z_2)X_3X_4
+  \\
+  &=C(Z_1Z_2).
+\end{align}
+Thus
+\begin{equation}
+  [A,B]=[A,C]=[B,C]=0.
+\end{equation}
+An eigenstate can be labeled by three signs
+\begin{equation}
+  A\ket{a,b,c}=a\ket{a,b,c},
+  \quad
+  B\ket{a,b,c}=b\ket{a,b,c},
+  \quad
+  C\ket{a,b,c}=c\ket{a,b,c},
+\end{equation}
+where \(a,b,c\in\{+1,-1\}\). Its energy is
+\begin{equation}
+  E(a,b,c)=-a-b-\lambda c.
+  \label{eq:stabilizer-energy}
+\end{equation}
+
+At \(\lambda=0\), the four computational strings satisfying \(a=b=+1\),
+namely
+\begin{equation}
+  0000,\quad 0011,\quad 1100,\quad 1111,
+\end{equation}
+are degenerate classical ground states. The operator \(C\) flips all four bits
+and therefore swaps the two members of each complement pair:
+\begin{align}
+  C\ket{0000}&=\ket{1111},
+  &
+  C\ket{1111}&=\ket{0000},
+  \\
+  C\ket{0011}&=\ket{1100},
+  &
+  C\ket{1100}&=\ket{0011}.
+\end{align}
+Consequently, within either complement-pair subspace, \(C\) is the Pauli
+matrix \(\sigma_x\). The eigenstates are the plus and minus cats, with
+eigenvalues \(+1\) and \(-1\), respectively. For \(\lambda>0\), the plus cats
+are lower in energy by \(2\lambda\).
+
+\begin{insightbox}
+The Hebbian terms identify four low-energy \emph{classical strings}. They do
+not choose a coherent phase between each string and its complement. The
+nonlocal stabilizer \(-\lambda X_1X_2X_3X_4\) supplies exactly that phase
+selection. Calling the construction ``stabilizer assisted'' is therefore not
+cosmetic: the quantum character of the stored cats comes from the stabilizer,
+not from the quadratic Hebbian couplings alone.
+\end{insightbox}
+
+\subsection{Logical operators hidden in the physical Pauli algebra}
+
+On the code space \(\M\), the operators \(A\), \(B\), and \(C\) all act as
+identity:
+\begin{equation}
+  P_\M A P_\M
+  =
+  P_\M B P_\M
+  =
+  P_\M C P_\M
+  =
+  P_\M.
+\end{equation}
+A convenient physical representative of logical \(Z\) is
+\begin{equation}
+  Z_L=P_\M Z_1Z_3P_\M.
+\end{equation}
+Indeed,
+\begin{align}
+  Z_1Z_3\ket{C_A}&=+\ket{C_A},
+  \\
+  Z_1Z_3\ket{C_B}&=-\ket{C_B}.
+\end{align}
+Thus, in the ordered basis \(\{\ket{C_A},\ket{C_B}\}\),
+\begin{equation}
+  Z_L=
+  \begin{pmatrix}
+  1&0\\
+  0&-1
+  \end{pmatrix}.
+\end{equation}
+A convenient logical \(X\) is
+\begin{equation}
+  X_L=P_\M X_3X_4P_\M,
+\end{equation}
+because
+\begin{align}
+  X_3X_4\ket{C_A}&=\ket{C_B},
+  \\
+  X_3X_4\ket{C_B}&=\ket{C_A}.
+\end{align}
+One may equally use \(X_1X_2\), since the two representatives differ by the
+stabilizer \(C\):
+\begin{equation}
+  (X_1X_2)(X_3X_4)=C\sim\id_L.
+\end{equation}
+Then \(Y_L=\ii X_LZ_L\), up to the usual choice of phase.
+
+\subsection{The bath and every parameter in the model}
+
+The dynamics has three ingredients:
+\begin{equation}
+  \frac{\dd\rho}{\dd t}
+  =
+  \left(
+  \Lind_{\mathrm{ret}}+\Lind_\phi
+  \right)(\rho),
+\end{equation}
+interrupted at times separated by \(\tau\) by the feedback channel \(\Rpar\).
+
+\paragraph{Hamiltonian scale.}
+The paper sets \(\lambda=1\) and measures all energies in units where the
+Hebbian bond coefficient is one.
+
+\paragraph{Retrieval rate.}
+The three bath-coupling sectors have
+\begin{equation}
+  \Gamma_X=\Gamma_Y=\Gamma_Z
+  \equiv
+  \Gamma_{\mathrm{ret}}=1.
+\end{equation}
+Therefore dimensionless time is \(t\Gamma_{\mathrm{ret}}\).
+
+\paragraph{Inverse temperature.}
+The choice \(\beta=4\) means the smallest excitation gap \(\Delta=2\) is
+strongly thermally suppressed:
+\begin{equation}
+  \e^{-\beta\Delta}
+  =
+  \e^{-8}
+  \approx
+  3.35\times 10^{-4}.
+\end{equation}
+This is why the Gibbs state has almost all of its population in the ground
+manifold.
+
+\paragraph{External dephasing.}
+The independent phase-noise rate is
+\begin{equation}
+  \kappa_\phi
+  =
+  0.12\Gamma_{\mathrm{ret}}.
+\end{equation}
+The Lindblad convention used here makes a single-qubit off-diagonal matrix
+element decay at rate \(2\kappa_\phi\), not \(\kappa_\phi\). This factor of two
+is derived below.
+
+\paragraph{Feedback cadence.}
+The interval \(\tau\) is the time between parity measurements. Smaller
+\(\tau\) means more frequent intervention. Whether smaller \(\tau\) helps
+depends on which logical error is being measured: it can improve return to a
+stabilizer sector without improving coherence on the encoded qubit.
+
+\section{Exhaustive Step-by-Step Mathematical Derivations}
+
+\subsection{Operational metrics: what each expression does and does not certify}
+
+\subsubsection{Label fidelity}
+
+For a completely positive trace-preserving channel \(\Phi_t\), the label
+fidelity is
+\begin{equation}
+  F_\mu(t)
+  =
+  \bra{\xi^\mu}
+  \Phi_t(\proj{\xi^\mu})
+  \ket{\xi^\mu}.
+\end{equation}
+Because the target is pure, this is both the Born probability of projecting
+the output onto the correct label and the Uhlmann fidelity with that pure
+target. It contains no information about how \(\Phi_t\) acts on
+\(\ket{\xi^\mu}\!\bra{\xi^\nu}\) for \(\mu\neq\nu\).
+
+\subsubsection{Confusion matrix and leakage}
+
+For orthonormal labels,
+\begin{equation}
+  Q_{\nu|\mu}(t)
+  =
+  \bra{\xi^\nu}
+  \Phi_t(\proj{\xi^\mu})
+  \ket{\xi^\nu}
+\end{equation}
+is a conditional probability. Positivity of the state implies
+\(Q_{\nu|\mu}\geq0\), and
+\begin{equation}
+  \sum_{\nu=1}^M Q_{\nu|\mu}
+  =
+  \Tr\left[
+  P_\M\Phi_t(\proj{\xi^\mu})
+  \right]
+  \leq1.
+\end{equation}
+The missing probability is
+\begin{equation}
+  Q_{\perp|\mu}
+  =
+  1-\sum_\nu Q_{\nu|\mu}
+  =
+  \Tr\left[
+  (\id-P_\M)\Phi_t(\proj{\xi^\mu})
+  \right].
+\end{equation}
+Thus one column of the enlarged matrix has three conceptually different
+pieces:
+\begin{equation}
+  \underbrace{Q_{\mu|\mu}}_{\text{correct label}}
+  +
+  \underbrace{
+  \sum_{\nu\neq\mu}Q_{\nu|\mu}
+  }_{\text{wrong stored label}}
+  +
+  \underbrace{
+  Q_{\perp|\mu}
+  }_{\text{outside the memory span}}
+  =
+  1.
+\end{equation}
+A single fidelity \(F_\mu=Q_{\mu|\mu}\) cannot tell whether failure came from
+label mixing or leakage.
+
+\subsubsection{Coherence transfer}
+
+The paper defines
+\begin{equation}
+  \chi_{\mu\nu}(t)
+  =
+  \frac{
+  \bra{\xi^\mu}
+  \Phi_t(\ket{\xi^\mu}\!\bra{\xi^\nu})
+  \ket{\xi^\nu}
+  }{
+  \bra{\xi^\mu}
+  (\ket{\xi^\mu}\!\bra{\xi^\nu})
+  \ket{\xi^\nu}
+  }.
+\end{equation}
+For normalized states, the denominator is exactly one:
+\begin{align}
+  \bra{\xi^\mu}
+  \left(
+  \ket{\xi^\mu}\!\bra{\xi^\nu}
+  \right)
+  \ket{\xi^\nu}
+  &=
+  \braket{\xi^\mu}{\xi^\mu}
+  \braket{\xi^\nu}{\xi^\nu}
+  \\
+  &=1.
+\end{align}
+Therefore
+\begin{equation}
+  \chi_{\mu\nu}(t)
+  =
+  \bra{\xi^\mu}
+  \Phi_t(\ket{\xi^\mu}\!\bra{\xi^\nu})
+  \ket{\xi^\nu}.
+\end{equation}
+If \(\chi=0\), the corresponding coherence has been completely erased in that
+matrix element. If \(\abs{\chi}=1\) but
+\(\chi=\e^{\ii\theta}\neq1\), the channel has preserved the magnitude while
+applying a logical phase. This is why \(\abs{\chi}\) alone is not a complete
+memory metric.
+
+\subsubsection{Why the Choi state is the complete test}
+
+Let the logical input system be \(L\) and let \(R\) be an inert reference of
+the same dimension. Define
+\begin{equation}
+  \ket{\Omega}_{RL}
+  =
+  \frac{1}{\sqrt{d_L}}
+  \sum_{j=1}^{d_L}
+  \ket{j}_R\ket{j}_L.
+\end{equation}
+The logical Choi state of a channel \(\Lambda\) is
+\begin{equation}
+  J(\Lambda)
+  =
+  (\id_R\otimes\Lambda_L)(\proj{\Omega}).
+\end{equation}
+Expanding the maximally entangled projector gives
+\begin{equation}
+  \proj{\Omega}
+  =
+  \frac{1}{d_L}
+  \sum_{j,k=1}^{d_L}
+  \ket{j}\!\bra{k}_R
+  \otimes
+  \ket{j}\!\bra{k}_L.
+\end{equation}
+Hence \(J(\Lambda)\) contains the image of every matrix unit
+\(\ket{j}\!\bra{k}\), including all diagonal and off-diagonal logical
+operators. Equality of Choi states is equivalent to equality of channels.
+Entanglement fidelity with the identity is
+\begin{equation}
+  F_e(\Lambda,\id)
+  =
+  \bra{\Omega}
+  J(\Lambda)
+  \ket{\Omega}.
+\end{equation}
+
+\subsubsection{The erasure-flagged logical channel}
+
+The physical channel may leak outside \(\M\). The paper therefore decodes the
+code block and sends all leaked population to an orthogonal flag
+\(\ket{\perp}\):
+\begin{align}
+ \widetilde\Lambda_t(\rho)
+ =&\;
+ V^\dagger P_\M
+ \Phi_t(V\rho V^\dagger)
+ P_\M V
+ \\
+ &+
+ \Tr\left[
+ (\id-P_\M)\Phi_t(V\rho V^\dagger)
+ \right]
+ \proj{\perp}.
+ \label{eq:guide-flagged}
+\end{align}
+To verify trace preservation, take the trace of both terms:
+\begin{align}
+ \Tr[\widetilde\Lambda_t(\rho)]
+ &=
+ \Tr\left[
+ P_\M\Phi_t(V\rho V^\dagger)
+ \right]
+ \\
+ &\quad+
+ \Tr\left[
+ (\id-P_\M)\Phi_t(V\rho V^\dagger)
+ \right]
+ \\
+ &=
+ \Tr\left[
+ \Phi_t(V\rho V^\dagger)
+ \right]
+ \\
+ &=
+ \Tr[V\rho V^\dagger]
+ =
+ \Tr[\rho].
+\end{align}
+The ideal comparison channel is the inclusion
+\begin{equation}
+  \iota(\rho)=\rho\oplus0_\perp.
+\end{equation}
+The operational worst-case error is
+\begin{equation}
+  \epsilon_\diamond(t)
+  =
+  \frac12
+  \norm{
+  \widetilde\Lambda_t-\iota
+  }_\diamond.
+\end{equation}
+The ancilla in the diamond norm matters because a channel that appears
+harmless on unentangled code states can still damage entanglement with another
+system.
+
+\subsection{The Knill--Laflamme test for the present phase-error set}
+
+Exact correction of errors \(\{E_a\}\) on \(\M\) requires
+\begin{equation}
+  P_\M E_a^\dagger E_bP_\M
+  =
+  c_{ab}P_\M.
+  \label{eq:guide-KL}
+\end{equation}
+Consider the dominant phase-error set
+\begin{equation}
+  \cE
+  =
+  \{\id,Z_1,Z_2,Z_3,Z_4\}.
+\end{equation}
+Take \(E_a=Z_1\) and \(E_b=Z_3\). Then
+\begin{equation}
+  P_\M E_a^\dagger E_bP_\M
+  =
+  P_\M Z_1Z_3P_\M
+  =
+  Z_L,
+\end{equation}
+which is not proportional to \(P_\M\), because it has eigenvalues \(+1\) on
+\(\ket{C_A}\) and \(-1\) on \(\ket{C_B}\). Therefore the
+Knill--Laflamme condition fails.
+
+\begin{warningbox}[title={A fundamental obstruction, not merely a poor choice of correction}]
+No recovery channel can exactly correct an unknown single-qubit \(Z_i\) error
+on every superposition in the two-dimensional span \(\M\). The failure is
+algebraic: different physical phase errors have products that act as a
+nontrivial logical operator. The fixed correction \(Z_1\) used by the paper
+makes the failure transparent, but changing the recovery rule cannot evade the
+exact Knill--Laflamme obstruction for the same code and error set.
+\end{warningbox}
+
+At the same time, every \(Z_i\) maps a code state from the \(+1\) eigenspace of
+\(C=X_1X_2X_3X_4\) to its \(-1\) eigenspace because
+\begin{equation}
+  CZ_i=-Z_iC.
+\end{equation}
+Thus the parity measurement detects that a single phase error occurred. The
+problem is that all four locations produce the same one-bit syndrome.
+
+\subsection{Exact diagonalization of the Hamiltonian}
+
+At \(\lambda=1\), Eq.~\eqref{eq:stabilizer-energy} becomes
+\begin{equation}
+  E(a,b,c)=-a-b-c.
+\end{equation}
+There are eight sign triples \((a,b,c)\). Since the three stabilizers are
+independent on four qubits, every simultaneous eigenspace has dimension
+\begin{equation}
+  2^{4-3}=2.
+\end{equation}
+The possible sums \(a+b+c\) are \(3,1,-1,-3\), giving energies
+\begin{equation}
+  -3,-1,+1,+3.
+\end{equation}
+The number of sign triples with \(k\) minus signs is \(\binom{3}{k}\).
+Multiplying by the two-dimensional degeneracy of each stabilizer sector gives
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Number of minus signs
+&
+Energy
+&
+Number of sign triples
+&
+Total degeneracy
+\\
+\midrule
+0 & \(-3\) & \(\binom30=1\) & \(2\) \\
+1 & \(-1\) & \(\binom31=3\) & \(6\) \\
+2 & \(+1\) & \(\binom32=3\) & \(6\) \\
+3 & \(+3\) & \(\binom33=1\) & \(2\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The ground space is the simultaneous \(+1\) eigenspace of \(A,B,C\), and it is
+exactly
+\begin{equation}
+  \ker(H+3\id)
+  =
+  \Span\{\ket{C_A},\ket{C_B}\}
+  =
+  \M.
+\end{equation}
+The gap is
+\begin{equation}
+  \Delta_{\mathrm{gap}}
+  =
+  (-1)-(-3)
+  =
+  2.
+\end{equation}
+
+\subsection{The classical basin ambiguity hidden in the energy landscape}
+
+The Hebbian energy of a computational basis string
+\(z=(z_1,z_2,z_3,z_4)\), with \(z_i=\pm1\), is
+\begin{equation}
+  E_{\mathrm{Hebb}}(z)
+  =
+  -z_1z_2-z_3z_4.
+\end{equation}
+Each aligned pair contributes \(-1\), and each misaligned pair contributes
+\(+1\). Therefore
+\begin{equation}
+  E_{\mathrm{Hebb}}
+  =
+  \begin{cases}
+    -2,&\text{both pairs aligned},\\
+    0,&\text{one pair aligned and one broken},\\
+    +2,&\text{both pairs broken}.
+  \end{cases}
+\end{equation}
+Now corrupt \(0000\) by flipping the first bit:
+\begin{equation}
+  0000\longrightarrow1000.
+\end{equation}
+The cue \(1000\) has a broken \((1,2)\) pair. There are two equally
+energy-lowering one-bit moves:
+\begin{align}
+  1000&\longrightarrow0000
+  &&
+  \text{by flipping qubit 1},
+  \\
+  1000&\longrightarrow1100
+  &&
+  \text{by flipping qubit 2}.
+\end{align}
+The first endpoint belongs to label \(A\); the second belongs to label \(B\).
+The symmetric pair Hamiltonian supplies no energetic preference between them.
+
+\begin{insightbox}[title={Why low-energy attraction is not unique associative decoding}]
+The Hamiltonian creates an attractor \emph{manifold} consisting of four
+classical strings, but a one-bit corrupted cue can lie on a symmetry-related
+boundary between the two operational labels. Cooling can increase total
+memory-manifold population while failing to infer which label generated the
+cue. A genuine recall claim therefore requires a specified cue distribution
+and the score \(P_{\mathrm{rec}}(t)\), not only ground-space population.
+\end{insightbox}
+
+\subsection{Energy-resolved Davies operators}
+
+For a system operator \(S_i\), the paper defines its Bohr-frequency component
+using the convention
+\begin{equation}
+  S_i(\Delta)
+  =
+  \sum_{\epsilon_f-\epsilon_i=\Delta}
+  \Pi_{\epsilon_f}S_i\Pi_{\epsilon_i}.
+  \label{eq:guide-bohr}
+\end{equation}
+This extracts the part of \(S_i\) that changes the system energy by \(\Delta\).
+The reconstruction identity is
+\begin{equation}
+  S_i=\sum_\Delta S_i(\Delta),
+\end{equation}
+and, for Hermitian \(S_i\),
+\begin{equation}
+  S_i(\Delta)^\dagger
+  =
+  S_i(-\Delta).
+\end{equation}
+
+Because the Hamiltonian is built from commuting stabilizers, the allowed
+\(\Delta\)'s can be found without constructing any \(16\times16\) matrix.
+
+\subsubsection{Local \(X_i\) operators}
+
+Take \(i=1\) or \(2\). Then \(X_i\) anticommutes with \(A=Z_1Z_2\), but
+commutes with \(B\) and \(C\). Therefore
+\begin{equation}
+  (a,b,c)
+  \xrightarrow{X_i}
+  (-a,b,c).
+\end{equation}
+The energy change is
+\begin{align}
+  \Delta_X
+  &=
+  E(-a,b,c)-E(a,b,c)
+  \\
+  &=
+  [+a-b-c]-[-a-b-c]
+  \\
+  &=
+  2a
+  \in
+  \{-2,+2\}.
+\end{align}
+For \(i=3,4\), the same derivation holds with \(a\) replaced by \(b\). Thus
+every \(X_i\) has two nonzero frequency components, and four qubits give
+\begin{equation}
+  4\times2=8
+\end{equation}
+nonzero \(X\)-sector jumps.
+
+\subsubsection{Local \(Z_i\) operators}
+
+Every \(Z_i\) commutes with \(A\) and \(B\), but anticommutes with \(C\).
+Hence
+\begin{equation}
+  (a,b,c)
+  \xrightarrow{Z_i}
+  (a,b,-c),
+\end{equation}
+and
+\begin{align}
+  \Delta_Z
+  &=
+  E(a,b,-c)-E(a,b,c)
+  \\
+  &=
+  [-a-b+c]-[-a-b-c]
+  \\
+  &=
+  2c
+  \in
+  \{-2,+2\}.
+\end{align}
+Again there are two components per qubit and therefore eight \(Z\)-sector
+jumps.
+
+A compact explicit form is obtained using
+\begin{equation}
+  P_\pm^{(C)}
+  =
+  \frac{\id\pm C}{2}.
+\end{equation}
+Since an initial \(c=+1\) state is raised by \(+2\) when \(Z_i\) flips it to
+\(c=-1\),
+\begin{equation}
+  Z_i(+2)
+  =
+  Z_iP_+^{(C)}
+  =
+  P_-^{(C)}Z_i,
+\end{equation}
+and similarly
+\begin{equation}
+  Z_i(-2)
+  =
+  Z_iP_-^{(C)}
+  =
+  P_+^{(C)}Z_i.
+\end{equation}
+This is the worked structure behind the paper's cited
+\(Z_1,\Delta=+2\) matrix component.
+
+\subsubsection{Local \(Y_i\) operators}
+
+Since \(Y_i=\ii X_iZ_i\), a local \(Y_i\) flips both the relevant pair
+stabilizer and the global \(X\)-parity stabilizer. For \(i=1,2\),
+\begin{equation}
+  (a,b,c)
+  \xrightarrow{Y_i}
+  (-a,b,-c).
+\end{equation}
+Therefore
+\begin{align}
+  \Delta_Y
+  &=
+  E(-a,b,-c)-E(a,b,c)
+  \\
+  &=
+  [+a-b+c]-[-a-b-c]
+  \\
+  &=
+  2(a+c).
+\end{align}
+Because \(a,c\in\{\pm1\}\),
+\begin{equation}
+  \Delta_Y
+  \in
+  \{-4,0,+4\}.
+\end{equation}
+The same result holds for \(i=3,4\) with \(a\) replaced by \(b\). There are
+three components per qubit and therefore
+\begin{equation}
+  4\times3=12
+\end{equation}
+nonzero \(Y\)-sector jumps.
+
+Adding the sectors gives the reported total:
+\begin{equation}
+  8_X+12_Y+8_Z=28
+\end{equation}
+nonzero jump operators. The union of all frequencies is
+\begin{equation}
+  \{-4,-2,0,+2,+4\}.
+\end{equation}
+
+\subsection{The Davies generator and detailed balance}
+
+The retrieval generator is
+\begin{align}
+  \Lind_{\mathrm{ret}}(\rho)
+  =&
+  -\ii[H,\rho]
+  \\
+  &+
+  \sum_{i,S,\Delta}
+  G_S(\Delta)
+  \left[
+  S_i(\Delta)\rho S_i(\Delta)^\dagger
+  -
+  \frac12
+  \left\{
+  S_i(\Delta)^\dagger S_i(\Delta),
+  \rho
+  \right\}
+  \right].
+  \label{eq:guide-davies}
+\end{align}
+Every summand has standard
+Gorini--Kossakowski--Sudarshan--Lindblad form, so positive rates
+\(G_S(\Delta)\) produce a completely positive trace-preserving semigroup
+\cite{Lindblad1976,Davies1974}.
+
+The bounded heat-bath rate is
+\begin{equation}
+  G_S(\Delta)
+  =
+  \frac{\Gamma_S}{1+\e^{\beta\Delta}}.
+\end{equation}
+For \(\Delta>0\), the reverse rate is
+\begin{equation}
+  G_S(-\Delta)
+  =
+  \frac{\Gamma_S}{1+\e^{-\beta\Delta}}
+  =
+  \frac{
+  \Gamma_S\e^{\beta\Delta}
+  }{
+  1+\e^{\beta\Delta}
+  }.
+\end{equation}
+Thus
+\begin{align}
+  \frac{G_S(+\Delta)}{G_S(-\Delta)}
+  &=
+  \frac{
+  \Gamma_S/(1+\e^{\beta\Delta})
+  }{
+  \Gamma_S\e^{\beta\Delta}/(1+\e^{\beta\Delta})
+  }
+  \\
+  &=
+  \e^{-\beta\Delta}.
+\end{align}
+Upward transitions are therefore Boltzmann suppressed relative to downward
+transitions. At zero frequency,
+\begin{equation}
+  G_S(0)=\frac{\Gamma_S}{2}.
+\end{equation}
+
+\begin{folklorebox}
+A Davies generator is not simply ``a Lindblad equation with thermal-looking
+rates.'' Its derivation assumes weak system--bath coupling, a stationary bath,
+sufficiently rapid bath-correlation decay, the Born--Markov approximation, and
+a secular separation of distinct Bohr frequencies. In a degenerate system,
+the treatment of operators within equal-frequency blocks is especially
+important because bath correlations can mix them.
+\end{folklorebox}
+
+\subsection{The Gibbs state and the quoted equilibrium numbers}
+
+The Gibbs state is
+\begin{equation}
+  \rho_\beta
+  =
+  \frac{\e^{-\beta H}}{Z},
+  \qquad
+  Z=\Tr(\e^{-\beta H}).
+\end{equation}
+Using the spectrum and degeneracies,
+\begin{align}
+  Z
+  &=
+  2\e^{-\beta(-3)}
+  +
+  6\e^{-\beta(-1)}
+  +
+  6\e^{-\beta(+1)}
+  +
+  2\e^{-\beta(+3)}
+  \\
+  &=
+  2\e^{3\beta}
+  +
+  6\e^\beta
+  +
+  6\e^{-\beta}
+  +
+  2\e^{-3\beta}.
+\end{align}
+Because \(\M\) is the complete ground space, its equilibrium population is
+\begin{equation}
+  p_\M^{(\beta)}
+  =
+  \Tr(P_\M\rho_\beta)
+  =
+  \frac{
+  2\e^{3\beta}
+  }{
+  2\e^{3\beta}
+  +
+  6\e^\beta
+  +
+  6\e^{-\beta}
+  +
+  2\e^{-3\beta}
+  }.
+\end{equation}
+At \(\beta=4\),
+\begin{equation}
+  p_\M^{(4)}
+  =
+  0.99899428695\ldots,
+\end{equation}
+which rounds to the paper's \(0.998994\).
+
+The Gibbs state is proportional to the identity within each degenerate energy
+eigenspace. Therefore the two orthogonal ground states receive equal weight:
+\begin{equation}
+  \bra{C_A}\rho_\beta\ket{C_A}
+  =
+  \bra{C_B}\rho_\beta\ket{C_B}
+  =
+  \frac{p_\M^{(\beta)}}{2}.
+\end{equation}
+At \(\beta=4\),
+\begin{equation}
+  \frac{p_\M^{(4)}}{2}
+  =
+  0.49949714348\ldots,
+\end{equation}
+which is the reported per-memory fidelity \(0.499497\).
+
+\begin{insightbox}[title={Cooling can look almost perfect while memory is almost maximally ambiguous}]
+At equilibrium, only about \(0.1\%\) of the probability lies outside the
+desired two-dimensional manifold, yet an observer asked to identify whether
+\(A\) or \(B\) was initially stored succeeds with probability only about
+\(1/2\). The bath has preserved energy information but erased the logical
+label.
+\end{insightbox}
+
+If the Liouvillian has a unique stationary state, then for any two initial
+labels
+\begin{equation}
+  \lim_{t\to\infty}\Phi_t(\proj{C_A})
+  =
+  \lim_{t\to\infty}\Phi_t(\proj{C_B})
+  =
+  \rho_\beta.
+\end{equation}
+Their asymptotic trace distance is therefore zero:
+\begin{equation}
+  \lim_{t\to\infty}
+  \frac12
+  \norm{
+  \Phi_t(\proj{C_A})
+  -
+  \Phi_t(\proj{C_B})
+  }_1
+  =
+  0.
+\end{equation}
+This is the precise sense in which a primitive thermal bath cannot retain a
+classical label indefinitely.
+
+\subsection{Independent dephasing and the factor-of-two convention}
+
+The external phase-noise generator is
+\begin{equation}
+  \Lind_\phi(\rho)
+  =
+  \kappa_\phi
+  \sum_{i=1}^4
+  (Z_i\rho Z_i-\rho).
+\end{equation}
+For one qubit, write
+\begin{equation}
+  \rho
+  =
+  \begin{pmatrix}
+  \rho_{00}&\rho_{01}\\
+  \rho_{10}&\rho_{11}
+  \end{pmatrix}.
+\end{equation}
+Then
+\begin{equation}
+  Z\rho Z-\rho
+  =
+  \begin{pmatrix}
+  0&-2\rho_{01}\\
+  -2\rho_{10}&0
+  \end{pmatrix}.
+\end{equation}
+Hence
+\begin{equation}
+  \frac{\dd\rho_{01}}{\dd t}
+  =
+  -2\kappa_\phi\rho_{01},
+  \qquad
+  \rho_{01}(t)
+  =
+  \e^{-2\kappa_\phi t}\rho_{01}(0).
+\end{equation}
+The same channel can be written as a random phase flip:
+\begin{equation}
+  \E_t^{(1)}(\rho)
+  =
+  (1-p_t)\rho
+  +
+  p_tZ\rho Z.
+\end{equation}
+Matching the off-diagonal multiplier \(1-2p_t\) to
+\(\e^{-2\kappa_\phi t}\) gives
+\begin{equation}
+  p_t
+  =
+  \frac{
+  1-\e^{-2\kappa_\phi t}
+  }{2}.
+  \label{eq:phaseflip-prob}
+\end{equation}
+
+For four independent qubits, an error pattern
+\[
+  E_{\bm e}
+  =
+  Z_1^{e_1}Z_2^{e_2}Z_3^{e_3}Z_4^{e_4},
+  \qquad
+  e_i\in\{0,1\},
+\]
+occurs with probability
+\begin{equation}
+  p(\bm e)
+  =
+  p_t^{\abs{\bm e}}
+  (1-p_t)^{4-\abs{\bm e}},
+\end{equation}
+where
+\begin{equation}
+  \abs{\bm e}
+  =
+  e_1+e_2+e_3+e_4
+\end{equation}
+is the error weight.
+
+Without feedback, the coherence between two computational strings \(x\) and
+\(y\) that differ in Hamming distance \(d_H(x,y)\) decays as
+\begin{equation}
+  \ket{x}\!\bra{y}
+  \longmapsto
+  \e^{-2\kappa_\phi d_H(x,y)t}
+  \ket{x}\!\bra{y}.
+\end{equation}
+The two branches of either cat differ in all four positions, so their internal
+cat coherence decays as \(\e^{-8\kappa_\phi t}\). Starting from a plus cat and
+ignoring all other dynamics, its fidelity becomes
+\begin{equation}
+  F_{\mathrm{cat}}(t)
+  =
+  \frac{
+  1+\e^{-8\kappa_\phi t}
+  }{2}.
+\end{equation}
+
+\subsection{Exact action of the parity-feedback map}
+
+The measured stabilizer is
+\begin{equation}
+  S_X
+  =
+  C
+  =
+  X_1X_2X_3X_4,
+  \qquad
+  P_\pm
+  =
+  \frac{\id\pm S_X}{2}.
+\end{equation}
+The feedback channel is
+\begin{equation}
+  \Rpar(\rho)
+  =
+  P_+\rho P_+
+  +
+  Z_1P_-\rho P_-Z_1.
+  \label{eq:guide-feedback}
+\end{equation}
+Its Kraus operators are
+\begin{equation}
+  K_+=P_+,
+  \qquad
+  K_-=Z_1P_-.
+\end{equation}
+They satisfy
+\begin{align}
+  K_+^\dagger K_+
+  +
+  K_-^\dagger K_-
+  &=
+  P_+
+  +
+  P_-Z_1^\dagger Z_1P_-
+  \\
+  &=
+  P_++P_-
+  \\
+  &=
+  \id,
+\end{align}
+so \(\Rpar\) is trace preserving and completely positive.
+
+Since \(Z_1\) anticommutes with \(S_X\), it maps the \(-1\) sector to the
+\(+1\) sector:
+\begin{equation}
+  S_XZ_1P_-
+  =
+  -Z_1S_XP_-
+  =
+  +Z_1P_-.
+\end{equation}
+Therefore every output of \(\Rpar\) lies in the \(+1\) parity sector. The map
+truly repairs the measured stabilizer value.
+
+However, suppose a code state \(\ket{\psi_L}\in\M\) suffers one phase error
+\(Z_j\). It lies entirely in the \(-1\) sector, so
+\begin{equation}
+  \Rpar
+  \left(
+  Z_j\proj{\psi_L}Z_j
+  \right)
+  =
+  Z_1Z_j
+  \proj{\psi_L}
+  Z_jZ_1.
+\end{equation}
+The residual operation is
+\begin{equation}
+  Z_1Z_j\Big|_\M
+  =
+  \begin{cases}
+    \id_L,&j=1,\\
+    \id_L,&j=2,\\
+    Z_L,&j=3,\\
+    Z_L,&j=4.
+  \end{cases}
+  \label{eq:residual-table}
+\end{equation}
+For \(j=2\), the residual \(Z_1Z_2\) is a stabilizer. For \(j=3,4\), it is a
+representative of logical \(Z\).
+
+A logical \(Z\) does not alter either label projector:
+\begin{equation}
+  Z_L\proj{0_L}Z_L
+  =
+  \proj{0_L},
+  \qquad
+  Z_L\proj{1_L}Z_L
+  =
+  \proj{1_L}.
+\end{equation}
+But it changes the sign of the off-diagonal operator:
+\begin{equation}
+  Z_L
+  \ket{0_L}\!\bra{1_L}
+  Z_L
+  =
+  -\ket{0_L}\!\bra{1_L}.
+\end{equation}
+This is the elementary mechanism by which label fidelities can be perfect
+while logical coherence decays.
+
+\subsection{An exact isolated-cadence calculation}
+
+The following result is a direct deduction from the supplied dephasing and
+feedback equations. It isolates the controller from the noncommuting retrieval
+generator.
+
+During one interval \(\tau\), each qubit independently flips phase with
+probability
+\begin{equation}
+  p
+  =
+  \frac{
+  1-\e^{-2\kappa_\phi\tau}
+  }{2}.
+\end{equation}
+Let \(e_i\in\{0,1\}\) indicate whether \(Z_i\) occurred. The parity measurement
+sees
+\begin{equation}
+  s
+  =
+  e_1\oplus e_2\oplus e_3\oplus e_4,
+\end{equation}
+where \(\oplus\) is addition modulo two. If \(s=1\), feedback applies an
+additional \(Z_1\). The residual error vector is
+\begin{equation}
+  \bm r
+  =
+  (e_1\oplus s,e_2,e_3,e_4),
+\end{equation}
+which has even total weight.
+
+Within \(\M\), an even-weight \(Z\) operator is logical \(Z\) precisely when
+the residual parity in either physical pair is odd. Using the first pair,
+\begin{align}
+  \ell
+  &=
+  r_1\oplus r_2
+  \\
+  &=
+  e_1\oplus s\oplus e_2
+  \\
+  &=
+  e_1\oplus e_2
+  \oplus
+  e_1\oplus e_2\oplus e_3\oplus e_4
+  \\
+  &=
+  e_3\oplus e_4.
+\end{align}
+Thus the logical error depends only on whether exactly one of qubits \(3\) and
+\(4\) dephased. Its probability is
+\begin{align}
+  q_L(\tau)
+  &=
+  \Pr(e_3\oplus e_4=1)
+  \\
+  &=
+  p(1-p)+(1-p)p
+  \\
+  &=
+  2p(1-p).
+\end{align}
+Substituting Eq.~\eqref{eq:phaseflip-prob},
+\begin{align}
+  q_L(\tau)
+  &=
+  2
+  \left(
+  \frac{1-\e^{-2\kappa_\phi\tau}}{2}
+  \right)
+  \left(
+  \frac{1+\e^{-2\kappa_\phi\tau}}{2}
+  \right)
+  \\
+  &=
+  \frac{
+  1-\e^{-4\kappa_\phi\tau}
+  }{2}.
+\end{align}
+The one-cycle logical channel is therefore
+\begin{equation}
+  \Lambda_{L,\tau}(\rho)
+  =
+  [1-q_L(\tau)]\rho
+  +
+  q_L(\tau)Z_L\rho Z_L.
+  \label{eq:logical-dephasing-cycle}
+\end{equation}
+Its Pauli-transfer action is
+\begin{equation}
+  \id_L\mapsto\id_L,
+  \qquad
+  X_L\mapsto\eta_\tau X_L,
+  \qquad
+  Y_L\mapsto\eta_\tau Y_L,
+  \qquad
+  Z_L\mapsto Z_L,
+\end{equation}
+with
+\begin{equation}
+  \eta_\tau
+  =
+  1-2q_L(\tau)
+  =
+  \e^{-4\kappa_\phi\tau}.
+\end{equation}
+After \(n=T/\tau\) identical cycles,
+\begin{equation}
+  \eta_T
+  =
+  (\eta_\tau)^n
+  =
+  \left(
+  \e^{-4\kappa_\phi\tau}
+  \right)^{T/\tau}
+  =
+  \e^{-4\kappa_\phi T}.
+\end{equation}
+
+\begin{insightbox}[title={Isolated cadence theorem}]
+For pure independent dephasing followed by the paper's ideal parity feedback,
+the logical coherence decay over a fixed total time \(T\) is
+\(\e^{-4\kappa_\phi T}\), independent of the intervention interval \(\tau\).
+More frequent measurements repeatedly restore the physical \(+1\) parity
+sector, but they do not reduce the logical dephasing rate because the syndrome
+never identifies which member of an indistinguishable error class occurred.
+\end{insightbox}
+
+For this isolated logical channel,
+\begin{equation}
+  F_e(T)
+  =
+  1-q_L(T)
+  =
+  \frac{
+  1+\e^{-4\kappa_\phi T}
+  }{2},
+\end{equation}
+while the average logical-state fidelity is
+\begin{equation}
+  F_{\mathrm{avg}}(T)
+  =
+  \frac{2F_e(T)+1}{3}
+  =
+  \frac{
+  2+\e^{-4\kappa_\phi T}
+  }{3}.
+\end{equation}
+The half-diamond distance to the identity is
+\begin{equation}
+  \epsilon_\diamond(T)
+  =
+  q_L(T)
+  =
+  \frac{
+  1-\e^{-4\kappa_\phi T}
+  }{2}.
+\end{equation}
+At the same time, the two basis-label fidelities remain exactly one in this
+isolated model. This is an explicit analytic separation between
+\(\epsilon_{\mathrm{label}}\) and \(\epsilon_\diamond\).
+
+\subsection{Why the isolated cadence result does not extend automatically to the full model}
+
+Let
+\begin{equation}
+  A=\Lind_{\mathrm{ret}},
+  \qquad
+  B=\Lind_\phi.
+\end{equation}
+The exact free propagator over one interval is
+\begin{equation}
+  \e^{(A+B)\tau}.
+\end{equation}
+If \([A,B]=0\), then
+\begin{equation}
+  \e^{(A+B)\tau}
+  =
+  \e^{A\tau}\e^{B\tau},
+\end{equation}
+and one could analyze retrieval and dephasing sequentially. The paper reports
+instead
+\begin{equation}
+  \norm{[A,B]}_F
+  =
+  21.5441,
+  \qquad
+  \norm{[A,B]}_2
+  =
+  5.75742,
+\end{equation}
+so the generators strongly fail to commute in the chosen units.
+
+The Baker--Campbell--Hausdorff expansion gives
+\begin{equation}
+  \e^{A\tau}\e^{B\tau}
+  =
+  \exp\left[
+  (A+B)\tau
+  +
+  \frac{\tau^2}{2}[A,B]
+  +
+  \order(\tau^3)
+  \right].
+\end{equation}
+Therefore first-order Lie splitting has local error \(\order(\tau^2)\). The
+symmetric Strang formula
+\begin{equation}
+  \e^{A\tau/2}
+  \e^{B\tau}
+  \e^{A\tau/2}
+\end{equation}
+cancels the leading commutator term and has local error \(\order(\tau^3)\),
+governed by nested commutators such as \([A,[A,B]]\) and \([B,[A,B]]\).
+
+The quoted representative-state trace-distance errors are
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+\(\tau\Gamma_{\mathrm{ret}}\)
+&
+Lie splitting
+&
+Strang splitting
+\\
+\midrule
+0.25 & 0.04929 & 0.01091 \\
+0.0625 & 0.00477 & 0.000318 \\
+\bottomrule
+\end{tabular}
+\end{center}
+These values confirm both the noncommutativity and the expected faster
+convergence of Strang splitting. They also justify the paper's use of the
+exact combined propagator
+\begin{equation}
+  \exp[
+  (\Lind_{\mathrm{ret}}+\Lind_\phi)\tau
+  ]
+\end{equation}
+in the primary simulations.
+
+\subsection{Understanding the reported Hamiltonian ablation}
+
+At \(\lambda=0\), the Hamiltonian contains only the pairwise Ising terms. The
+low-energy strings are still the four classical patterns, so thermalization
+can increase population associated with the correct complement pair. But
+there is no energetic preference for the plus cat over the minus cat. In the
+subspace
+\(\Span\{\ket{0000},\ket{1111}\}\),
+\begin{equation}
+  H(0)=-2\id,
+\end{equation}
+so both
+\begin{equation}
+  \frac{\ket{0000}+\ket{1111}}{\sqrt2}
+  \qquad\text{and}\qquad
+  \frac{\ket{0000}-\ket{1111}}{\sqrt2}
+\end{equation}
+are exactly degenerate. Any dephasing that randomizes their relative phase is
+not opposed by an energy penalty.
+
+At \(\lambda=1\), the plus cat has energy \(-3\) while the corresponding minus
+cat has energy \(-1\). The bath can then energetically favor the desired
+plus-cat sector. This explains the reported distinction:
+\begin{itemize}
+  \item classical target-label population can improve even at \(\lambda=0\),
+  \item coherent-cat fidelity requires \(\lambda\neq0\).
+\end{itemize}
+The quoted peaks, \(0.850710\) for the classical label at \(\lambda=0\) and
+\(0.850328\) for cat fidelity at \(\lambda=1\), are numerical properties of
+the specified finite-time protocol rather than universal analytic constants.
+
+\subsection{Why separating the \(X\), \(Y\), and \(Z\) bath sectors matters}
+
+The three local coupling sectors cause different stabilizer transitions:
+\begin{center}
+\begin{tabular}{
+  >{\centering\arraybackslash}p{0.10\textwidth}
+  >{\raggedright\arraybackslash}p{0.24\textwidth}
+  >{\centering\arraybackslash}p{0.13\textwidth}
+  >{\raggedright\arraybackslash}p{0.38\textwidth}}
+\toprule
+Coupling
+&
+Flipped stabilizers
+&
+Frequencies
+&
+Main qualitative role
+\\
+\midrule
+\(X_i\)
+&
+one pair stabilizer
+&
+\(\pm2\)
+&
+repairs or creates pair misalignment
+\\
+\(Z_i\)
+&
+global \(X\)-parity
+&
+\(\pm2\)
+&
+changes plus/minus-cat parity
+\\
+\(Y_i\)
+&
+one pair stabilizer and global parity
+&
+\(0,\pm4\)
+&
+combines population and phase-sector changes
+\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Collapsing them into one unspecified rate can hide which physical mechanism
+causes label mixing, cat restoration, or dephasing. The paper's sector audit
+shows that the population-retrieval effect survives in the \(X\)-only bath, so
+it is not an artifact of counting a local \(Z\)-coupling bath both as retrieval
+and as the separate external phase-noise source. However, the sensitivity to
+\(\Gamma_Y/\Gamma_X\) and \(\Gamma_Z/\Gamma_X\) means that a microscopic
+implementation must determine these ratios rather than treating them as
+innocuous details.
+
+\section{The Bottlenecks, Technical Hurdles, and Tricks}
+
+\subsection{Bottleneck 1: separating manifold cooling from information preservation}
+
+The most important conceptual bottleneck is that ordinary energetic
+diagnostics are blind to encoded information. In this model the ground
+projector is
+\begin{equation}
+  P_\M
+  =
+  \proj{C_A}
+  +
+  \proj{C_B}.
+\end{equation}
+The observable \(P_\M\) asks only whether the state is in the ground manifold.
+It assigns the same value to
+\begin{equation}
+  \proj{C_A},
+  \qquad
+  \proj{C_B},
+  \qquad
+  \frac12
+  \left(
+  \proj{C_A}+\proj{C_B}
+  \right),
+\end{equation}
+and to many coherent superpositions. Thus a near-unity value of
+\(\Tr(P_\M\rho)\) cannot certify either label retention or coherence.
+
+The paper's trick is operational decomposition: use a confusion matrix for
+label transfer, an erasure flag for leakage, and a process-level metric for the
+entire encoded channel. This converts a vague claim---``the memory remains in
+the low-energy space''---into separately falsifiable statements.
+
+\subsection{Bottleneck 2: exact treatment of a degenerate open system}
+
+The Hamiltonian has large degeneracies. A naive master equation built from
+bare local Pauli jumps would not distinguish upward, downward, and
+zero-frequency transitions. The Davies construction resolves each local
+operator into energy-changing components \(S_i(\Delta)\). Because the model is
+a commuting-stabilizer Hamiltonian, the difficult matrix bookkeeping can be
+replaced by sign-flip algebra on \((a,b,c)\). This is the key analytical
+simplification behind the jump count
+\begin{equation}
+  8+12+8=28.
+\end{equation}
+
+Numerically, the full Liouvillian acts on vectorized density matrices of
+dimension
+\begin{equation}
+  16^2=256.
+\end{equation}
+Exact exponentiation of a \(256\times256\) superoperator is feasible, so the
+authors avoid uncontrolled Trotterization in the primary trajectories. The
+small system size is therefore a feature for auditability: every jump,
+spectrum, fixed point, and propagator can be checked directly.
+
+\subsection{Bottleneck 3: a syndrome that is informative but not informative enough}
+
+The parity measurement distinguishes the \(+1\) and \(-1\) eigenspaces of
+\(S_X\). It detects odd phase-error parity without receiving the label \(A\)
+or \(B\), so it is label blind in the classical sense. The hidden difficulty
+is error degeneracy:
+\[
+  Z_1,Z_2,Z_3,Z_4
+\]
+all produce the same syndrome, yet their pairwise products are not all
+stabilizers. Some differ by logical \(Z_L\).
+
+The feedback trick---always apply \(Z_1\) after a \(-1\) result---guarantees
+return to the measured stabilizer sector. It works for the physical parity
+observable because \(Z_1\) anticommutes with \(S_X\). It fails as a quantum
+recovery because restoring a stabilizer eigenvalue is weaker than restoring
+the encoded state.
+
+\begin{insightbox}[title={The stabilizer-repair fallacy}]
+A state can satisfy every stabilizer that was measured and still carry an
+undetected logical error. Stabilizer checks identify an error only up to
+multiplication by the stabilizer group. If two errors with the same syndrome
+differ by a logical operator, no decoder using only that syndrome can preserve
+arbitrary logical superpositions.
+\end{insightbox}
+
+\subsection{Bottleneck 4: finite-time benefit versus asymptotic impossibility}
+
+The retrieval bath can produce a useful transient. Starting from a corrupted
+cue, downward transitions may rapidly increase overlap with a target before
+slower processes mix the two degenerate labels. The correct evaluation time is
+therefore not automatically \(t\to\infty\).
+
+The paper handles this by declaring time-dependent metrics and emphasizing
+that a retrieval window must be specified. The hidden optimization issue is
+that selecting the best time after seeing the data can overstate performance.
+A rigorous protocol should predefine either
+\begin{equation}
+  t_\star,
+\end{equation}
+chosen from physical timing constraints, or a time-aggregated score such as
+\begin{equation}
+  \overline{P}_{\mathrm{rec}}
+  =
+  \frac{1}{T_2-T_1}
+  \int_{T_1}^{T_2}
+  P_{\mathrm{rec}}(t)
+  \,\dd t.
+\end{equation}
+
+\subsection{Bottleneck 5: noncommuting noise mechanisms}
+
+The exact combined dynamics cannot be inferred by independently solving
+retrieval and dephasing and then multiplying the answers. The nonzero
+superoperator commutator means retrieval jumps change the state on which
+dephasing acts, while dephasing changes the coherences and populations on which
+the energy-resolved retrieval jumps act. The authors' numerical trick is
+simply the correct one for this small system: exponentiate
+\(\Lind_{\mathrm{ret}}+\Lind_\phi\) directly and use Lie/Strang products only
+as controlled diagnostics.
+
+\section{Critique, Open Questions, and Future Horizons}
+
+\subsection{Limitation 1: the model is minimal but not scalable}
+
+The four-qubit construction is excellent for exact auditing, but it stores
+only one logical qubit's worth of information and relies on a four-body
+interaction. A global term
+\begin{equation}
+  X_1X_2X_3X_4
+\end{equation}
+is not a generic primitive interaction in most hardware. Perturbative gadgets,
+ancilla-mediated couplings, Floquet engineering, or cavity-mediated collective
+interactions would introduce additional energy scales, leakage channels, and
+control errors.
+
+A concrete next calculation is to replace the ideal stabilizer term by an
+ancilla-mediated Hamiltonian, adiabatically eliminate the ancilla, and compare
+the resulting effective Liouvillian with the ideal model. The relevant error
+quantities are not only the Hamiltonian mismatch but also the induced
+correlated jumps and Lamb shifts.
+
+\subsection{Limitation 2: exact phase-error recovery is impossible for the chosen code}
+
+The Knill--Laflamme failure
+\begin{equation}
+  P_\M Z_1Z_3P_\M
+  =
+  Z_L
+  \neq
+  cP_\M
+\end{equation}
+shows that the present memory span cannot correct all unknown single-qubit
+phase errors. The parity controller is therefore not merely suboptimal; the
+code lacks enough syndrome information.
+
+A concrete extension is to concatenate the associative-memory logical qubit
+with a phase-flip repetition code. For example, use three identical memory
+blocks and encode
+\begin{equation}
+  \ket{0_L}
+  \longmapsto
+  \ket{C_A}^{\otimes3},
+  \qquad
+  \ket{1_L}
+  \longmapsto
+  \ket{C_B}^{\otimes3},
+\end{equation}
+then measure blockwise logical-\(X\) parity checks that distinguish which block
+experienced a logical \(Z\) fault. This costs twelve physical qubits before
+ancillas, but it turns the vague instruction ``measure more syndrome'' into a
+well-defined code construction. The research problem is whether one can
+retain associative basin contraction while implementing those additional
+checks label blindly.
+
+\subsection{Limitation 3: a primitive Gibbs fixed point forbids asymptotic label storage}
+
+A unique stationary state is incompatible with indefinite storage of more
+than one distinguishable label. To preserve a full logical qubit
+asymptotically, the fixed-point structure must contain a noncommutative algebra
+isomorphic to
+\(\cB(\mathbb{C}^{d_L})\), or at least a metastable approximation to it. In a
+subsystem decomposition
+\begin{equation}
+  \cH_{\mathrm{useful}}
+  \simeq
+  \cH_L\otimes\cH_{\mathrm{syndrome}},
+\end{equation}
+a coherence-compatible autonomous recovery should act approximately as
+\begin{equation}
+  \Lind_{\mathrm{eff}}
+  \simeq
+  \id_L\otimes\Lind_{\mathrm{cool}}
+\end{equation}
+on the relevant low-energy sector. The bath may cool the syndrome while
+remaining blind to the logical subsystem.
+
+A concrete research direction is to construct jump operators \(L_a\)
+satisfying
+\begin{equation}
+  P_\M L_a^\dagger L_bP_\M
+  =
+  c_{ab}P_\M
+\end{equation}
+and simultaneously providing a restoring flow from a specified cue
+neighborhood into \(\M\). This is an autonomous-error-correction version of
+associative recall.
+
+\subsection{Limitation 4: the bath is phenomenological}
+
+The paper explicitly assumes a full-secular Davies model and does not derive a
+device spectral density. In a highly degenerate system, the exact
+Kossakowski matrix within each Bohr-frequency block depends on spatial and
+operator correlations of the bath. Independent equal rates
+\begin{equation}
+  \Gamma_X
+  =
+  \Gamma_Y
+  =
+  \Gamma_Z
+\end{equation}
+are transparent for a benchmark but are not generic.
+
+A concrete next step is to begin from
+\begin{equation}
+  H_{SB}
+  =
+  \sum_{i,\alpha}
+  S_i^\alpha\otimes B_i^\alpha
+\end{equation}
+and a specified correlation matrix
+\begin{equation}
+  \gamma_{i\alpha,j\beta}(\omega)
+  =
+  \int_{-\infty}^{\infty}
+  \e^{\ii\omega t}
+  \left\langle
+  B_i^\alpha(t)B_j^\beta(0)
+  \right\rangle
+  \,\dd t.
+\end{equation}
+One should then compare full secularization, partial secularization, and the
+exact weak-coupling generator near degenerate transitions. The output of
+interest is how the logical Pauli-transfer eigenvalues and label-mixing rate
+change, not merely how the energy relaxes.
+
+\subsection{Limitation 5: finite-time numerical peaks need protocol-level uncertainty control}
+
+Reported values such as peak fidelity \(0.850328\) depend on time-grid
+resolution, matrix-exponential accuracy, initial cue definition, and whether
+the maximum time was selected before or after inspecting the trajectory. The
+excerpt reports useful stationarity, nullity, and splitting checks, but a full
+reproducibility package should also include
+\begin{enumerate}[label=(\alph*)]
+  \item convergence under time-grid refinement,
+  \item positivity and trace-preservation residuals,
+  \item sensitivity to the nullity tolerance,
+  \item confidence intervals or deterministic error bounds for any optimized
+  peak time,
+  \item the complete cue ensemble and its prior probabilities.
+\end{enumerate}
+For a finite exact model, most of these can be made machine-precision audits
+rather than statistical claims.
+
+\subsection{Limitation 6: label fidelity is basis dependent}
+
+The selected labels \(\ket{C_A}\) and \(\ket{C_B}\) are logical \(Z\)
+eigenstates. A logical dephasing channel therefore leaves both projectors
+invariant. Had the paper selected logical \(X\) eigenstates
+\begin{equation}
+  \ket{\pm_L}
+  =
+  \frac{
+  \ket{C_A}\pm\ket{C_B}
+  }{\sqrt2}
+\end{equation}
+as the displayed memories, the same controller would show an immediate
+fidelity loss. This does not invalidate the chosen labels, but it demonstrates
+why process tomography or a logical two-design is needed for basis-independent
+certification.
+
+A minimal diagnostic set for one logical qubit is the six Pauli eigenstates
+\begin{equation}
+  \ket{0_L},
+  \quad
+  \ket{1_L},
+  \quad
+  \ket{\pm_L},
+  \quad
+  \ket{\pm\ii_L}
+  =
+  \frac{
+  \ket{0_L}\pm\ii\ket{1_L}
+  }{\sqrt2}.
+\end{equation}
+Their outputs reconstruct the affine Bloch-sphere action and expose loss of
+logical \(X/Y\) components.
+
+\subsection{Three concrete research projects for a graduate student}
+
+\subsubsection*{Project A: Design a syndrome-complete associative controller}
+
+\textbf{Question.}
+What is the smallest extension of the four-qubit model that both corrects the
+dominant local phase errors and preserves cue-to-label attraction?
+
+\textbf{Program.}
+\begin{enumerate}[label=(\arabic*)]
+  \item Choose an enlarged code satisfying the Knill--Laflamme condition for
+  \(\{\id,Z_i\}\).
+  \item Construct label-blind syndrome measurements or autonomous jumps.
+  \item Define a cue ensemble at fixed Hamming radius.
+  \item Optimize a joint objective
+  \begin{equation}
+    \mathcal{J}
+    =
+    w_{\mathrm{rec}}P_{\mathrm{rec}}(t_\star)
+    -
+    w_\diamond\epsilon_\diamond(t_\star)
+    -
+    w_{\mathrm{cost}}C_{\mathrm{control}}.
+  \end{equation}
+  \item Prove or numerically bound the tradeoff between basin size and logical
+  process fidelity.
+\end{enumerate}
+
+\subsubsection*{Project B: Engineer a metastable logical algebra rather than a unique Gibbs state}
+
+\textbf{Question.}
+Can one create a Liouvillian with fast contraction of error syndromes but
+parametrically slow logical mixing?
+
+\textbf{Program.}
+Diagonalize the Liouvillian and separate three scales:
+\begin{equation}
+  0=\lambda_0,
+  \qquad
+  \abs{
+  \operatorname{Re}\lambda_{\mathrm{logical}}
+  }
+  \ll
+  \abs{
+  \operatorname{Re}\lambda_{\mathrm{recovery}}
+  }.
+\end{equation}
+The inverse recovery eigenvalue sets the attraction time, while the inverse
+logical eigenvalue sets the memory lifetime. Seek a scaling with system size
+\(N\) such that
+\begin{equation}
+  \frac{
+  \tau_{\mathrm{memory}}
+  }{
+  \tau_{\mathrm{recovery}}
+  }
+  \longrightarrow
+  \infty.
+\end{equation}
+This would turn a finite transient into a controlled metastable memory phase.
+
+\subsubsection*{Project C: Solve the optimal terminal-recovery problem analytically or by semidefinite programming}
+
+\textbf{Question.}
+Given the noisy channel at time \(t\), what is the best physically allowed
+recovery on the actual two-label span?
+
+\textbf{Program.}
+Represent the recovery \(\mathcal{R}\) by its Choi matrix
+\(J_\mathcal{R}\), impose
+\begin{equation}
+  J_\mathcal{R}\succeq0,
+  \qquad
+  \Tr_{\mathrm{out}}J_\mathcal{R}
+  =
+  \id_{\mathrm{in}},
+\end{equation}
+and maximize the entanglement fidelity of
+\begin{equation}
+  \mathcal{R}
+  \circ
+  \Phi_t
+  \circ
+  \mathcal{V}
+\end{equation}
+with the identity logical channel. Compare the optimum with parity feedback,
+with the transpose/Petz recovery, and with a decoder constrained to use only
+the measured parity bit. The gap between these optima separates three
+limitations: the code itself, the available syndrome, and the chosen decoder.
+
+\subsection{Final conceptual synthesis}
+
+The four-qubit model can be summarized as a hierarchy of algebraic structures:
+\begin{align}
+  \text{Hebbian bonds}
+  &\quad\Rightarrow\quad
+  \text{four low-energy classical strings},
+  \\
+  \text{global }X\text{ stabilizer}
+  &\quad\Rightarrow\quad
+  \text{two coherent plus-cat ground states},
+  \\
+  \text{thermal Davies bath}
+  &\quad\Rightarrow\quad
+  \text{cooling toward the shared ground manifold},
+  \\
+  \text{primitive fixed point}
+  &\quad\Rightarrow\quad
+  \text{asymptotic erasure of the label},
+  \\
+  \text{one-bit parity syndrome}
+  &\quad\Rightarrow\quad
+  \text{detection of odd phase-error parity},
+  \\
+  \text{fixed }Z_1\text{ correction}
+  &\quad\Rightarrow\quad
+  \text{restored physical parity but random logical }Z.
+\end{align}
+
+\begin{insightbox}[title={The lesson to carry into research}]
+In a quantum associative memory, the attractor must be an
+information-preserving \emph{channel structure}, not merely a low-energy
+subspace. Every proposed controller should be interrogated at three levels:
+where population flows, which logical labels are mixed, and how the complete
+encoded operator algebra transforms. The strongest evidence is not a high
+target-state fidelity for a few basis states, but a small process distance to
+the identity on the stored span together with a separately demonstrated
+basin-of-attraction advantage for corrupted cues.
+\end{insightbox}
+
+\appendix
+
+\section{Useful identities and checks}
+
+\subsection{Projector identities}
+
+For any Hermitian involution \(S=S^\dagger\) with \(S^2=\id\),
+\begin{equation}
+  P_\pm
+  =
+  \frac{\id\pm S}{2}
+\end{equation}
+obey
+\begin{equation}
+  P_\pm^2=P_\pm,
+  \qquad
+  P_+P_-=0,
+  \qquad
+  P_++P_-=\id.
+\end{equation}
+If \(E\) anticommutes with \(S\), then
+\begin{equation}
+  EP_\pm=P_\mp E.
+\end{equation}
+If \(E\) commutes with \(S\), then
+\begin{equation}
+  EP_\pm=P_\pm E.
+\end{equation}
+These two identities perform most of the syndrome algebra in the paper.
+
+\subsection{Vectorization convention for Liouvillians}
+
+For column-stacking vectorization,
+\begin{equation}
+  \operatorname{vec}(A\rho B)
+  =
+  (B^{\mathsf T}\otimes A)
+  \operatorname{vec}(\rho).
+\end{equation}
+Therefore
+\begin{equation}
+  \operatorname{vec}(-\ii[H,\rho])
+  =
+  -\ii
+  \left(
+  \id\otimes H
+  -
+  H^{\mathsf T}\otimes\id
+  \right)
+  \operatorname{vec}(\rho).
+\end{equation}
+For one jump operator \(L\),
+\begin{align}
+ \operatorname{vec}
+ \left(
+ L\rho L^\dagger
+ -
+ \frac12
+ \{L^\dagger L,\rho\}
+ \right)
+ =&
+ \Big[
+ L^*\otimes L
+ -
+ \frac12
+ \id\otimes L^\dagger L
+ \\
+ &-
+ \frac12
+ (L^\dagger L)^{\mathsf T}
+ \otimes\id
+ \Big]
+ \operatorname{vec}(\rho).
+\end{align}
+For four qubits this produces a \(256\times256\) matrix representation of the
+superoperator.
+
+\subsection{Stationarity and primitivity audits}
+
+A numerical residual
+\begin{equation}
+  \norm{
+  \Lind_{\mathrm{ret}}(\rho_\beta)
+  }_F
+  =
+  6.89\times10^{-16}
+\end{equation}
+is consistent with machine-precision stationarity. A one-dimensional numerical
+kernel over tolerances \(10^{-8}\) through \(10^{-12}\) supports uniqueness of
+the fixed point for the finite implemented matrix. It does not by itself prove
+that a microscopic experimental bath realizes the same generator, nor does it
+establish a system-size scaling law.
+
+\subsection{Small-\(\tau\) expansion of the logical error probability}
+
+From
+\begin{equation}
+  q_L(\tau)
+  =
+  \frac{
+  1-\e^{-4\kappa_\phi\tau}
+  }{2},
+\end{equation}
+use
+\begin{equation}
+  \e^{-x}
+  =
+  1-x+\frac{x^2}{2}-\frac{x^3}{6}
+  +
+  \order(x^4)
+\end{equation}
+to obtain
+\begin{align}
+  q_L(\tau)
+  &=
+  \frac12
+  \left[
+  4\kappa_\phi\tau
+  -
+  8\kappa_\phi^2\tau^2
+  +
+  \frac{32}{3}\kappa_\phi^3\tau^3
+  +
+  \order(\tau^4)
+  \right]
+  \\
+  &=
+  2\kappa_\phi\tau
+  -
+  4\kappa_\phi^2\tau^2
+  +
+  \frac{16}{3}\kappa_\phi^3\tau^3
+  +
+  \order(\tau^4).
+\end{align}
+The leading logical error is first order in \(\tau\). A genuinely
+single-error-correcting cycle would instead have no first-order logical term;
+its logical failure probability would begin at
+\(\order(p^2)=\order(\tau^2)\).
+
+\begin{thebibliography}{99}
+
+\bibitem{Hopfield1982}
+J.~J. Hopfield,
+``Neural networks and physical systems with emergent collective computational
+abilities,''
+\emph{Proceedings of the National Academy of Sciences}
+\textbf{79}, 2554--2558 (1982).
+
+\bibitem{Amit1985}
+D.~J. Amit, H. Gutfreund, and H. Sompolinsky,
+``Storing infinite numbers of patterns in a spin-glass model of neural
+networks,''
+\emph{Physical Review Letters}
+\textbf{55}, 1530--1533 (1985).
+
+\bibitem{Knill1997}
+E. Knill and R. Laflamme,
+``Theory of quantum error-correcting codes,''
+\emph{Physical Review A}
+\textbf{55}, 900--911 (1997).
+
+\bibitem{Davies1974}
+E.~B. Davies,
+``Markovian master equations,''
+\emph{Communications in Mathematical Physics}
+\textbf{39}, 91--110 (1974).
+
+\bibitem{Lindblad1976}
+G. Lindblad,
+``On the generators of quantum dynamical semigroups,''
+\emph{Communications in Mathematical Physics}
+\textbf{48}, 119--130 (1976).
+
+\bibitem{BreuerPetruccione}
+H.-P. Breuer and F. Petruccione,
+\emph{The Theory of Open Quantum Systems}
+(Oxford University Press, Oxford, 2002).
+
+\end{thebibliography}
+
+\end{document}
